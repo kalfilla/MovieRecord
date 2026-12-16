@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>MovieRecord · TV</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: radial-gradient(ellipse at top right, #10342c, transparent 58%), #080e10;
+      color: #edf9f7;
+      font: 16px/1.5 system-ui;
+      margin: auto;
+      max-width: 920px;
+      padding: 4vw;
+      min-height: 100vh;
+    }
+    header,
+    form,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+    }
+    img {
+      width: 205px;
+    }
+    section {
+      background: #121d20;
+      border: 1px solid #2b4142;
+      padding: 24px;
+      border-radius: 20px;
+      margin: 18px 0;
+    }
+    a,
+    small,
+    output {
+      color: #61efc2;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 56px);
+      letter-spacing: -0.04em;
+      margin: 22px 0;
+    }
+    h2 {
+      margin-top: 0;
+    }
+    button,
+    input,
+    select,
+    a {
+      font: inherit;
+      border: 1px solid #385755;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #0b1417;
+      color: inherit;
+      max-width: 100%;
+    }
+    a {
+      text-decoration: none;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:first-of-type {
+      background: #68efbf;
+      color: #071813;
+      font-weight: 650;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    input {
+      display: block;
+      width: 100%;
+    }
+    label {
+      flex: 1;
+      min-width: 145px;
+    }
+    form {
+      align-items: flex-end;
+    }
+    .row {
+      padding: 16px 0;
+      border-top: 1px solid #29403b;
+    }
+    .row span {
+      flex: 1;
+      min-width: 145px;
+      overflow-wrap: anywhere;
+    }
+    video {
+      width: 100%;
+      border-radius: 14px;
+    }
+    strong {
+      font: 700 clamp(42px, 9vw, 100px) monospace;
+      letter-spacing: 0.1em;
+      color: #69f7c1;
+    }
+    p {
+      color: #bdd0ce;
+    }
+    output {
+      display: block;
+      margin: 12px 0;
+    }
+  </style>
+  <header>
+    <img src="/apps/web/public/brand/movierecord.png" alt="MovieRecord" /><small
+      >DEMO LOCAL · ES</small
+    >
+  </header>
+  <main id="web" hidden>
+    <div class="row">
+      <a href="/panel">Panel</a
+      ><a href="/tv" target="_blank" rel="noopener">Abrir TV de prueba ↗</a
+      ><label
+        >Usuario de prueba
+        <select id="user">
+          <option>Alex</option>
+          <option>Noa</option>
+        </select></label
+      >
+    </div>
+    <h1>Mis televisores</h1>
+    <section>
+      <h2>Vincular una TV</h2>
+      <p>
+        Abre la TV de prueba e introduce aquí el código que aparece en su pantalla. La TV quedará
+        asociada al usuario seleccionado durante esta demo.
+      </p>
+      <form>
+        <label>Nombre de la TV<input id="name" required maxlength="32" value="Salón" /></label
+        ><label
+          >Código de la TV<input
+            id="code"
+            required
+            pattern="[0-9]{6}"
+            inputmode="numeric"
+            maxlength="6"
+            placeholder="000000" /></label
+        ><button>Vincular</button>
+      </form>
+    </section>
+    <section>
+      <small>CLIP DE PRUEBA · WEBM</small>
+      <h2>Reproducir en…</h2>
+      <output role="status"></output>
+      <div id="devices"></div>
+    </section>
+  </main>
+  <main id="receiver" hidden>
+    <h1 id="title">Vincula esta TV</h1>
+    <section id="pair">
+      <p>En la web, abre Mis televisores y escribe este código.</p>
+      <strong></strong>
+      <p id="expiry"></p>
+      <button hidden id="renew">Generar otro código</button>
+    </section>
+    <video hidden muted controls loop src="/sample.webm"></video>
+    <p id="state" role="status"></p>
+  </main>
+  <script type="module">
+    const $ = (s) => document.querySelector(s);
+    async function api(action, data = {}) {
+      const r = await fetch('/api', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, ...data }),
+      });
+      if (!r.ok) throw Error();
+      return r.json();
+    }
+    if (location.pathname === '/tv') {
+      $('#receiver').hidden = false;
+      const video = $('video');
+      let token = sessionStorage.tv,
+        seq = -1;
+      $('#renew').onclick = () => {
+        sessionStorage.removeItem('tv');
+        location.reload();
+      };
+      async function poll() {
+        try {
+          if (!token) token = sessionStorage.tv = (await api('start')).token;
+          const d = await api('poll', { token });
+          if (d.code) {
+            $('strong').textContent = d.code;
+            $('#expiry').textContent = 'Caduca en ' + d.seconds + ' s';
+          } else {
+            $('#pair').hidden = true;
+            $('#title').textContent = d.name + ' · ' + d.user;
+            video.hidden = false;
+            if (seq !== d.seq) {
+              seq = d.seq;
+              $('#state').textContent = '';
+              if (d.command === 'play')
+                await video
+                  .play()
+                  .catch(
+                    () => ($('#state').textContent = 'Pulsa el botón de reproducción en esta TV.'),
+                  );
+              else {
+                video.pause();
+                if (d.command === 'stop') video.currentTime = 0;
+              }
+            }
+          }
+          setTimeout(poll, 700);
+        } catch {
+          video.pause();
+          video.hidden = true;
+          $('#pair').hidden = false;
+          $('strong').textContent = '';
+          $('#title').textContent = 'TV desconectada';
+          $('#expiry').textContent = 'Código caducado, TV desvinculada o servicio no disponible.';
+          $('#renew').hidden = false;
+        }
+      }
+      poll();
+    } else {
+      $('#web').hidden = false;
+      let previous = '',
+        revision = 0;
+      async function update(action = 'list', data = {}) {
+        const user = $('#user').value,
+          rev = ++revision;
+        try {
+          const list = await api(action, { user, ...data });
+          if (rev !== revision) return;
+          if (action === 'link') $('#code').value = '';
+          if (action !== 'list')
+            $('output').textContent =
+              action === 'link'
+                ? 'TV vinculada.'
+                : action === 'remove'
+                  ? 'TV desvinculada.'
+                  : 'Orden enviada.';
+          const key = user + JSON.stringify(list);
+          if (previous === key) return;
+          previous = key;
+          const root = $('#devices');
+          root.textContent = list.length ? '' : 'Este usuario aún no tiene televisores vinculados.';
+          for (const d of list) {
+            const row = document.createElement('div');
+            row.className = 'row';
+            const label = document.createElement('span');
+            label.textContent = d.name + (d.online ? ' · En línea' : ' · Sin conexión');
+            row.append(label);
+            for (const [cmd, text] of Object.entries({
+              play: 'Reproducir',
+              pause: 'Pausar',
+              stop: 'Detener',
+              remove: 'Desvincular',
+            })) {
+              const b = document.createElement('button');
+              b.textContent = text;
+              b.disabled = !d.online && cmd !== 'remove';
+              b.onclick = () => update(cmd, { id: d.id });
+              row.append(b);
+            }
+            root.append(row);
+          }
+        } catch {
+          $('output').textContent =
+            action === 'link'
+              ? 'Revisa el código y el nombre de la TV.'
+              : 'No se pudo completar la operación.';
+        }
+      }
+      $('form').onsubmit = (e) => {
+        e.preventDefault();
+        update('link', { name: $('#name').value, code: $('#code').value });
+      };
+      $('#user').onchange = () => {
+        $('#devices').replaceChildren();
+        previous = '';
+        $('output').textContent = '';
+        $('#code').value = '';
+        update();
+      };
+      update();
+      setInterval(() => update(), 2000);
+    }
+  </script>
+</html>

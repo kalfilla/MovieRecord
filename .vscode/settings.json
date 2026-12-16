@@ -1,0 +1,16 @@
+{
+  "files.encoding": "utf8",
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "editor.detectIndentation": false,
+  "editor.tabSize": 2,
+  "editor.insertSpaces": true,
+  "editor.rulers": [100],
+  "prettier.requireConfig": true,
+  "[java]": { "editor.formatOnSave": false },
+  "[typescript][javascript][html][css][scss][json][yaml][markdown]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+  "[kotlin][sql]": { "editor.tabSize": 4 }
+}

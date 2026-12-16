@@ -1,0 +1,12 @@
+**/node_modules/
+**/target/
+**/dist/
+**/build/
+**/.angular/
+**/generated/
+**/coverage/
+**/public/
+package-lock.json
+artifacts/
+media/
+private/

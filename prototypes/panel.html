@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>MovieRecord · Estudio de interfaz</title>
+  <style>
+    @font-face {
+      font-family: 'Cascadia Code';
+      src: url(../apps/web/public/fonts/CascadiaCode.ttf);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font:
+        15px system-ui,
+        sans-serif;
+    }
+    body {
+      --bg: #0a0e0f;
+      --panel: #111b1d;
+      --raised: #1b292d;
+      --line: #36484e;
+      --text: #f2f9f7;
+      --muted: #afbfc2;
+      --accent: #00ff88;
+      --info: #75cdff;
+      --warn: #ffcd70;
+      --error: #ff919b;
+      --focus: #ceaffe;
+      --ink: #07130e;
+      --radius: 6px;
+      --pad: 16px;
+    }
+    body.light {
+      --bg: #eef4f3;
+      --panel: #ffffff;
+      --raised: #e1ece9;
+      --line: #c0d2cf;
+      --text: #102321;
+      --muted: #425e5a;
+      --accent: #006441;
+      --info: #005790;
+      --warn: #804600;
+      --error: #a41e38;
+      --focus: #6531a6;
+      --ink: #ffffff;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 9px 13px;
+    }
+    button,
+    select,
+    summary {
+      cursor: pointer;
+    }
+    button:hover,
+    select:hover,
+    input:hover {
+      border-color: var(--accent);
+    }
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+    button.on,
+    .primary {
+      background: var(--accent);
+      color: var(--ink);
+      border-color: transparent;
+      font-weight: 650;
+    }
+    nav,
+    header,
+    .row,
+    .tools {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    nav {
+      padding: 12px 3%;
+      background: var(--raised);
+      font-size: 13px;
+    }
+    nav b {
+      margin-right: 12px;
+    }
+    nav button {
+      padding: 7px 12px;
+    }
+    .push {
+      margin-left: auto;
+    }
+    header {
+      padding: 12px 3%;
+      border-block: 1px solid var(--line);
+      background: #070d0c;
+      color: #f2f9f7;
+    }
+    header img {
+      width: 181px;
+      display: block;
+    }
+    header span {
+      font: 12px 'Cascadia Code';
+      color: #afbfc2;
+    }
+    header i {
+      color: #00ff88;
+      font-style: normal;
+    }
+    #shell {
+      display: grid;
+      grid-template-columns: 215px minmax(0, 1fr);
+      max-width: 1700px;
+      margin: auto;
+    }
+    aside {
+      padding: 28px 14px;
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+    }
+    summary,
+    small,
+    .mono,
+    td:first-child,
+    code {
+      font:
+        13px 'Cascadia Code',
+        monospace;
+    }
+    summary,
+    small {
+      font-size: 12px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    summary {
+      padding: 10px 6px;
+    }
+    aside button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border-color: transparent;
+      margin: 3px 0;
+      padding: 11px 10px;
+    }
+    aside .current {
+      color: var(--accent);
+      background: var(--raised);
+      border-left: 3px solid var(--accent);
+    }
+    main {
+      padding: 28px 4%;
+      min-width: 0;
+    }
+    h1 {
+      font-size: 30px;
+      letter-spacing: -1px;
+      margin: 6px 0 20px;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 0;
+    }
+    p {
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    #stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    article,
+    .box {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: var(--pad);
+    }
+    article strong {
+      display: block;
+      font: 32px 'Cascadia Code';
+      margin: 9px 0 3px;
+    }
+    article svg {
+      width: 100%;
+      height: 28px;
+      display: block;
+    }
+    .tools {
+      margin: 16px 0;
+    }
+    input {
+      min-width: 0;
+      flex: 1;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      white-space: nowrap;
+      font-size: 14px;
+    }
+    td,
+    th {
+      text-align: left;
+      border-top: 1px solid var(--line);
+      padding: var(--pad) 10px;
+    }
+    th {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    td:first-child {
+      color: var(--muted);
+    }
+    .track {
+      background: var(--line);
+      height: 5px;
+      border-radius: 4px;
+      width: 95px;
+      overflow: hidden;
+    }
+    .track div {
+      height: 100%;
+      background: var(--accent);
+    }
+    .bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .bar code {
+      font-size: 12px;
+    }
+    #colors {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    #colors button {
+      text-align: left;
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+    }
+    em {
+      height: 28px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+    }
+    body[data-layout='D'] {
+      --pad: 10px;
+      --radius: 5px;
+    }
+    body[data-layout='D'] main {
+      padding: 18px 3%;
+    }
+    body[data-layout='D'] article strong {
+      font-size: 25px;
+    }
+    body[data-layout='D'] article svg {
+      height: 16px;
+    }
+    body[data-layout='D'] aside button {
+      padding-block: 8px;
+    }
+    body[data-layout='D'] #stats {
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 850px) {
+      #shell {
+        display: block;
+      }
+      aside {
+        padding: 6px 3%;
+        border: 0;
+      }
+      aside button {
+        display: inline-block;
+        width: auto;
+      }
+      aside details {
+        display: inline-block;
+      }
+
+      #stats {
+        grid-template-columns: 1fr 1fr;
+      }
+      nav .push {
+        margin-left: 0;
+      }
+      header span {
+        font-size: 10px;
+      }
+      main {
+        padding: 18px 3%;
+      }
+      article small {
+        letter-spacing: 0;
+      }
+      #stats article {
+        display: block;
+      }
+      .tools input {
+        flex-basis: 100%;
+      }
+      header img {
+        width: 125px;
+      }
+    }
+    [hidden] {
+      display: none !important;
+    }
+    #fold {
+      font-size: 20px;
+      line-height: 1;
+      background: #11201e;
+      color: #b9ffdd;
+      border-color: #416357;
+    }
+    #switch {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    body.folded #shell {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    body.folded aside {
+      display: none;
+    }
+    #screen {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      aspect-ratio: 16/9;
+      container-type: inline-size;
+      border-radius: 12px;
+      background: #050b11;
+      color: white;
+      border: 1px solid #495a62;
+    }
+    .art {
+      background-image: url(tv-art.png);
+      background-size: 200% 200%;
+      background-position: var(--pos);
+    }
+    #hero {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+    }
+    #screen:before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, #050912ee, transparent 90%),
+        linear-gradient(0deg, #050910 3%, #050910ee 19%, transparent 70%, #050910bb);
+      z-index: -1;
+    }
+    #screen .tvhead {
+      position: absolute;
+      top: 5%;
+      left: 5%;
+      right: 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font: 1.55cqw 'Cascadia Code';
+      color: #eefffa;
+    }
+    .tvhead img {
+      width: 16cqw;
+      border-radius: 0.5cqw;
+    }
+    #film {
+      position: absolute;
+      top: 24%;
+      left: 5%;
+      width: 82%;
+      font-size: 1.8cqw;
+      text-shadow: 0 2px 6px #000;
+    }
+    #film h2 {
+      font-size: 5.2cqw;
+      line-height: 1.2;
+      letter-spacing: -0.15cqw;
+      margin: 1cqw 0;
+    }
+    #film b {
+      font: 1.6cqw 'Cascadia Code';
+      color: #6bffb5;
+    }
+    #strip {
+      position: absolute;
+      left: 5%;
+      bottom: 6%;
+      right: 5%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5cqw;
+    }
+    #strip button {
+      padding: 0;
+      overflow: hidden;
+      position: relative;
+      border: 0;
+      border-radius: 0.8cqw;
+      aspect-ratio: 16/9;
+      color: white;
+      font-size: 1.55cqw;
+      text-align: left;
+    }
+    #strip span {
+      display: block;
+      position: absolute;
+      inset: auto 0 0;
+      padding: 2cqw 1cqw 0.7cqw;
+      background: linear-gradient(transparent, #03060bf5);
+    }
+    #strip [aria-pressed='true'] {
+      outline: 0.36cqw solid #00ff88;
+      outline-offset: 0.32cqw;
+    }
+    #strip button:focus-visible {
+      box-shadow: inset 0 0 0 0.4cqw white;
+    }
+    #rowTitle {
+      position: absolute;
+      bottom: 30%;
+      left: 5%;
+      font-size: 1.9cqw;
+      font-weight: 600;
+    }
+    #sim .row {
+      margin-bottom: 14px;
+    }
+    #sim h1 {
+      margin-bottom: 10px;
+    }
+    #sim select {
+      max-width: 100%;
+    }
+    #profile {
+      margin-left: 7px;
+    }
+    #remote {
+      margin-top: 16px;
+    }
+    #remote button {
+      min-width: 42px;
+    }
+    #screen:fullscreen {
+      border: 0;
+      border-radius: 0;
+    }
+    #screen:fullscreen #strip button {
+      max-height: 22vh;
+    }
+    @media (max-width: 850px) {
+      nav {
+        gap: 5px;
+      }
+      #screen {
+        border-radius: 5px;
+      }
+      #remote {
+        gap: 4px;
+      }
+      #remote button {
+        padding: 7px;
+      }
+      #fold {
+        padding: 7px;
+      }
+      header span {
+        max-width: 130px;
+      }
+      #side details {
+        display: block;
+      }
+    }
+  </style>
+  <body data-layout="A">
+    <nav>
+      <div id="switch">
+        <button id="work" class="on">Trabajos</button><button id="tv">Vista TV</button>
+      </div>
+      <b class="push">Densidad</b><button data-mode="A">Normal</button
+      ><button data-mode="D">Compacta</button><button id="theme">Tema claro</button
+      ><button id="palette">Paleta</button>
+    </nav>
+    <header>
+      <button id="fold" aria-controls="side">☰</button>
+      <a style="color: inherit" href="http://127.0.0.1:4173/">Mis TV</a>
+      <img alt="MovieRecord" src="../apps/web/public/brand/movierecord.png" /><span class="push"
+        ><i>●</i> DEMO &nbsp; / &nbsp; DATOS SIMULADOS</span
+      >
+    </header>
+    <div id="shell">
+      <aside id="side"></aside>
+      <main>
+        <section id="sim" hidden>
+          <small>Administración / Perfiles</small>
+          <h1>Vista de Android TV</h1>
+          <div class="row">
+            <label
+              >Perfil<select id="profile">
+                <option>Adulto</option>
+                <option>Infantil</option>
+              </select></label
+            ><span class="mono" id="total"></span
+            ><button class="push" id="enlarge">Pantalla completa</button>
+          </div>
+          <div id="screen" aria-label="Simulación de Android TV">
+            <div id="hero" class="art"></div>
+            <div class="tvhead">
+              <img alt="MovieRecord" src="../apps/web/public/brand/movierecord.png" /><span
+                id="tvname"
+              ></span>
+            </div>
+            <div id="film" aria-live="polite"></div>
+            <div id="rowTitle"></div>
+            <div id="strip"></div>
+          </div>
+          <div id="remote" class="row">
+            <button id="prev" aria-label="Anterior">←</button
+            ><button id="ok" class="primary">Ficha</button
+            ><button id="next" aria-label="Siguiente">→</button><button id="back">Volver</button>
+          </div>
+          <p id="guide">
+            Usa ← → para navegar, Intro para abrir la ficha y Esc para volver. Simulación con
+            títulos ficticios. Sin reproducción ni cambios de historial.
+          </p>
+        </section>
+        <section id="operations">
+          <small>Administración &nbsp; / &nbsp; Operaciones</small>
+          <h1>Centro de trabajos</h1>
+          <div id="stats"></div>
+          <section class="box">
+            <div class="row">
+              <h2 id="heading">Todos los trabajos</h2>
+              <button class="primary push" id="newjob">＋ Simular escaneo</button>
+            </div>
+            <div class="tools">
+              <input
+                type="search"
+                id="query"
+                placeholder="Buscar trabajo o ubicación…"
+                aria-label="Buscar"
+              /><select id="state" aria-label="Estado">
+                <option>Todos los estados</option>
+                <option>En curso</option>
+                <option>En cola</option>
+                <option>Revisar</option>
+                <option>Error</option>
+                <option>Finalizado</option>
+              </select>
+            </div>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Trabajo</th>
+                    <th>Ubicación</th>
+                    <th>Estado</th>
+                    <th>Progreso</th>
+                  </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+              </table>
+            </div>
+            <p id="count" class="mono" aria-live="polite"></p>
+          </section>
+        </section>
+        <section id="tokens" hidden>
+          <h2 style="margin-top: 24px">Paleta del tema</h2>
+          <p id="hint" aria-live="polite">Pulsa un color para copiar su valor hexadecimal.</p>
+          <div id="colors"></div>
+        </section>
+      </main>
+    </div>
+    <script>
+      const $ = (s) => document.getElementById(s),
+        data = [
+          ['Escaneo incremental', 'Películas', 'En curso', 74],
+          ['Análisis de audio', 'Anime', 'En curso', 39],
+          ['Detectar duplicados', 'Series', 'En cola', 0],
+          ['Publicar biblioteca', 'Familia', 'En cola', 0],
+          ['Normalizar títulos', 'Documentales', 'Revisar', 85],
+          ['Leer metadatos', 'NAS · Archivo', 'Error', 21],
+          ['Actualizar carátulas', 'Anime', 'Finalizado', 100],
+        ];
+      const statusColor = {
+          'En curso': 'accent',
+          'En cola': 'info',
+          Revisar: 'warn',
+          Error: 'error',
+          Finalizado: 'muted',
+        },
+        groups = ['Todos los trabajos', 'Activos y en cola', 'Incidencias', 'Historial'];
+      let current = 0;
+      function menu() {
+        const entries = groups
+          .map(
+            (g, i) =>
+              '<button data-group="' +
+              i +
+              '" class="' +
+              (current === i ? 'current' : '') +
+              '">' +
+              g +
+              '</button>',
+          )
+          .join('');
+        $('side').innerHTML =
+          '<details open><summary>Trabajos</summary>' +
+          entries +
+          '</details><details open><summary>Perfiles</summary><button id="preview">Vista Android TV</button></details>';
+        $('preview').onclick = () => switchPage(true);
+        if (!$('sim').hidden) {
+          $('preview').className = 'current';
+          $('side').querySelector('[data-group].current').classList.remove('current');
+        }
+        document.querySelectorAll('[data-group]').forEach(
+          (b) =>
+            (b.onclick = () => {
+              current = +b.dataset.group;
+              switchPage(false);
+              $('state').selectedIndex = 0;
+              $('query').value = '';
+              menu();
+              render();
+            }),
+        );
+      }
+      function render() {
+        $('heading').textContent = groups[current];
+        const selected = data
+          .map((a, i) => [...a, 241 + data.length - i])
+          .filter(
+            ([t, l, s]) =>
+              (!current ||
+                [0, ['En curso', 'En cola'], ['Revisar', 'Error'], ['Finalizado']][
+                  current
+                ].includes(s)) &&
+              (!$('state').selectedIndex || $('state').value === s) &&
+              (t + ' ' + l).toLowerCase().includes($('query').value.toLowerCase()),
+          );
+        $('rows').innerHTML = selected
+          .map(
+            ([t, l, s, n, i]) =>
+              '<tr><td>#' +
+              i +
+              '</td><td>' +
+              t +
+              '</td><td>' +
+              l +
+              '</td><td style="color:var(--' +
+              statusColor[s] +
+              ')">● ' +
+              s +
+              '</td><td><div class="bar"><div class="track"><div style="width:' +
+              n +
+              '%;background:var(--' +
+              statusColor[s] +
+              ')"></div></div><code>' +
+              n +
+              '%</code></div></td></tr>',
+          )
+          .join('');
+        $('count').textContent = selected.length
+          ? 'Resultados · ' + selected.length
+          : 'Sin resultados';
+        $('stats').innerHTML = ['En curso', 'En cola', 'Revisar', 'Error']
+          .map(
+            (s, i) =>
+              '<article><small>' +
+              s +
+              '</small><strong style="color:var(--' +
+              statusColor[s] +
+              ')">' +
+              data.filter((a) => a[2] === s).length +
+              '</strong><svg aria-hidden="true" viewBox="0 0 150 28" preserveAspectRatio="none"><path fill="none" stroke="var(--' +
+              statusColor[s] +
+              ')" stroke-width="2" d="' +
+              [
+                'M0 22L20 21 35 14 57 16 81 5 97 14 122 9 150 7',
+                'M0 21H25V12H59V18H91V9H120V15H150',
+                'M0 22L42 22 58 8 69 22 115 22 132 14 150 14',
+                'M0 22H90L100 6 109 22H150',
+              ][i] +
+              '"/></svg></article>',
+          )
+          .join('');
+      }
+      function palette() {
+        $('colors').innerHTML = 'bg panel raised line text muted accent info warn error focus ink'
+          .split(' ')
+          .map((k, i) => {
+            const v = getComputedStyle(document.body)
+              .getPropertyValue('--' + k)
+              .trim();
+            return (
+              '<button data-color="' +
+              v +
+              '"><em style="background:' +
+              v +
+              '"></em>' +
+              [
+                'Fondo',
+                'Panel',
+                'Elevación',
+                'Separador',
+                'Texto',
+                'Secundario',
+                'Marca / éxito',
+                'Información',
+                'Advertencia',
+                'Error',
+                'Foco',
+                'Sobre marca',
+              ][i] +
+              '<code>' +
+              v +
+              '</code></button>'
+            );
+          })
+          .join('');
+        document.querySelectorAll('[data-color]').forEach(
+          (b) =>
+            (b.onclick = async () => {
+              try {
+                await navigator.clipboard.writeText(b.dataset.color);
+                $('hint').textContent = 'Copiado · ' + b.dataset.color;
+              } catch {
+                $('hint').textContent = 'Valor · ' + b.dataset.color;
+              }
+            }),
+        );
+      }
+      $('state').onchange = $('query').oninput = render;
+      $('theme').onclick = () => {
+        $('theme').textContent = document.body.classList.toggle('light')
+          ? 'Tema oscuro'
+          : 'Tema claro';
+        palette();
+      };
+      $('palette').onclick = () => {
+        $('tokens').hidden = !$('tokens').hidden;
+        if (!$('tokens').hidden) $('tokens').scrollIntoView();
+      };
+      $('newjob').onclick = () => {
+        data.unshift(['Escaneo de prueba', 'Disco local', 'En cola', 0]);
+        current = 0;
+        $('query').value = '';
+        $('state').selectedIndex = 0;
+        menu();
+        render();
+      };
+      const films = [
+        [
+          'Luz polar',
+          'Documental · 48 min',
+          'Un observatorio sigue el rastro de una aurora en el Ártico.',
+          '0% 0%',
+        ],
+        [
+          'El bosque de Ámbar',
+          'Animación · 82 min',
+          'Un pequeño zorro busca el último refugio del otoño.',
+          '100% 0%',
+        ],
+        [
+          'Marea azul',
+          'Documental · 52 min',
+          'Una tortuga recorre los arrecifes de un océano cambiante.',
+          '0% 100%',
+        ],
+        [
+          'Último tren',
+          'Ciencia ficción · 107 min',
+          'Un viaje nocturno entre las luces de una ciudad sin sol.',
+          '100% 100%',
+        ],
+      ];
+      let picked = 0,
+        detail = false;
+      const visible = () => ($('profile').selectedIndex ? [films[1], films[2]] : films);
+      function showTv() {
+        const list = visible(),
+          f = list[picked];
+        $('hero').style.setProperty('--pos', f[3]);
+        $('tvname').textContent = 'BIBLIOTECA   /   ' + $('profile').value.toUpperCase();
+        $('total').textContent = list.length + ' títulos · Solo lectura';
+        $('film').innerHTML = '<b>' + f[1] + '</b><h2>' + f[0] + '</h2>' + (detail ? f[2] : '');
+        $('strip').hidden = detail;
+        $('rowTitle').textContent = detail
+          ? '← Volver a la biblioteca'
+          : $('profile').selectedIndex
+            ? 'Para disfrutar en familia'
+            : 'Mi biblioteca';
+        $('ok').textContent = detail ? 'Cerrar ficha' : 'Ficha';
+        $('strip').innerHTML = list
+          .map(
+            (item, i) =>
+              '<button class="art" style="--pos:' +
+              item[3] +
+              '" aria-pressed="' +
+              (i === picked) +
+              '"><span>' +
+              item[0] +
+              '</span></button>',
+          )
+          .join('');
+        Array.from($('strip').children).forEach(
+          (el, i) =>
+            (el.onclick = () => {
+              picked = i;
+              detail = true;
+              showTv();
+              $('screen').focus();
+            }),
+        );
+      }
+      $('screen').tabIndex = 0;
+      function move(step) {
+        picked = (picked + step + visible().length) % visible().length;
+        detail = false;
+        showTv();
+        $('strip').children[picked].focus({ preventScroll: true });
+      }
+      $('prev').onclick = () => move(-1);
+      $('next').onclick = () => move(1);
+      $('ok').onclick = () => {
+        detail = !detail;
+        showTv();
+        $('screen').focus({ preventScroll: true });
+      };
+      $('profile').onchange = () => {
+        picked = 0;
+        detail = false;
+        showTv();
+      };
+      $('back').onclick = () => {
+        if (detail) {
+          detail = false;
+          showTv();
+          $('strip').children[picked].focus();
+        } else if (document.fullscreenElement) {
+          document.exitFullscreen();
+        } else switchPage(false);
+      };
+      $('screen').onkeydown = (e) => {
+        if (['ArrowLeft', 'ArrowRight', 'Enter', 'Escape', 'Backspace'].includes(e.key)) {
+          e.preventDefault();
+          if (e.key === 'Enter') {
+            if (e.target.closest('#strip button'))
+              picked = Array.from($('strip').children).indexOf(e.target);
+            $('ok').click();
+          } else if (['Escape', 'Backspace'].includes(e.key)) $('back').click();
+          else move(e.key === 'ArrowRight' ? 1 : -1);
+        }
+      };
+      $('enlarge').hidden = !document.fullscreenEnabled;
+      $('enlarge').onclick = async () => {
+        await $('screen').requestFullscreen();
+        $('screen').focus();
+      };
+      function switchPage(tv) {
+        $('sim').hidden = !tv;
+        $('operations').hidden = tv;
+        $('tv').classList.toggle('on', tv);
+        $('work').classList.toggle('on', !tv);
+        if (tv) {
+          detail = false;
+          showTv();
+          $('screen').focus({ preventScroll: true });
+        }
+        menu();
+      }
+      $('tv').onclick = () => switchPage(true);
+      $('work').onclick = () => switchPage(false);
+      function preference(k, v) {
+        try {
+          if (v === undefined) return localStorage.getItem('mr.demo.' + k);
+          localStorage.setItem('mr.demo.' + k, v);
+        } catch {}
+      }
+      function density(v) {
+        document.body.dataset.layout = v;
+        document
+          .querySelectorAll('[data-mode]')
+          .forEach((b) =>
+            b.setAttribute('aria-pressed', b.classList.toggle('on', b.dataset.mode === v)),
+          );
+        preference('density', v);
+      }
+      document
+        .querySelectorAll('[data-mode]')
+        .forEach((b) => (b.onclick = () => density(b.dataset.mode)));
+      function fold(v) {
+        document.body.classList.toggle('folded', v);
+        $('fold').setAttribute('aria-expanded', !v);
+        $('fold').title = v ? 'Mostrar menú' : 'Ocultar menú';
+        $('fold').setAttribute('aria-label', $('fold').title);
+        preference('folded', String(v));
+      }
+      $('fold').onclick = () => fold(!document.body.classList.contains('folded'));
+      fold(preference('folded') === 'true');
+      density(preference('density') === 'D' ? 'D' : 'A');
+      menu();
+      render();
+      palette();
+    </script>
+  </body>
+</html>
