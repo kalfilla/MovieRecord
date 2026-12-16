@@ -39,6 +39,10 @@ Use the supplied MovieRecord ribbon logo, Cascadia Code for technical text, dark
 
 ## Confirmed decisions
 
+Use the orchestrator Dev Container as the default full-stack workspace while the API evolves. Develop Angular and Spring Boot in one VS Code window and checkout, with independent file ownership for parallel agents. The specialized profiles remain available for focused checks.
+
+The Manager is the operator entry point for catalog, library and user administration. Account creation, deactivation and initiation of password recovery belong in the Manager workflow. Keycloak remains the identity provider. The backend delegation, recovery flow and audit contract are pending design and validation.
+
 Use Keycloak account impersonation with delegated permission and auditing. Keep MovieRecord profile preview read-only under the original administrator, excluding playback history and job mutations.
 Angular standalone components, signal inputs, local signals and computed state, RxJS streams, inject(), typed API errors and separate OIDC session management. Evolve the shared data grid with server sorting and pagination, cross-page selection by query plus exclusions, and persisted columns. Never reuse admin tables for living-room navigation.
 Use Cascadia Code for technical text. Disable font ligatures on literal paths, hashes and regex where glyph fidelity matters. Keep the final component library open. See prototypes/panel.html for layout alternatives.
@@ -48,3 +52,7 @@ Use Cascadia Code for technical text. Disable font ligatures on literal paths, h
 Production target is WSL2 with Docker Engine, Compose and Portainer CE. Kubernetes and LiteLLM are excluded. Keep Compose in Git. Portainer belongs to a private management network. Verify unattended Windows reboot, WSL startup, Docker recovery, volume availability and a database restore before deployment. The existing Compose file is for development only.
 
 A TV displays a short-lived single-use code. An already authenticated account approves the named device on the web. This signs the TV into the account without collecting passwords on the TV. Account creation stays on the web. A future QR can open the same approval screen. See [TV contract](tv.md).
+
+## Development CA handling
+
+Implemented for the three development profiles. WSL can store unrelated files, retired certificates and leaf certificates alongside CA roots. Filter the default directory on the host and pass only validated public CAs to Docker. Explicit certificate sources and the prepared Docker input keep strict certificate checks. Compose owns the read-only mount because the Dev Containers CLI dropped the flag on the JSON mount during local testing. See [Dev Container setup](development/devcontainers.md) for the trust boundaries and verification steps.

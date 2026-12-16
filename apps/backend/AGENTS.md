@@ -10,3 +10,7 @@ Use Spring Data Pageable and Page<T> with org.springframework.data.web.PagedMode
 - Place transactions around use cases. Keep network, FFmpeg and storage operations outside long database transactions. Use Instant and explicit zones for time boundaries. Persist sizes as integer bytes. Parameterize queries. Add a forward-only Flyway migration for schema changes, never edit applied migrations.
 - Job consumers must support duplicate delivery, cancellation, stale leases and idempotent retries. Revalidate profile permissions and runner capabilities when claiming work. Do not retry destructive operations without reconciling persisted state.
 - Test domain rules independently, conditional modules with Spring context tests, authorization at endpoint level and SQL claims with real PostgreSQL in isolated integration tests. Test both API and runner-only startup. Never claim these tests ran until the build exists.
+
+## Agent coordination
+
+Respect the approved contracts and task ownership established by the root AGENTS.md. Do not edit another agent's assigned files, shared contracts or repository-wide settings without agreement from the main session. Report actual checks and any unavailable runtime or hardware. Do not independently spawn agents; request specialist input through the main session.

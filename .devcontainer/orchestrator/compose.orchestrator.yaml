@@ -1,0 +1,5 @@
+# Compatibility shim for the earlier Orchestrator package.
+# The orchestrator is now defined in the single root compose.dev.yaml.
+# Old -f compose.dev.yaml -f .devcontainer/orchestrator/compose.orchestrator.yaml
+# invocations still resolve the base configuration without overriding it.
+services: {}

@@ -1,0 +1,135 @@
+{
+  "name": "MovieRecord orchestrator",
+  "dockerComposeFile": "../../compose.dev.yaml",
+  "service": "orchestrator",
+  "runServices": ["orchestrator"],
+  "workspaceFolder": "/workspaces/MovieRecord",
+  "remoteUser": "vscode",
+  "updateRemoteUserUID": true,
+  "overrideCommand": false,
+  "shutdownAction": "none",
+  "mounts": ["source=${localEnv:HOME}/.codex,target=/home/vscode/.codex,type=bind"],
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {
+      "username": "vscode",
+      "upgradePackages": false,
+      "installZsh": false,
+      "installOhMyZsh": false,
+      "installOhMyZshConfig": false
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "21",
+      "jdkDistro": "ms",
+      "installMaven": true,
+      "installGradle": false
+    },
+    "ghcr.io/devcontainers/features/node:2": {
+      "version": "22",
+      "npmVersion": "none"
+    }
+  },
+  "initializeCommand": ["bash", "${localWorkspaceFolder}/.devcontainer/common/prepare-host.sh"],
+  "postStartCommand": ["bash", "/usr/local/lib/movierecord/initialize-container.sh"],
+  "waitFor": "postStartCommand",
+  "remoteEnv": {
+    "CODEX_CA_CERTIFICATE": "/etc/ssl/certs/ca-certificates.crt",
+    "SSL_CERT_FILE": "/etc/ssl/certs/ca-certificates.crt",
+    "NODE_EXTRA_CA_CERTS": "/etc/ssl/certs/ca-certificates.crt",
+    "REQUESTS_CA_BUNDLE": "/etc/ssl/certs/ca-certificates.crt",
+    "CURL_CA_BUNDLE": "/etc/ssl/certs/ca-certificates.crt",
+    "GIT_SSL_CAINFO": "/etc/ssl/certs/ca-certificates.crt",
+    "CODEX_HOME": "/home/vscode/.codex",
+    "JAVA_TOOL_OPTIONS": "-Djavax.net.ssl.trustStore=/home/vscode/.local/share/movierecord/java-cacerts -Djavax.net.ssl.trustStorePassword=changeit"
+  },
+  "forwardPorts": [1455, 1457, 8080, 4200, 4173, 5005, "db:5432"],
+  "portsAttributes": {
+    "1455": {
+      "label": "Codex OAuth callback",
+      "onAutoForward": "silent",
+      "requireLocalPort": true,
+      "protocol": "http"
+    },
+    "1457": {
+      "label": "Codex alternate callback (legacy compatibility)",
+      "onAutoForward": "silent",
+      "requireLocalPort": true,
+      "protocol": "http"
+    },
+    "8080": {
+      "label": "MovieRecord API",
+      "onAutoForward": "silent",
+      "requireLocalPort": false,
+      "protocol": "http"
+    },
+    "4200": {
+      "label": "MovieRecord Angular",
+      "onAutoForward": "silent",
+      "requireLocalPort": false,
+      "protocol": "http"
+    },
+    "4173": {
+      "label": "MovieRecord TV lab",
+      "onAutoForward": "silent",
+      "requireLocalPort": false,
+      "protocol": "http"
+    },
+    "5005": {
+      "label": "Java debug (optional)",
+      "onAutoForward": "silent",
+      "requireLocalPort": false
+    },
+    "db:5432": {
+      "label": "PostgreSQL development",
+      "onAutoForward": "silent",
+      "requireLocalPort": false
+    }
+  },
+  "otherPortsAttributes": {
+    "onAutoForward": "ignore"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "openai.chatgpt",
+        "bierner.markdown-mermaid",
+        "yzhang.markdown-all-in-one",
+        "EditorConfig.EditorConfig",
+        "esbenp.prettier-vscode",
+        "redhat.vscode-yaml",
+        "DavidAnson.vscode-markdownlint",
+        "timonwong.shellcheck",
+        "humao.rest-client",
+        "mhutchie.git-graph",
+        "ms-ossdata.vscode-pgsql",
+        "vscjava.vscode-java-pack",
+        "Angular.ng-template"
+      ],
+      "settings": {
+        "remote.restoreForwardedPorts": true,
+        "files.watcherExclude": {
+          "**/.git/objects/**": true,
+          "**/.git/subtree-cache/**": true,
+          "**/node_modules/**": true,
+          "**/.venv/**": true,
+          "**/venv/**": true,
+          "**/target/**": true,
+          "**/build/**": true,
+          "**/dist/**": true,
+          "**/.angular/**": true,
+          "**/coverage/**": true
+        },
+        "search.exclude": {
+          "**/node_modules": true,
+          "**/.venv": true,
+          "**/target": true,
+          "**/build": true,
+          "**/dist": true,
+          "**/.angular": true,
+          "**/coverage": true
+        },
+        "search.followSymlinks": false
+      }
+    }
+  }
+}

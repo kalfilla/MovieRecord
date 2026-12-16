@@ -1,0 +1,6 @@
+# Project defaults. Merge this [agents] table with existing configuration.
+# Four is a proposed starting budget, not a platform limit.
+# Models and reasoning inherit from the parent session unless configured by the user.
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 4

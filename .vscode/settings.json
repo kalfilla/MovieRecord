@@ -12,5 +12,8 @@
     "editor.defaultFormatter": "esbenp.prettier-vscode",
     "editor.formatOnSave": true
   },
-  "[kotlin][sql]": { "editor.tabSize": 4 }
+  "[kotlin][sql]": {
+    "editor.tabSize": 4
+  },
+  "java.compile.nullAnalysis.mode": "automatic"
 }

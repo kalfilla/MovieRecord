@@ -17,6 +17,12 @@ This register distinguishes product direction from implemented software. Read de
 
 The TV slice has compiled Angular, Spring Boot and Android TV binaries. Catalog, job and inference modules remain design work. See [TV status](tv.md).
 
+The web, backend and orchestrator profiles share a [filtered WSL CA export](development/devcontainers.md#2-wsl-and-host-certificates) for builds and a read-only Compose mount at runtime. This is a development configuration.
+
 ## Accepted host and tooling
+
+The orchestrator Dev Container is the default full-stack workspace while the API evolves. The separate profiles are available for focused checks. See [local workspace](../README.md#local-workspace).
+
+The Manager is the single operator interface for catalog, libraries and user administration. Keycloak remains the identity provider. Delegated account creation, deactivation and password recovery have a product requirement and still need an integration design.
 
 KALSERVER uses WSL2, Docker Engine, Compose and Portainer CE as the target. Kubernetes is excluded. Develop with VS Code and Codex. The main conversation coordinates project subagents. Per-account TV enrollment by code and playback on a selected TV are required. See [TV](tv.md) for implementation status.

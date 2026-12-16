@@ -6,8 +6,9 @@ Run `bash scripts/build-tv.sh` with JDK 21, Maven and Node 22. Start `java -jar 
 
 ## Local workspace
 
-Install Docker with Compose and VS Code Dev Containers on the development machine. From the repository root run `docker compose -f compose.dev.yaml config` then `docker compose -f compose.dev.yaml up -d --build`. Open the same root in two VS Code windows and select a different Dev Container configuration in each using Dev Containers: Reopen in Container. Both use the same project and mount. Keep simultaneous edits disjoint. The web service resolves backend by its Compose service name. Browser requests should use relative paths through a development proxy when serving the frontend separately.
-In web run `node --test examples/*.test.mjs`. In backend check `java -version`, `mvn -version`, `ffprobe -version`, `ffmpeg -version` and `mediainfo --Version`. Stop from the host with `docker compose -f compose.dev.yaml down`. The named database volume persists. Credentials are disposable local defaults. Never reuse them in production.
+From the WSL checkout, follow the [Dev Container setup](docs/development/devcontainers.md). Open the root with VS Code and use **Dev Containers: Reopen in Container** to select **MovieRecord orchestrator** for full-stack development. It provides Java, Maven and Node in one window and checkout for API, web and Codex work. VS Code prepares the public CA export and installs the profile's Features. Before building the base image manually with Compose, run `bash .devcontainer/common/prepare-host.sh` as your normal WSL user. Compose alone skips the Features.
+
+The web and backend profiles are available for focused checks. In the orchestrator, run `node --test examples/*.test.mjs` and the Java checks from the same checkout. Docker Compose services are managed from WSL. The named database volume persists. Credentials are disposable local defaults. Never reuse them in production.
 The images and ports are provisional development choices. The workspace formatter is locked. Production hardening is pending. Java and Node containers are idle shells. Do not mount personal files.
 
 ## Codex
@@ -24,7 +25,7 @@ Open prototypes/panel.html directly for the Spanish-only layout comparison with 
 
 ## Quality gates
 
-Read [engineering conventions](docs/engineering.md) and [decision register](docs/register.md). In the backend container run `bash scripts/java-format.sh check` or `bash scripts/java-format.sh write`. In the web container run `npm ci --ignore-scripts`, then `npm run format:check` or `npm run format`, and `npm test`. Run from the repository root. The write commands process all supported source files, so review the diff. The two containers share this checkout. GitHub Actions applies both checks without editing files.
+Read [engineering conventions](docs/engineering.md) and [decision register](docs/register.md). In the orchestrator, run `bash scripts/java-format.sh check` for Java and `npm ci --ignore-scripts`, `npm run format:check` and `npm test` for web. Run from the repository root. The write modes `bash scripts/java-format.sh write` and `npm run format` process all supported source files, so review the diff. GitHub Actions applies both format checks without editing files.
 
 The A+C prototype has normal and compact density, collapsible navigation and a read-only TV simulation with fictional profiles. No UI kit has been installed.
 

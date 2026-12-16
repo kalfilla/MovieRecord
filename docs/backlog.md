@@ -1,5 +1,6 @@
 # Acceptance backlog
 
+- [x] Reproduce the Dev Container startup failure with a mixed CA directory. Test filtered public CA export, rejection of unsafe inputs, concurrent starts, certificate removal and the read-only Compose mount.
 - [ ] Verify development builds on the target workstation. Check identical Compose network, independent editor attachment and database persistence.
 - [ ] Discover local, removable or configured UNC sources independently. Show partial results, cancellation, timeouts and per-source errors. Detect aliases and overlapping roots. Offline does not imply deleted. Unknown writable quota blocks cross-volume moves. Provide vendor-specific help only after verification.
 - [ ] Preview creation of Películas, Series and Anime on a selected root. Never format disks. Require a separate write grant. Keep original names, technical tags, provenance and sidecars searchable offline. Sanitize indexed text and redact secrets. Never execute sidecars.
@@ -21,3 +22,10 @@
 - [ ] Verify the signed APK on hardware, physical QR scan, D-pad traversal, backgrounding and reconnection.
 - [ ] Test live Keycloak and KALSERVER, rotate receiver credentials, harden enrollment limits and implement profile grants.
 - [ ] Add actual catalog playback, internationalization and full lifecycle tests.
+
+## Manager
+
+- [ ] Create and edit synthetic film metadata. Verify that catalog changes survive restart.
+- [ ] Create and publish curated libraries. Verify atomic publication, profile-scoped reads and counts, and that revocation takes effect on the next request.
+- [ ] Assign and revoke library access from user administration. Verify that ordinary users cannot access administrative operations.
+- [ ] Create and deactivate accounts and initiate password recovery from the Manager using a test Keycloak realm. Define delegated permissions, audit and failure handling, then verify the flow with synthetic accounts.
