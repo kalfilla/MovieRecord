@@ -1,0 +1,24 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Java · check formatting",
+      "type": "shell",
+      "command": "bash scripts/java-format.sh check",
+      "problemMatcher": []
+    },
+    {
+      "label": "Java · format",
+      "type": "shell",
+      "command": "bash scripts/java-format.sh write",
+      "problemMatcher": []
+    },
+    {
+      "label": "Web · check formatting",
+      "type": "shell",
+      "command": "npm run format:check",
+      "problemMatcher": []
+    },
+    { "label": "Web · format", "type": "shell", "command": "npm run format", "problemMatcher": [] }
+  ]
+}

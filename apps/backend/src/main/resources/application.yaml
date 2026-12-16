@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: movierecord
+movierecord:
+  features:
+    api:
+      enabled: true
+    jobsubmission:
+      enabled: true
+    runner:
+      enabled: true
+    scheduler:
+      enabled: true
+    websocket:
+      enabled: true
+    rename:
+      enabled: false
+    inference:
+      enabled: false
+    mcp:
+      enabled: false
+  identity:
+    mode: external
+    issuer: ${OIDC_ISSUER:}
+    audience: ${OIDC_AUDIENCE:}
+  providers:
+    analysis:
+      primary: ffprobe
+      supplemental: mediainfo
+      pymediainfo:
+        enabled: false
+    inference:
+      adapter: ollama
+      base-url: ${INFERENCE_BASE_URL:http://ollama:11434}
+      model: ${INFERENCE_MODEL:}
+server:
+  address: 127.0.0.1
+  port: 4173
+  error:
+    include-message: never
+    include-stacktrace: never

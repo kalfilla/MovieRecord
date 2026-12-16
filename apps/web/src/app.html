@@ -1,0 +1,70 @@
+<header>
+  <img src="/brand/movierecord.png" alt="MovieRecord" /> @if(local()){<small>ENTORNO LOCAL</small>}
+  @if(!receiver){<a href="/?tv" target="_blank" rel="noopener">Abrir TV de prueba →</a>}
+</header>
+<output role="status">{{notice()}}</output>
+@if(receiver){
+<video [hidden]="!linked()" controls muted loop playsinline>
+  <source src="/sample.webm" type="video/webm" />
+  <source src="/sample.mp4" type="video/mp4" />
+</video>
+@if(failed()){<button (click)="renew()">Nuevo código</button>} @else if(!linked()){
+<h1>Vincula tu TV</h1>
+<article>
+  @if(qr()){<img class="qr" [src]="qr()" alt="QR para vincular la TV" />}
+  <div>
+    <small>MIS TELEVISORES</small>
+    <p>
+      Escanea el QR desde un dispositivo con acceso al servidor o escribe este código en la web.
+      Confirma la vinculación en tu cuenta.
+    </p>
+    <strong>{{code()}}</strong>
+  </div>
+</article>
+} @else{
+<h2>{{name()}}</h2>
+} }@else if(user()){
+<div class="hero">
+  <small>CUENTA / DISPOSITIVOS</small>
+  <h1>Mis televisores</h1>
+  @if(local()){<label
+    >Usuario de prueba
+    <select #account (change)="switchUser(account.value)">
+      <option>Alex</option>
+      <option>Noa</option>
+    </select></label
+  >}@else{ {{user()}} <button (click)="auth?.signoutRedirect()">Cerrar sesión</button>}
+</div>
+<section>
+  <h2>Vincular una TV</h2>
+  <form (submit)="$event.preventDefault();update('link',{name:label.value,code:pin.value})">
+    <label>Nombre de la TV<input #label required maxlength="32" value="Salón" /></label>
+    <label
+      >Código de la TV<input
+        #pin
+        required
+        pattern="[0-9]{6}"
+        maxlength="6"
+        inputmode="numeric"
+        placeholder="000000"
+        [value]="code()"
+        (input)="code.set(pin.value)" /></label
+    ><button>Vincular</button>
+  </form>
+</section>
+<section>
+  <small>CLIP DE PRUEBA · MOVIERECORD</small>
+  <h2>Reproducir en…</h2>
+  @for(tv of devices();track tv.id){
+  <div class="row">
+    <span>{{tv.name}} · {{labels[tv.status]}}</span>
+    <button [disabled]="!tv.online" (click)="update('play',{id:tv.id})">Reproducir</button>
+    <button [disabled]="!tv.online" (click)="update('pause',{id:tv.id})">Pausar</button>
+    <button [disabled]="!tv.online" (click)="update('stop',{id:tv.id})">Detener</button>
+    <button (click)="update('remove',{id:tv.id})">Desvincular</button>
+  </div>
+  }@empty{
+  <p>Todavía no hay televisores vinculados a esta cuenta.</p>
+  }
+</section>
+}@else{<button (click)="auth?.signinRedirect()">Iniciar sesión</button>}

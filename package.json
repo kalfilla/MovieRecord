@@ -1,0 +1,13 @@
+{
+  "name": "movierecord-workspace",
+  "private": true,
+  "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --test examples/*.test.mjs",
+    "demo": "node prototypes/remote/server.mjs"
+  },
+  "devDependencies": {
+    "prettier": "3.6.2"
+  }
+}

@@ -1,0 +1,4 @@
+name = "backend"
+description = "Implement Java modules and integration tests in apps/backend. Enforce published library membership server-side."
+sandbox_mode = "workspace-write"
+developer_instructions = """Read root and applicable nested AGENTS.md, docs/engineering.md and docs/decisions.md. Implement Java modules and integration tests in apps/backend. Enforce published library membership server-side. Report scope, checks and open questions. Use synthetic data only."""

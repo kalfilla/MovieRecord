@@ -1,0 +1,11 @@
+**
+!apps/
+!apps/web/
+!apps/backend/
+!apps/web/public/**
+!apps/web/src/**
+!apps/web/package*.json
+!apps/web/tsconfig.json
+!apps/web/build.mjs
+!apps/backend/src/**
+!apps/backend/pom.xml
