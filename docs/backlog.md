@@ -1,6 +1,7 @@
 # Acceptance backlog
 
 - [x] Reproduce the Dev Container startup failure with a mixed CA directory. Test filtered public CA export, rejection of unsafe inputs, concurrent starts, certificate removal and the read-only Compose mount.
+- [ ] Verify the read-only SSH mount and Git authentication on the target workstation for all three profiles.
 - [ ] Verify development builds on the target workstation. Check identical Compose network, independent editor attachment and database persistence.
 - [ ] Discover local, removable or configured UNC sources independently. Show partial results, cancellation, timeouts and per-source errors. Detect aliases and overlapping roots. Offline does not imply deleted. Unknown writable quota blocks cross-volume moves. Provide vendor-specific help only after verification.
 - [ ] Preview creation of Películas, Series and Anime on a selected root. Never format disks. Require a separate write grant. Keep original names, technical tags, provenance and sidecars searchable offline. Sanitize indexed text and redact secrets. Never execute sidecars.

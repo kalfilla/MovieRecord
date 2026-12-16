@@ -63,16 +63,16 @@ Si incorporas o retiras una CA de la fuente, reconstruye los perfiles para actua
 
 ## 4. Credenciales y mounts
 
-| Elemento       | Origen                            | Destino o método                    | Política                         |
-| -------------- | --------------------------------- | ----------------------------------- | -------------------------------- |
-| Workspace      | Checkout WSL                      | /workspaces/MovieRecord             | Bind compartido                  |
-| Codex          | HOME/.codex del usuario WSL       | /home/vscode/.codex                 | Bind RW, mismo CODEX_HOME        |
-| CA             | Validated public CA export        | /tmp/host-ca-certificates           | Bind RO                          |
-| SSH Git        | Agente SSH del host               | SSH_AUTH_SOCK reenviado por VS Code | No copia las claves privadas     |
-| Git HTTPS      | Credential helper de VS Code/host | Integración nativa                  | Sin secret en Compose            |
-| VS Code Server | Volúmenes Docker                  | /home/vscode/.vscode-server         | Uno por perfil                   |
-| Maven          | Volúmenes Docker                  | /home/vscode/.m2/repository         | Backend y orchestrator separados |
-| npm            | Volúmenes Docker                  | /home/vscode/.npm                   | Web y orchestrator separados     |
+| Elemento       | Origen                            | Destino o método            | Política                         |
+| -------------- | --------------------------------- | --------------------------- | -------------------------------- |
+| Workspace      | Checkout WSL                      | /workspaces/MovieRecord     | Bind compartido                  |
+| Codex          | HOME/.codex del usuario WSL       | /home/vscode/.codex         | Bind RW, mismo CODEX_HOME        |
+| CA             | Validated public CA export        | /tmp/host-ca-certificates   | Bind RO                          |
+| SSH Git        | HOME/.ssh del usuario WSL         | /home/vscode/.ssh           | Bind RO                          |
+| Git HTTPS      | Credential helper de VS Code/host | Integración nativa          | Sin secret en Compose            |
+| VS Code Server | Volúmenes Docker                  | /home/vscode/.vscode-server | Uno por perfil                   |
+| Maven          | Volúmenes Docker                  | /home/vscode/.m2/repository | Backend y orchestrator separados |
+| npm            | Volúmenes Docker                  | /home/vscode/.npm           | Web y orchestrator separados     |
 
 ### Codex
 
@@ -82,21 +82,15 @@ No abrir varias sesiones de login/logout simultáneamente sobre el mismo directo
 
 ### SSH
 
-VS Code Dev Containers reenvía automáticamente el agente SSH del host cuando está disponible. Antes de abrir el contenedor, verifica en WSL:
+All three profiles bind the WSL user's `~/.ssh` to `/home/vscode/.ssh` in read-only mode. The directory must exist in WSL. Compose supplies the mount directly. VS Code can also forward the host SSH agent when available.
+
+Rebuild each profile from WSL and check the active mount inside the container.
 
 ```bash
-ssh-add -l
+findmnt -no OPTIONS -M /home/vscode/.ssh
 ```
 
-Si no tienes un agente iniciado, puedes iniciar uno con `eval "$(ssh-agent -s)"` y añadir la clave concreta que corresponda a tu GitHub con `ssh-add RUTA_DE_TU_CLAVE`. No pases la clave por ChatGPT ni la añadas a Git. Dentro del contenedor, ejecuta de nuevo `ssh-add -l`; el preflight comprueba el agente sin imprimir identificadores. Si falta known_hosts, comprueba la huella oficial de GitHub/servidor y acepta solo la correcta; no desactives StrictHostKeyChecking.
-
-Si necesitas literalmente compartir ~/.ssh (por ejemplo aliases o configuración de hosts), revisa primero si basta compartir config y known_hosts. Como opción explícita, puedes añadir en mounts de **los tres** devcontainer.json:
-
-```text
-source=${localEnv:HOME}/.ssh,target=/home/vscode/.ssh,type=bind,readonly
-```
-
-No es el valor por defecto: incluso en solo lectura cualquier proceso con acceso puede leer una clave privada sin cifrar. El agente reenviado también puede firmar operaciones en tu nombre: limita las claves cargadas, no lo uses en repositorios no confiables y desactívalo si no es necesario. El archivo known_hosts no podrá escribirse con el montaje RO. Evita cambiar permisos/propietario de un bind del host desde el contenedor.
+The mount options must include `ro`. Processes with read access can use the host's keys. Manage key permissions, SSH configuration and verified `known_hosts` entries on the host. A passphrase-protected key still needs its passphrase or a loaded SSH agent.
 
 ## 5. Puertos
 

@@ -56,3 +56,7 @@ A TV displays a short-lived single-use code. An already authenticated account ap
 ## Development CA handling
 
 Implemented for the three development profiles. WSL can store unrelated files, retired certificates and leaf certificates alongside CA roots. Filter the default directory on the host and pass only validated public CAs to Docker. Explicit certificate sources and the prepared Docker input keep strict certificate checks. Compose owns the read-only mount because the Dev Containers CLI dropped the flag on the JSON mount during local testing. See [Dev Container setup](development/devcontainers.md) for the trust boundaries and verification steps.
+
+## Development SSH access
+
+All three development profiles use a read-only Compose bind of the WSL user's `~/.ssh` for direct Git access. Processes with read access can use the host keys. Compose requires the directory to exist on the host. See [Dev Container setup](development/devcontainers.md#ssh).

@@ -23,6 +23,7 @@ warn_check() {
 no_socket() { [[ ! -S /var/run/docker.sock && ! -S /run/docker.sock && -z "${DOCKER_HOST:-}" ]]; }
 codex_home_ready() { [[ "${CODEX_HOME:-}" == "$HOME/.codex" && -d "$CODEX_HOME" && -w "$CODEX_HOME" ]] && findmnt -rn -M "$CODEX_HOME" >/dev/null; }
 ca_readonly() { findmnt -n -o OPTIONS -M /tmp/host-ca-certificates | tr ',' '\n' | grep -qx ro; }
+ssh_readonly() { findmnt -n -o OPTIONS -M /home/vscode/.ssh | tr ',' '\n' | grep -qx ro; }
 ca_env() {
   local var
   for var in CODEX_CA_CERTIFICATE SSL_CERT_FILE NODE_EXTRA_CA_CERTS REQUESTS_CA_BUNDLE CURL_CA_BUNDLE GIT_SSL_CAINFO; do
@@ -64,6 +65,7 @@ check "Git root" git_root
 check "No default Docker socket/DOCKER_HOST" no_socket
 check "Shared Codex home is writable (credentials not read)" codex_home_ready
 check "Host CA mount is read-only" ca_readonly
+check "Host SSH mount is read-only" ssh_readonly
 check "CA environment variables and bundle" ca_env
 check "Managed CAs trusted by system bundle" certs_trusted
 check "No common insecure TLS overrides" secure_tls_settings

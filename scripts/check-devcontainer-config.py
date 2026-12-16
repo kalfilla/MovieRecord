@@ -15,6 +15,13 @@ ca_mount = {
     "read_only": True,
     "bind": {"create_host_path": False},
 }
+ssh_mount = {
+    "type": "bind",
+    "source": "${HOME:?Set HOME in WSL}/.ssh",
+    "target": "/home/vscode/.ssh",
+    "read_only": True,
+    "bind": {"create_host_path": False},
+}
 configs = {
     p: json.loads((root / f".devcontainer/{p}/devcontainer.json").read_text())
     for p in profiles
@@ -40,7 +47,14 @@ for p, cfg in configs.items():
     require(ca_mount in service.get("volumes", []), f"{p}: read-only CA export")
     require(ca_mount["target"] not in json.dumps(cfg["mounts"]), f"{p}: CA mount override")
     require("MOVIERECORD_HOST_CA_DIR" not in json.dumps([cfg, service]), f"{p}: raw CA source exposed")
-    require(not any("target=/home/vscode/.ssh" in m or "docker.sock" in m for m in cfg["mounts"]), f"{p}: sensitive mount")
+    ssh_volumes = [
+        volume
+        for volume in service.get("volumes", [])
+        if ssh_mount["target"] in json.dumps(volume)
+    ]
+    require(ssh_volumes == [ssh_mount], f"{p}: one read-only SSH bind")
+    require(ssh_mount["target"] not in json.dumps(cfg["mounts"]), f"{p}: SSH mount override")
+    require("docker.sock" not in json.dumps([cfg, service]), f"{p}: Docker socket mount")
     require({1455,1457}.issubset(cfg["forwardPorts"]), f"{p}: OAuth ports")
     require(all(str(port) in cfg["portsAttributes"] for port in cfg["forwardPorts"]), f"{p}: port labels")
     require(all(cfg["portsAttributes"][str(port)]["requireLocalPort"] for port in (1455,1457)), f"{p}: OAuth exact ports")

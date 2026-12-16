@@ -19,6 +19,8 @@ The TV slice has compiled Angular, Spring Boot and Android TV binaries. Catalog,
 
 The web, backend and orchestrator profiles share a [filtered WSL CA export](development/devcontainers.md#2-wsl-and-host-certificates) for builds and a read-only Compose mount at runtime. This is a development configuration.
 
+The three development profiles share the WSL user's [SSH directory](development/devcontainers.md#ssh) through a read-only bind for direct Git access.
+
 ## Accepted host and tooling
 
 The orchestrator Dev Container is the default full-stack workspace while the API evolves. The separate profiles are available for focused checks. See [local workspace](../README.md#local-workspace).
