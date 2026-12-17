@@ -21,3 +21,4 @@ release/
 *.keystore
 local.properties
 .npmrc
+tests/mockdata-filesystem.json
