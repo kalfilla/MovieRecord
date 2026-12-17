@@ -1,12 +1,18 @@
 $sourcePaths = @(
+    "E:\peliculas",
     "J:\peliculas",
+    "F:\Emulators\SNES\Roms",
+    "G:\",
     "K:\peliculas",
     "K:\series"
 )
 
-$outputPath = Join-Path (Split-Path -Parent $PSScriptRoot) "tests/mockdata-filesystem.json"
+$outputPath = Join-Path (Get-Location) "mockdata-filesystem.json"
 
-$sourcePaths |
+$sourcePaths | 
+    Where-Object { Test-Path $_ } |
+    Get-ChildItem -File -Recurse |
+    Select-Object -ExpandProperty FullName | # Cambiado de 'Name' a 'FullName'
     ConvertTo-Json |
     Set-Content -Path $outputPath -Encoding utf8
 
