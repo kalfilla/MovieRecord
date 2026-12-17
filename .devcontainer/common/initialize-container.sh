@@ -15,3 +15,8 @@ if command -v java >/dev/null && command -v keytool >/dev/null; then
     "$HOME/.local/share/movierecord/java-cacerts"
 fi
 printf 'TLS trust initialized. No credentials or dependency installation performed.\n'
+
+# The provider imports its realm after PostgreSQL provisioning completes.
+curl --fail --silent --show-error --output /dev/null \
+  --retry 30 --retry-all-errors --retry-delay 2 --max-time 5 \
+  "$OIDC_ISSUER/.well-known/openid-configuration"

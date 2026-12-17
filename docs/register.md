@@ -4,10 +4,10 @@ This register distinguishes product direction from implemented software. Read de
 
 | Area       | Adopted direction                                                                                                                                    | Open decision or validation                                                                               |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Repository | Single public-ready repository, Markdown, Mermaid, Codex roles, separate web and backend Dev Containers                                              | Publication requires explicit approval. Issues optional.                                                  |
+| Repository | Single public-ready repository, Markdown, Mermaid, Codex roles, one MovieRecord Dev Container                                                        | Publication requires explicit approval. Issues optional.                                                  |
 | Runtime    | Compose, NGINX, Java Spring Boot and Modulith. One executable, selectable API, scheduler and runners. One application.yaml with external overrides.  | Maven assembly, Windows-native runner packaging and restart tests                                         |
 | Storage    | Explicit read-only mounts initially, relative paths and stable location IDs. Configurable local, removable and UNC providers.                        | Host agent deferred. Verify SMB quotas, aliases, sidecars and migration recovery.                         |
-| Data       | PostgreSQL, JSONB extensions, Flyway SQL, Spring Data Pageable and stable PagedModel                                                                 | Prove scoped pagination and performance.                                                                  |
+| Data       | PostgreSQL, JSONB extensions, consolidated pre-V1 Flyway SQL, Spring Data Pageable and stable PagedModel                                             | Prove scoped pagination and performance.                                                                  |
 | Workflow   | Persistent asynchronous jobs for expensive work, runner matching, live capabilities, approved rules, preview before file changes                     | Benchmark trusted SpEL and Java. No arbitrary expression execution.                                       |
 | Catalog    | Film, series, anime, documentaries and games. Collections plus published revision memberships, pinned exceptions and independent search permissions. | Metadata licensing, alternate numbering and refresh approval defaults                                     |
 | Identity   | External Keycloak, OIDC with PKCE, stateless resource API. Audited account impersonation and separate read-only profile preview.                     | Verify end-to-end delegation. Embedded provider deferred.                                                 |
@@ -17,13 +17,15 @@ This register distinguishes product direction from implemented software. Read de
 
 The TV slice has compiled Angular, Spring Boot and Android TV binaries. Catalog, job and inference modules remain design work. See [TV status](tv.md).
 
-The web, backend and orchestrator profiles share a [filtered WSL CA export](development/devcontainers.md#2-wsl-and-host-certificates) for builds and a read-only Compose mount at runtime. This is a development configuration.
+The MovieRecord Dev Container uses a [filtered WSL CA export](development/devcontainers.md#2-wsl-and-host-certificates) for builds and a read-only Compose mount at runtime. This is a development configuration.
 
-The three development profiles share the WSL user's [SSH directory](development/devcontainers.md#ssh) through a read-only bind for direct Git access.
+The MovieRecord Dev Container mounts the WSL user's [SSH directory](development/devcontainers.md#ssh) through a read-only bind for direct Git access.
+
+Development uses one [Compose file](development/devcontainers.md) under `.devcontainer`, PostgreSQL's built-in initialization hook for its two databases, and the documented local password `movierecord`. Corporate CA trust remains explicitly managed.
 
 ## Accepted host and tooling
 
-The orchestrator Dev Container is the default full-stack workspace while the API evolves. The separate profiles are available for focused checks. See [local workspace](../README.md#local-workspace).
+The MovieRecord Dev Container is the full-stack workspace. PostgreSQL and Keycloak start with the workspace and use separate databases and roles on the same PostgreSQL instance. WSL provides Maven and pnpm user directories. Android TV development uses Android Studio. See [local workspace](../README.md#local-workspace).
 
 The Manager is the single operator interface for catalog, libraries and user administration. Keycloak remains the identity provider. Delegated account creation, deactivation and password recovery have a product requirement and still need an integration design.
 

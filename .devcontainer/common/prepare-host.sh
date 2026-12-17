@@ -44,6 +44,12 @@ fi
 tmp="$(mktemp -d "$cache/.stage.XXXXXXXX")"
 trap 'rm -rf -- "$tmp"' EXIT
 bash "$root/.devcontainer/common/collect-host-cas.sh" "$ca_dir" "$tmp" "$mode"
+if [[ "${1:-}" != --ca-only ]]; then
+  bash "$root/.devcontainer/common/prepare-services.sh" "$root"
+  dev_ca="$HOME/.cache/movierecord/dev-tls/ca.crt"
+  dev_ca_id="$(openssl x509 -in "$dev_ca" -outform DER | sha256sum | cut -d ' ' -f 1)"
+  install -m 0644 -- "$dev_ca" "$tmp/$dev_ca_id.crt"
+fi
 
 # Fail before publishing anything if the export contains unmanaged files.
 [[ -d "$public" ]] || mkdir -m 0755 -- "$public"

@@ -28,7 +28,7 @@ RUN apt-get update \
 RUN install -d -o vscode -g vscode -m 0700 \
       /home/vscode/.codex /home/vscode/.local/share/movierecord \
     && install -d -o vscode -g vscode \
-      /home/vscode/.vscode-server /home/vscode/.m2/repository /home/vscode/.npm
+      /home/vscode/.vscode-server /home/vscode/.m2 /home/vscode/.local/bin
 
 COPY initialize-container.sh create-java-truststore.sh /usr/local/lib/movierecord/
 RUN chmod 0755 /usr/local/lib/movierecord/initialize-container.sh \

@@ -1,11 +1,9 @@
 #!/usr/bin/env bash
 # Read-only environment preflight; no credentials printed, no dependency installs.
-# Usage: bash scripts/check-devcontainer.sh backend|web|orchestrator [--network]
+# Usage: bash scripts/check-devcontainer.sh [--network]
 set -u
-profile="${1:-orchestrator}"
-case "$profile" in backend|web|orchestrator) ;; *) echo "Invalid profile: $profile" >&2; exit 2;; esac
-network="${2:-}"
-[[ -z "$network" || "$network" == --network ]] || exit 2
+network="${1:-}"
+[[ $# -le 1 && ( -z "$network" || "$network" == --network ) ]] || exit 2
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)" || exit 1
 cd -- "$root" || exit 1
 failures=0
@@ -57,7 +55,7 @@ java_trust() {
 }
 ssh_ready() { [[ -n "${SSH_AUTH_SOCK:-}" && -S "$SSH_AUTH_SOCK" ]] && ssh-add -l >/dev/null 2>&1; }
 git_root() { [[ "$(git rev-parse --show-toplevel)" == "$root" ]]; }
-printf 'MovieRecord profile %s — workspace %s\n' "$profile" "$root"
+printf 'MovieRecord workspace %s\n' "$root"
 check "Expected container workspace" test "$root" = /workspaces/MovieRecord
 check "Normal user (non-root)" test "$(id -u)" != 0
 check "Git version" git --version
@@ -75,16 +73,21 @@ check "Python TOML support" python3 -c 'import sys,tomllib; print(sys.version.sp
 check "Bubblewrap available (not runtime sandbox validation)" bwrap --version
 check "Media tools" sh -c 'ffmpeg -version >/dev/null && mediainfo --Version'
 check "PostgreSQL client" psql --version
-if [[ "$profile" != web ]]; then
-  check "Java 21" java_version
-  check "Maven" mvn -version
-  check "Java truststore and custom CA aliases" java_trust
-fi
-if [[ "$profile" != backend ]]; then
-  check "Node 22" node_version
-  check "npm" npm --version
-  check "npm strict TLS verification" test "$(npm config get strict-ssl)" = true
-fi
+check "Java 21" java_version
+check "Maven" mvn -version
+check "Java truststore and custom CA aliases" java_trust
+check "Node 22" node_version
+check "pnpm" pnpm --version
+pnpm_store_ready() {
+  local store_path
+  store_path="$(pnpm store path)" || return 1
+  [[ "$store_path" == "$HOME/.local/share/movierecord-pnpm/store/"* ]]
+}
+check "pnpm resolves to the shared store" pnpm_store_ready
+check "Maven home mount" findmnt -rn -M "$HOME/.m2"
+check "pnpm user data mount" findmnt -rn -M "$HOME/.local/share/movierecord-pnpm"
+check "PostgreSQL ready" pg_isready -h db -d movierecord
+check "Keycloak realm ready" curl --fail --silent --show-error --output /dev/null --max-time 10 "$OIDC_ISSUER/.well-known/openid-configuration"
 check "Dev Container configuration consistency" python3 scripts/check-devcontainer-config.py
 check "Native agent structural checks" python3 scripts/check-codex-agents.py
 check "Git state (reported only)" git --no-optional-locks status --short
@@ -93,9 +96,7 @@ if [[ "$network" == --network ]]; then
   # TLS connection if curl exits 0. No request in the default preflight.
   check "OpenAI HTTPS connection (curl; no credentials)" curl --silent --show-error --output /dev/null --connect-timeout 10 --max-time 20 https://api.openai.com/
   check "GitHub HTTPS connection (curl; no credentials)" curl --silent --show-error --output /dev/null --connect-timeout 10 --max-time 20 https://github.com/
-  if [[ "$profile" != backend ]]; then
     check "npm registry TLS (Node; no credentials)" node -e 'const r=require("https").get("https://registry.npmjs.org/",s=>{s.resume();s.on("end",()=>console.log("HTTP",s.statusCode));}); r.setTimeout(15000,()=>r.destroy(new Error("timeout")));r.on("error",e=>{console.error(e.message);process.exitCode=1;});'
-  fi
 fi
 printf '\nErrors: %s | Warnings: %s\n' "$failures" "$warnings"
 (( failures == 0 )) || exit 1

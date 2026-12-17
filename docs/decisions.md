@@ -17,7 +17,7 @@ flowchart TD
 
 ## Deployment
 
-Use Compose without Kubernetes. Default to one Java process with API, scheduling and workers. A second deployment of the same image may claim work with API and scheduling disabled. Validate flags at startup. Use atomic job claims, durable leases, heartbeat, fencing against expired workers, idempotency keys and per-volume concurrency budgets. One migration owner per database. PostgreSQL relational core and JSONB for provider extensions. Forward-only Flyway SQL history.
+Use Compose without Kubernetes. Default to one Java process with API, scheduling and workers. A second deployment of the same image may claim work with API and scheduling disabled. Validate flags at startup. Use atomic job claims, durable leases, heartbeat, fencing against expired workers, idempotency keys and per-volume concurrency budgets. One migration owner per database. PostgreSQL relational core and JSONB for provider extensions. Consolidate MovieRecord schema changes into its initial Flyway migration before V1. Start forward-only history at V1. Keep synthetic fixtures separate from schema migration.
 Serve Angular from NGINX, forward API and streaming requests. Keep database and inference private. Use separate persistent configuration, database, artwork and disposable cache. Bind only approved media directories read-only initially. Register explicit Compose mounts only. Keep the Windows-native backend option behind the same storage interface. Defer host agent. Never expose the Docker socket. UNC credentials belong with the mount or host adapter.
 
 ## Library publishing
@@ -39,7 +39,7 @@ Use the supplied MovieRecord ribbon logo, Cascadia Code for technical text, dark
 
 ## Confirmed decisions
 
-Use the orchestrator Dev Container as the default full-stack workspace while the API evolves. Develop Angular and Spring Boot in one VS Code window and checkout, with independent file ownership for parallel agents. The specialized profiles remain available for focused checks.
+Use one MovieRecord Dev Container for Angular and Spring Boot, and Android Studio for Android TV. PostgreSQL and Keycloak start with the workspace. Each service owns its database and login role on one PostgreSQL instance. Reuse user-level Maven and pnpm directories from WSL.
 
 The Manager is the operator entry point for catalog, library and user administration. Account creation, deactivation and initiation of password recovery belong in the Manager workflow. Keycloak remains the identity provider. The backend delegation, recovery flow and audit contract are pending design and validation.
 
@@ -55,8 +55,12 @@ A TV displays a short-lived single-use code. An already authenticated account ap
 
 ## Development CA handling
 
-Implemented for the three development profiles. WSL can store unrelated files, retired certificates and leaf certificates alongside CA roots. Filter the default directory on the host and pass only validated public CAs to Docker. Explicit certificate sources and the prepared Docker input keep strict certificate checks. Compose owns the read-only mount because the Dev Containers CLI dropped the flag on the JSON mount during local testing. See [Dev Container setup](development/devcontainers.md) for the trust boundaries and verification steps.
+The MovieRecord Dev Container uses this trust boundary. WSL can store unrelated files, retired certificates and leaf certificates alongside CA roots. Filter the default directory on the host and pass only validated public CAs to Docker. Explicit certificate sources and the prepared Docker input keep strict certificate checks. Compose owns the read-only mount because the Dev Containers CLI dropped the flag on the JSON mount during local testing. See [Dev Container setup](development/devcontainers.md) for the trust boundaries and verification steps.
+
+## Development Compose and credentials
+
+Use a single Compose file at `.devcontainer/compose.yaml` for the workspace and optional TV server profile. Initialize the application and Keycloak roles and databases through PostgreSQL's standard `/docker-entrypoint-initdb.d` hook in the database container. Use the fixed development password `movierecord` for local database and Keycloak accounts; generated credentials add unnecessary friction to this local-only workspace. This configuration is not for deployment. Preserve TLS certificates and strict trust validation for corporate proxies such as Zscaler.
 
 ## Development SSH access
 
-All three development profiles use a read-only Compose bind of the WSL user's `~/.ssh` for direct Git access. Processes with read access can use the host keys. Compose requires the directory to exist on the host. See [Dev Container setup](development/devcontainers.md#ssh).
+The MovieRecord Dev Container uses a read-only Compose bind of the WSL user's `~/.ssh` for direct Git access. Processes with read access can use the host keys. Compose requires the directory to exist on the host. See [Dev Container setup](development/devcontainers.md#ssh).

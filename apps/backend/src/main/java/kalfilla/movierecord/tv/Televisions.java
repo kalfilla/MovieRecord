@@ -1,11 +1,9 @@
 package kalfilla.movierecord.tv;
 
-import jakarta.annotation.PreDestroy;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HexFormat;
@@ -13,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import javax.sql.DataSource;
 import kalfilla.movierecord.features.ConditionalOnApi;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
@@ -24,10 +23,11 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 @ConditionalOnApi
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(name = "movierecord.features.tv.enabled", matchIfMissing = true)
 @RestController
 public class Televisions {
   private final Identity identity;
-  private final Connection db;
+  private final DataSource dataSource;
   private final SecureRandom rng = new SecureRandom();
   private final Map<String, Pending> waiting = new HashMap<>();
   private final Map<String, State> active = new HashMap<>();
@@ -43,24 +43,9 @@ public class Televisions {
 
   record Entry(String id, String name, boolean online, String status) {}
 
-  public Televisions(Environment env) throws Exception {
+  public Televisions(Environment env, DataSource dataSource) throws Exception {
     identity = new Identity(env);
-    db =
-        identity.local
-            ? DriverManager.getConnection("jdbc:h2:file:./private/tv")
-            : DriverManager.getConnection(
-                env.getRequiredProperty("SPRING_DATASOURCE_URL"),
-                env.getRequiredProperty("SPRING_DATASOURCE_USERNAME"),
-                env.getRequiredProperty("SPRING_DATASOURCE_PASSWORD"));
-    try (var in = getClass().getResourceAsStream("/db/migration/V1__televisions.sql");
-        var st = db.createStatement()) {
-      st.execute(new String(in.readAllBytes(), StandardCharsets.UTF_8));
-    }
-  }
-
-  @PreDestroy
-  void close() throws Exception {
-    db.close();
+    this.dataSource = dataSource;
   }
 
   @GetMapping("/api/config")
@@ -106,6 +91,13 @@ public class Televisions {
       waiting.put(code, new Pending(hash(token), now + 300000));
       return Map.of("code", code, "token", token, "url", identity.base + "/#pair=" + code);
     }
+    try (var db = dataSource.getConnection()) {
+      return executePersisted(db, r, owner, now);
+    }
+  }
+
+  private Object executePersisted(Connection db, Request r, String owner, long now)
+      throws Exception {
     if (r.action.equals("poll")) {
       require(r.token != null && r.token.length() == 36);
       String digest = hash(r.token);

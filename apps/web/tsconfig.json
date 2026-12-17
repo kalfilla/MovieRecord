@@ -11,5 +11,5 @@
     "rootDir": "src"
   },
   "angularCompilerOptions": { "strictTemplates": true },
-  "files": ["src/main.ts"]
+  "files": ["src/main.ts", "src/manager/main.ts"]
 }

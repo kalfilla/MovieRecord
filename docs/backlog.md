@@ -1,8 +1,9 @@
 # Acceptance backlog
 
 - [x] Reproduce the Dev Container startup failure with a mixed CA directory. Test filtered public CA export, rejection of unsafe inputs, concurrent starts, certificate removal and the read-only Compose mount.
-- [ ] Verify the read-only SSH mount and Git authentication on the target workstation for all three profiles.
-- [ ] Verify development builds on the target workstation. Check identical Compose network, independent editor attachment and database persistence.
+- [ ] Verify the read-only SSH mount and Git authentication on the target workstation for MovieRecord.
+- [ ] Verify development builds on the target workstation. Check the Compose network, editor attachment, reuse of Maven and pnpm directories, database persistence and Keycloak login.
+- [ ] Verify the consolidated `.devcontainer/compose.yaml` and PostgreSQL first-volume initialization on the target workstation, including the `tv` profile.
 - [ ] Discover local, removable or configured UNC sources independently. Show partial results, cancellation, timeouts and per-source errors. Detect aliases and overlapping roots. Offline does not imply deleted. Unknown writable quota blocks cross-volume moves. Provide vendor-specific help only after verification.
 - [ ] Preview creation of Películas, Series and Anime on a selected root. Never format disks. Require a separate write grant. Keep original names, technical tags, provenance and sidecars searchable offline. Sanitize indexed text and redact secrets. Never execute sidecars.
 - [ ] Compare flat and per-work layouts. Prefer Spanish release titles with pinned aliases. Preserve One Piece and Kimetsu no Yaiba. Block ambiguous sidecars, reserved names, traversal, junction escapes and collisions. Check capacity with reserve, copy to staging, verify before retirement, journal recovery. Never auto-delete.
@@ -25,6 +26,9 @@
 - [ ] Add actual catalog playback, internationalization and full lifecycle tests.
 
 ## Manager
+
+- [ ] Complete the in-progress Manager build inputs before integrated verification. The Angular build fails on missing `apps/web/src/manager/manager.html`. Maven fails on unresolved `FilmStore` and `FilmController` imports.
+- [ ] Decide how to provision the first administrator in an empty installation. Compare controlled backend bootstrap and a one-time console token. Development has an explicit administrative account.
 
 - [ ] Create and edit synthetic film metadata. Verify that catalog changes survive restart.
 - [ ] Create and publish curated libraries. Verify atomic publication, profile-scoped reads and counts, and that revocation takes effect on the next request.

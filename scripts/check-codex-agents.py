@@ -11,7 +11,7 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[1]
 AGENTS = {
     "architect", "analyst", "backend", "web", "tv", "database", "ux-ui",
-    "security", "qa", "devops", "reviewer", "documentation",
+    "security", "qa", "devops", "reviewer", "documentation", "standards",
 }
 REQUIRED = {"name", "description", "developer_instructions"}
 INHERITED = {"sandbox_mode", "approval_policy", "model_provider", "mcp_servers"}

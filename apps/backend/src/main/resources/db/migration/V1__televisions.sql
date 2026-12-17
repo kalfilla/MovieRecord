@@ -1,6 +1,0 @@
-CREATE TABLE IF NOT EXISTS televisions (
-  id VARCHAR(36) PRIMARY KEY,
-  owner_id VARCHAR(128) NOT NULL,
-  label VARCHAR(64) NOT NULL,
-  token_hash VARCHAR(64) UNIQUE NOT NULL
-)

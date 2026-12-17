@@ -2,7 +2,7 @@
 
 ## Qué instala este paquete
 
-Configuración nativa del repositorio, no un servicio externo ni un framework de orquestación. El agente principal lee AGENTS.md y decide qué especialistas invocar. Se conservan los nombres originales architect, analyst, backend, web, tv y reviewer; se incorporan database, ux-ui, security, qa, devops y documentation. Los nombres provienen de la propiedad name del TOML. Los modelos y el esfuerzo de razonamiento se heredan de la sesión principal por defecto. No hay identificadores de modelo fijados ni credenciales.
+Configuración nativa del repositorio, no un servicio externo ni un framework de orquestación. El agente principal lee AGENTS.md y decide qué especialistas invocar. Se conservan los nombres originales architect, analyst, backend, web, tv y reviewer; se incorporan database, ux-ui, security, qa, devops, documentation y standards. Los nombres provienen de la propiedad name del TOML. Los modelos y el esfuerzo de razonamiento se heredan de la sesión principal por defecto. No hay identificadores de modelo fijados ni credenciales.
 
 Los cuatro hilos simultáneos de subagentes (excluido el principal) son un presupuesto inicial propuesto, no un límite impuesto por el producto ni una estimación de rendimiento. El uso de subagentes aumenta el consumo y no garantiza acelerar tareas dependientes.
 
@@ -55,4 +55,4 @@ La configuración se comprobó estáticamente con el parser TOML de Python y un 
 
 ## Resultado de validación de esta entrega
 
-Se simuló la integración sobre una copia de MovieRecord-starter.zip: los diez archivos coincidentes se actualizaron en la copia y el resto de archivos originales se conservaron byte por byte. El validador encuentra 12 perfiles y un presupuesto de 4 subagentes; sin errores ni avisos en la copia integrada. Los diez tests sintéticos existentes (`node --test examples/*.test.mjs`) pasaron. Estos tests no comprueban la activación de Codex ni el backend, Android TV o PostgreSQL reales. El formateo de Prettier quedó sin ejecutar: la versión del lockfile no estaba disponible en caché en este entorno. Ejecuta `npm ci --ignore-scripts` y `npm run format:check` en tu entorno de desarrollo y revisa cualquier ajuste antes de integrar.
+Se simuló la integración sobre una copia de MovieRecord-starter.zip: los diez archivos coincidentes se actualizaron en la copia y el resto de archivos originales se conservaron byte por byte. El validador encuentra 12 perfiles y un presupuesto de 4 subagentes; sin errores ni avisos en la copia integrada. Los diez tests sintéticos existentes (`node --test examples/*.test.mjs`) pasaron. Estos tests no comprueban la activación de Codex ni el backend, Android TV o PostgreSQL reales. El formateo de Prettier quedó sin ejecutar: la versión del lockfile no estaba disponible en caché en este entorno. Ejecuta `pnpm install --frozen-lockfile` y `pnpm run format:check` en tu entorno de desarrollo y revisa cualquier ajuste antes de integrar.

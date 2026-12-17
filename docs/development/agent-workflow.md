@@ -12,10 +12,11 @@ The root AGENTS.md is the operating agreement. These practices refine it; they d
 | web | Frontend Engineer | Angular, UI, browser tests | Owned web paths |
 | tv | TV Client Engineer | Enrollment, playback, D-pad behavior, tests | Owned TV paths |
 | database | Database Engineer | SQL, schema, migration, data validation | Exclusively owned migration/query paths |
-| ux-ui | UX/UI Designer | Flows, design specs, accessibility | Assigned design/prototype paths |
+| ux-ui | UX/UI and brand designer | Flows, accessibility, SVG masters, typography and export review | Assigned design, prototypes and brand paths |
 | security | Security Engineer | Threat model, findings, mitigations | Read-only instruction |
 | qa | QA Engineer | Acceptance matrix, test execution, regression tests | Assigned test paths |
 | devops | DevOps Engineer | Compose, CI, operational and build checks | Assigned infrastructure/tooling paths |
+| standards | Engineering standards specialist | Style guides, extensions, formatters and editor/CI consistency | Assigned conventions and tooling paths |
 | reviewer | Code Reviewer | Independent integrated-diff review | Read-only instruction |
 | documentation | Documentation Engineer | Verified documentation and knowledge | Assigned docs only |
 

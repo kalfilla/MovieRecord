@@ -6,6 +6,8 @@ import { cpSync, rmSync } from 'node:fs';
 rmSync('dist', { recursive: true, force: true });
 cpSync('public', 'dist', { recursive: true });
 cpSync('src/index.html', 'dist/index.html');
+cpSync('src/manager/index.html', 'dist/manager/index.html');
+cpSync('src/manager/manager.css', 'dist/manager/manager.css');
 await build({
   plugins: [
     {
@@ -25,10 +27,10 @@ await build({
       },
     },
   ],
-  entryPoints: ['build/main.js'],
+  entryPoints: { app: 'build/main.js', 'manager/app': 'build/manager/main.js' },
   bundle: true,
   format: 'esm',
-  outfile: 'dist/app.js',
+  outdir: 'dist',
   minify: true,
   define: { ngDevMode: 'false' },
   legalComments: 'eof',

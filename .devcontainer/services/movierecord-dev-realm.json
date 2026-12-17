@@ -1,0 +1,54 @@
+{
+  "realm": "movierecord-dev",
+  "enabled": true,
+  "registrationAllowed": false,
+  "roles": {
+    "realm": [
+      {
+        "name": "movierecord-catalog-admin"
+      }
+    ]
+  },
+  "users": [
+    {
+      "username": "dev-admin",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "dev-admin@example.invalid",
+      "firstName": "Development",
+      "lastName": "Administrator",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${MR_DEV_ADMIN_PASSWORD}"
+        }
+      ],
+      "realmRoles": ["movierecord-catalog-admin"]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "movierecord",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["https://movierecord.test:4174/", "https://movierecord.test:4174/manager/"],
+      "webOrigins": ["https://movierecord.test:4174"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "MovieRecord audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "movierecord",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ]
+}

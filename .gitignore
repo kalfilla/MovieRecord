@@ -1,6 +1,8 @@
 .env*
 !.env.example
 *.log
+__pycache__/
+*.py[cod]
 node_modules/
 target/
 dist/
@@ -18,3 +20,4 @@ release/
 *.jks
 *.keystore
 local.properties
+.npmrc

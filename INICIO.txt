@@ -1,67 +1,33 @@
-MOVIERECORD  /  Entrega de vinculación y control de TV
+MOVIERECORD TV DEVELOPMENT
 
-PRUEBA RÁPIDA EN WINDOWS
-Descomprime el ZIP en una carpeta con permisos de escritura. Con Java 21 instalado,
-ejecuta start-local.cmd desde Windows. También puedes abrir una terminal en la raíz y ejecutar:
+Open the WSL checkout in VS Code and reopen it in the MovieRecord Dev Container.
+Follow docs/development/devcontainers.md to start PostgreSQL and Keycloak and
+configure trust in the development issuer.
 
-  java -jar release/MovieRecord.jar --mr.local=true
+Run bash scripts/build-tv.sh from the repository root in the container. Start
+java -jar release/MovieRecord.jar --mr.local=true and open http://127.0.0.1:4173
+on the workstation. The loopback lab uses synthetic identities and development
+PostgreSQL. Follow docs/tv.md for pairing and verification.
 
-Cuando aparezca Started MovieRecordApplication abre http://127.0.0.1:4173
-Pulsa «Abrir TV de prueba». Copia el código de la otra pestaña, escribe el nombre
-del televisor en la primera, comprueba el usuario y pulsa «Vincular». Selecciona
-«Reproducir». Comprueba la pausa y la parada en la segunda ventana. Prueba a
-cambiar de Alex a Noa. Al terminar, desvincula cada TV y cierra con Ctrl+C.
+Open apps/android-tv in Android Studio with Android SDK 35 to build the receiver.
+For device testing, use a development signing key and approved hardware. Keep
+signing materials, private media and development credentials outside Git.
 
-El modo local usa identidades de prueba y H2 en private/. La web conserva el
-receptor en la sesión de la pestaña. Tras cerrar esa pestaña puede quedar una
-TV sin conexión que puedes eliminar desde la cuenta. No expongas el modo local.
-El QR usa la dirección de la web. En modo local apunta al propio dispositivo,
-por lo que desde un móvil debes usar el código manual en el PC. Para un móvil
-y una TV independientes necesitas el servidor HTTPS accesible desde ambos.
+The brand masters and font license are in brand/. For repository conventions and
+agent responsibilities, read AGENTS.md.
 
-ANDROID TV
-release/MovieRecord-TV.apk es un APK de prueba firmado. Para probarlo en una
-TV de desarrollo autorizada y conectada por ADB al mismo equipo del servidor:
+TV PAIRING CHECK
+Open the test TV in a second browser tab and copy the displayed code. Enter it
+with a receiver name in the first tab. Check play, pause and stop in the second
+tab. Switch from Alex to Noa and verify that the other account's TV is hidden.
+Unlink the receivers before closing the lab.
+
+For Android TV paired through ADB, run these commands against the development
+device with ADB connected to the machine serving the application:
 
   adb install release/MovieRecord-TV.apk
   adb reverse tcp:4173 tcp:4173
 
-Abre MovieRecord en la TV, conserva http://127.0.0.1:4173 y pulsa Conectar.
-Para una instalación de red, indica la URL HTTPS del servidor configurado.
-La instalación física, el mando y la reproducción en Android siguen por verificar.
-El contenido de esta entrega es un clip sintético. No indexa tu biblioteca.
-No ejecutes npm run demo simultáneamente. Es el prototipo anterior, en el mismo puerto.
-
-FUENTES Y CODEX
-Abre la carpeta MovieRecord completa. Para reconstruir el servidor y Angular usa
-bash scripts/build-tv.sh con JDK 21, Maven y Node 22. Para Android, abre
-apps/android-tv en Android Studio con SDK 35. Consulta docs/tv.md para pruebas y límites.
-
-Para empezar el historial local, revisa primero el contenido del directorio.
-  git init -b main
-  git add .
-  git status
-  git commit -m "Initial MovieRecord workspace and TV pairing lab"
-
-En VS Code instala la extensión Codex de OpenAI e inicia sesión. Revisa el
-proyecto antes de confiar en él. Abre un chat en la raíz. Ese chat coordina.
-AGENTS.md fija las instrucciones comunes. .codex/agents contiene los perfiles.
-No necesitas abrir una ventana por agente. Los roles no son procesos permanentes.
-Pide al principal que informe de qué tareas ha delegado y qué pruebas ha ejecutado.
-
-Primera petición sugerida:
-«Lee AGENTS.md y docs/tv.md. Delega en analyst los criterios de aceptación
-y en architect el contrato de vinculación. Trabajad en modo lectura. Devuélveme
-un plan por entregas con dependencias, riesgos y pruebas. No edites nada.»
-
-Para implementar una entrega aprobada:
-«Coordina backend, web y tv con el contrato acordado. Asigna carpetas separadas.
-Integra los cambios, pide a reviewer una revisión independiente, corrige los
-fallos y ejecuta las pruebas. Informa de lo que falta. No publiques ni despliegues.»
-
-El ZIP incluye el prototipo previo en prototypes/panel.html y su imagen en
-prototypes/tv-art.png. Los originales PNG y las variantes JPG y SVG están en
-apps/web/public/brand. Los SVG son reinterpretaciones de trazados editables.
-El ICO está en apps/web/public. Las fuentes tipográficas incluyen su licencia.
-
-No uses las credenciales de prueba en producción. No se ha modificado KALSERVER.
+Use http://127.0.0.1:4173 on the receiver for this check. For a network receiver
+use the configured HTTPS server origin. The loopback QR URL points to the host
+opening it, so use the manual code to pair from a separate device.

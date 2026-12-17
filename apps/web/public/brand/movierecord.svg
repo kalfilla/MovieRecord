@@ -1,12 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 200"><title>MovieRecord</title><defs><linearGradient id="mint" x1="0%" y1="0%" x2="8%" y2="100%"><stop offset="0" stop-color="#00bb80"/><stop offset="0.125" stop-color="#00ffbb"/><stop offset="0.25" stop-color="#f6ffff"/><stop offset="0.375" stop-color="#00efb0"/><stop offset="0.5" stop-color="#00bc72"/><stop offset="0.625" stop-color="#009744"/><stop offset="0.75" stop-color="#00ffc3"/><stop offset="0.875" stop-color="#00895e"/><stop offset="1" stop-color="#00ba68"/></linearGradient><linearGradient id="fold" x1="0%" y1="0%" x2="8%" y2="100%"><stop offset="0" stop-color="#002419"/><stop offset="0.2" stop-color="#00482f"/><stop offset="0.4" stop-color="#007342"/><stop offset="0.6" stop-color="#00f591"/><stop offset="0.8" stop-color="#ebffff"/><stop offset="1" stop-color="#00c982"/></linearGradient><linearGradient id="silver" x1="0%" y1="0%" x2="8%" y2="100%"><stop offset="0" stop-color="#777e82"/><stop offset="0.16666666666666666" stop-color="#ffffff"/><stop offset="0.3333333333333333" stop-color="#9faeb1"/><stop offset="0.5" stop-color="#fafafa"/><stop offset="0.6666666666666666" stop-color="#8c9898"/><stop offset="0.8333333333333334" stop-color="#ffffff"/><stop offset="1" stop-color="#55e7ba"/></linearGradient></defs><g stroke="#6bffd4" stroke-width=".8" stroke-linejoin="round">
-<path fill="url(#fold)" d="M89 55H114Q119 54 122 65L140 120Q142 126 146 125L113 126Q107 126 105 120Z"/>
-<path fill="url(#fold)" d="M166 70H187Q197 69 190 94L182 126H156Z"/>
-<path fill="url(#mint)" d="M132 95L150 73Q153 68 159 69H187Q181 68 175 78L146 122Q141 128 139 120Z"/>
-<path fill="url(#mint)" fill-rule="evenodd" d="M29 139L75 59Q77 54 83 55H115Q111 55 108 62L70 139Z M76 65H84L88 58H80Z M69 79H77L81 71H73Z M61 93H69L73 85H65Z M53 106H61L65 98H57Z M45 120H53L57 112H49Z M37 134H45L49 126H41Z"/></g><g fill="url(#silver)" fill-rule="evenodd" stroke="#defff5" stroke-width=".6">
-<path id="o" d="M215 85Q233 85 228 100L224 114Q221 127 203 127Q183 127 189 111L193 98Q196 85 215 85M212 93Q206 93 204 99L199 113Q198 119 205 118Q212 118 214 112L218 99Q220 93 212 93Z"/>
-<path d="M233 86H244L245 115L262 86H274L248 126H235Z M277 86H288L276 126H265Z M281 72H293L290 80H279Z"/>
-<path id="e" d="M323 118L320 125Q308 128 296 126Q281 125 287 109L291 97Q295 85 312 85Q333 85 327 100L324 108H298Q293 119 304 118Z M300 101H317Q321 92 313 93Q304 92 300 101"/>
-<path d="M323 126L342 68H375Q391 68 384 85Q380 101 363 103L376 126H361L350 103H343L336 126Z M346 94H362Q369 94 371 84Q373 77 366 77H352Z"/>
-<use href="#e" x="92"/><path d="M450 118L447 126H429Q414 126 420 110L424 98Q428 85 440 85H458L455 93H441Q436 93 434 100L430 112Q428 118 436 118Z"/>
-<use href="#o" x="264"/><path d="M489 126L498 96Q501 85 515 85H528L525 94H516Q510 94 508 100L500 126Z M569 68L555 115Q552 127 537 127Q513 129 519 110L524 96Q528 85 541 85H553L558 68Z M550 93H542Q536 93 534 100L530 113Q528 119 537 118Q544 118 545 112Z"/>
-</g><path fill="white" d="M389 53L390 68L402 69L390 70L386 83L387 70L375 69L387 68Z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 200">
+  <title>MovieRecord</title>
+  <defs>
+    <linearGradient id="mint" x1="0%" y1="0%" x2="8%" y2="100%">
+      <stop offset="0" stop-color="#00bb80"/>
+      <stop offset="0.125" stop-color="#00ffbb"/>
+      <stop offset="0.25" stop-color="#f6ffff"/>
+      <stop offset="0.375" stop-color="#00efb0"/>
+      <stop offset="0.5" stop-color="#00bc72"/>
+      <stop offset="0.625" stop-color="#009744"/>
+      <stop offset="0.75" stop-color="#00ffc3"/>
+      <stop offset="0.875" stop-color="#00895e"/>
+      <stop offset="1" stop-color="#00ba68"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="0%" y1="0%" x2="8%" y2="100%">
+      <stop offset="0" stop-color="#002419"/>
+      <stop offset="0.2" stop-color="#00482f"/>
+      <stop offset="0.4" stop-color="#007342"/>
+      <stop offset="0.6" stop-color="#00f591"/>
+      <stop offset="0.8" stop-color="#ebffff"/>
+      <stop offset="1" stop-color="#00c982"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="0%" y1="0%" x2="8%" y2="100%">
+      <stop offset="0" stop-color="#777e82"/>
+      <stop offset="0.16666666666666666" stop-color="#ffffff"/>
+      <stop offset="0.3333333333333333" stop-color="#9faeb1"/>
+      <stop offset="0.5" stop-color="#fafafa"/>
+      <stop offset="0.6666666666666666" stop-color="#8c9898"/>
+      <stop offset="0.8333333333333334" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#55e7ba"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-50%" width="165%" height="210%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="3"/>
+      <feOffset dx="2" dy="5" result="offsetBlur"/>
+      <feFlood flood-color="#071510" flood-opacity=".8"/>
+      <feComposite in2="offsetBlur" operator="in"/>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#shadow)">
+    <g stroke="#6bffd4" stroke-width=".8" stroke-linejoin="round">
+      <path fill="url(#fold)" d="M89 55H114Q119 54 122 65L140 120Q142 126 146 125L113 126Q107 126 105 120Z"/>
+      <path fill="url(#fold)" d="M166 70H187Q197 69 190 94L182 126H156Z"/>
+      <path fill="url(#mint)" d="M132 95L150 73Q153 68 159 69H187Q181 68 175 78L146 122Q141 128 139 120Z"/>
+      <path fill="url(#mint)" fill-rule="evenodd" d="M29 139L75 59Q77 54 83 55H115Q111 55 108 62L70 139Z M76 65H84L88 58H80Z M69 79H77L81 71H73Z M61 93H69L73 85H65Z M53 106H61L65 98H57Z M45 120H53L57 112H49Z M37 134H45L49 126H41Z"/>
+    </g>
+    <g fill="url(#silver)" fill-rule="evenodd" stroke="#defff5" stroke-width=".6">
+      <path id="o" d="M215 85Q233 85 228 100L224 114Q221 127 203 127Q183 127 189 111L193 98Q196 85 215 85M212 93Q206 93 204 99L199 113Q198 119 205 118Q212 118 214 112L218 99Q220 93 212 93Z"/>
+      <path d="M233 86H244L245 115L262 86H274L248 126H235Z M277 86H288L276 126H265Z M281 72H293L290 80H279Z"/>
+      <path id="e" d="M323 118L320 125Q308 128 296 126Q281 125 287 109L291 97Q295 85 312 85Q333 85 327 100L324 108H298Q293 119 304 118Z M300 101H317Q321 92 313 93Q304 92 300 101"/>
+      <path d="M323 126L342 68H375Q391 68 384 85Q380 101 363 103L376 126H361L350 103H343L336 126Z M346 94H362Q369 94 371 84Q373 77 366 77H352Z"/>
+      <use xlink:href="#e" x="92"/>
+      <path d="M450 118L447 126H429Q414 126 420 110L424 98Q428 85 440 85H458L455 93H441Q436 93 434 100L430 112Q428 118 436 118Z"/>
+      <use xlink:href="#o" x="264"/>
+      <path d="M489 126L498 96Q501 85 515 85H528L525 94H516Q510 94 508 100L500 126Z M569 68L555 115Q552 127 537 127Q513 129 519 110L524 96Q528 85 541 85H553L558 68Z M550 93H542Q536 93 534 100L530 113Q528 119 537 118Q544 118 545 112Z"/>
+    </g>
+    <path fill="white" d="M389 53L390 68L402 69L390 70L386 83L387 70L375 69L387 68Z"/>
+  </g>
+</svg>

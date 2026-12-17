@@ -14,8 +14,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm ci --ignore-scripts
-      - run: npm run format:check
+      - run: npm install --global pnpm@12.29.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run format:check
       - run: bash scripts/java-format.sh check
-      - run: npm test
+      - run: node --test examples/*.test.mjs
       - run: bash scripts/build-tv.sh

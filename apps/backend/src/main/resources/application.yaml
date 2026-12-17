@@ -3,6 +3,10 @@ spring:
     name: movierecord
 movierecord:
   features:
+    manager:
+      enabled: false
+    tv:
+      enabled: true
     api:
       enabled: true
     jobsubmission:

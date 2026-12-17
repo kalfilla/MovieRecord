@@ -1,6 +1,6 @@
 # Release readiness checklist
 
-This is a proposed checklist, not evidence of deployment readiness. KALSERVER uses WSL2, Docker Engine, Compose and Portainer CE. Kubernetes and LiteLLM are excluded. The starter compose.dev.yaml is development only.
+This is a proposed checklist, not evidence of deployment readiness. KALSERVER uses WSL2, Docker Engine, Compose and Portainer CE. Kubernetes and LiteLLM are excluded. The Compose configuration under `.devcontainer` is development only.
 
 - [ ] Scope and approved architecture identified; significant decisions recorded.
 - [ ] Relevant format, semantic lint, compile/build and automated tests run; test failures and gaps documented.

@@ -10,14 +10,14 @@
     "@angular/compiler": "20.3.15",
     "@angular/core": "20.3.15",
     "@angular/platform-browser": "20.3.15",
-    "oidc-client-ts": "^3.3.0",
+    "oidc-client-ts": "3.3.0",
     "qrcode": "1.5.4",
     "rxjs": "7.8.2",
     "tslib": "2.8.1"
   },
   "devDependencies": {
     "@angular/compiler-cli": "20.3.15",
-    "@babel/core": "^7.28.3",
+    "@babel/core": "7.28.3",
     "@types/qrcode": "1.5.5",
     "esbuild": "0.25.12",
     "typescript": "5.9.3"

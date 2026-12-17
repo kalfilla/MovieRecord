@@ -16,7 +16,7 @@ bash "$collect" "$temp/public" "$temp/accepted"
 # Exercise the actual WSL hook with a disposable HOME and mixed CA source.
 prepare_host() {
   HOME="$temp/home" MOVIERECORD_HOST_CA_DIR="$1" TMPDIR="$temp" \
-    bash "$root/.devcontainer/common/prepare-host.sh"
+    bash "$root/.devcontainer/common/prepare-host.sh" --ca-only
 }
 staged="$temp/home/.cache/movierecord/devcontainer-ca/public"
 check_export() {

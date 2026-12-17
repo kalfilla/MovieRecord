@@ -2,7 +2,7 @@
 
 ## Activation
 
-Only application.yaml ships. Use external environment variables or SPRING_CONFIG_ADDITIONAL_LOCATION pointing to a mounted configuration directory. No environment-specific Spring profiles. An empty issuer or audience must fail external API startup. Explicit --mr.local=true enables only the synthetic loopback test mode. Never trust a client-supplied issuer. Keycloak via external OIDC first. Embedded issuer remains a candidate requiring key lifecycle, account management and recovery.
+Only application.yaml ships. Use external environment variables or SPRING_CONFIG_ADDITIONAL_LOCATION pointing to a mounted configuration directory. No environment-specific Spring profiles. An empty issuer or audience must fail external API startup. Explicit --mr.local=true enables the synthetic loopback test mode against development PostgreSQL. Flyway applies the consolidated MovieRecord schema before API use. Never trust a client-supplied issuer. Keycloak via external OIDC first. Embedded issuer remains a candidate requiring key lifecycle, account management and recovery.
 Use @ConditionalOnRunner on both configuration and independently discoverable components. Conditions run at registration. Do not query database, hardware or network there. Keep module packages outside broad component scanning and use explicit imports. Example overlay for a worker process using the same image:
 
 ```dotenv
