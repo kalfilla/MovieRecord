@@ -1,188 +1,206 @@
-import { Component, computed, provideZonelessChangeDetection, signal } from '@angular/core';
+import { Component, signal, provideZonelessChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { UserManager } from 'oidc-client-ts';
 import { messages } from './messages';
 
 type Locale = keyof typeof messages;
-type Message = keyof typeof messages.en;
-interface Film {
+type Person = {
   id: string;
-  title: string;
-  releaseYear: number | null;
-}
-interface FilmPage {
-  content: Film[];
-  page: { number: number; totalPages: number };
-}
-interface Config {
-  issuer: string;
-  client: string;
-  base: string;
-}
-const api = '/api/v1/manager';
-
-class RequestError extends Error {
-  constructor(readonly status: number) {
-    super(String(status));
-  }
-}
-
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(api + path, init);
-  if (!response.ok) throw new RequestError(response.status);
-  return response.json();
-}
-
+  username: string;
+  name: string;
+  admin: boolean;
+  avatar: string;
+  enabled?: boolean;
+};
+type Page = { content: Person[]; page: { number: number; totalPages: number } };
 @Component({ selector: 'mr-manager', templateUrl: 'manager.html' })
 class Manager {
-  protected readonly locale = signal<Locale>('en');
-  protected readonly copy = computed(() => messages[this.locale()]);
-  protected readonly signedIn = signal(false);
-  protected readonly access = signal(false);
-  protected readonly ready = signal(false);
-  protected readonly loading = signal(false);
-  protected readonly saving = signal(false);
-  protected readonly page = signal<FilmPage | null>(null);
-  protected readonly failure = signal<Message | null>(null);
-  protected readonly formFailure = signal<Message | null>(null);
-  protected readonly notice = signal<Message | null>(null);
-  protected readonly edit = signal<Film | null>(null);
+  protected locale = signal<Locale>('en');
+  protected page = signal<'home' | 'profile' | 'users'>('home');
+  protected me = signal<Person | null>(null);
+  protected people = signal<Page | null>(null);
+  protected error = signal('');
+  protected busy = signal(false);
+  protected avatarUrl = signal<string | null>(null);
+  protected previewUrl = signal<string | null>(null);
+  protected selectedFile = signal<File | null>(null);
+  protected theme = signal(localStorage.getItem('manager-theme') || 'dark');
+  protected edit = signal<Person | null>(null);
+  protected create = signal(false);
   private auth?: UserManager;
-
+  protected get t() {
+    return messages[this.locale()];
+  }
   constructor() {
-    this.setLocale(localStorage.getItem('manager-language') ?? navigator.language.split('-')[0]);
+    const lang = localStorage.getItem('manager-language') || navigator.language.slice(0, 2);
+    this.setLocale(lang);
+    this.setTheme(this.theme());
     void this.start();
   }
-
-  protected setLocale(locale: string) {
-    const selected = locale === 'es' || locale === 'ca' ? locale : 'en';
-    this.locale.set(selected);
-    document.documentElement.lang = selected;
-    localStorage.setItem('manager-language', selected);
+  protected setLocale(lang: string) {
+    this.locale.set(lang === 'es' || lang === 'ca' ? lang : 'en');
+    document.documentElement.lang = this.locale();
+    localStorage.setItem('manager-language', this.locale());
   }
-
-  protected async start() {
-    this.failure.set(null);
-    this.ready.set(false);
+  protected setTheme(theme: string) {
+    this.theme.set(theme);
+    document.documentElement.dataset['theme'] = theme;
+    localStorage.setItem('manager-theme', theme);
+  }
+  private async request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+    const user = await this.auth?.getUser();
+    const headers: Record<string, string> = {};
+    if (user && !user.expired) headers['Authorization'] = `Bearer ${user.access_token}`;
+    if (body && !(body instanceof FormData)) headers['Content-Type'] = 'application/json';
+    const response = await fetch('/api/v1/manager' + path, {
+      method,
+      headers,
+      body: body instanceof FormData ? body : body ? JSON.stringify(body) : undefined,
+    });
+    if (!response.ok) throw new Error(String(response.status));
+    const text = await response.text();
+    return text ? (JSON.parse(text) as T) : (undefined as T);
+  }
+  private async start() {
     try {
-      const config = await request<Config>('/config');
-      const redirect = config.base + '/manager/';
+      const config = await this.request<{ issuer: string; client: string; base: string }>(
+        '/config',
+      );
       this.auth = new UserManager({
         authority: config.issuer,
         client_id: config.client,
-        redirect_uri: redirect,
+        redirect_uri: config.base + '/manager/',
+        post_logout_redirect_uri: config.base + '/manager/',
         response_type: 'code',
         scope: 'openid profile',
+        accessTokenExpiringNotificationTimeInSeconds: 15,
       });
       const query = new URLSearchParams(location.search);
-      const callback = query.has('state') && (query.has('code') || query.has('error'));
-      const user = callback ? await this.auth.signinRedirectCallback() : await this.auth.getUser();
-      this.signedIn.set(!!user && !user.expired);
-      if (this.signedIn()) await this.load();
-    } catch (error) {
-      this.failure.set(this.messageFor(error));
-    } finally {
-      history.replaceState(null, '', location.pathname);
-      this.ready.set(true);
+      if (query.has('state') && (query.has('code') || query.has('error'))) {
+        await this.auth.signinRedirectCallback();
+        history.replaceState(null, '', '/manager/');
+      } else if (query.has('state')) {
+        await this.auth.signoutRedirectCallback();
+        history.replaceState(null, '', '/manager/');
+      }
+      const user = await this.auth.getUser();
+      if (user && !user.expired) await this.refresh();
+    } catch {
+      this.error.set(this.t.error);
     }
   }
-
   protected async login() {
     try {
-      await this.auth?.signinRedirect({ prompt: 'login' });
-    } catch (error) {
-      this.failure.set(this.messageFor(error));
+      await this.auth?.signinRedirect();
+    } catch {
+      this.error.set(this.t.error);
     }
   }
-
   protected async logout() {
     try {
-      await this.auth?.removeUser();
-      this.signedIn.set(false);
-      this.access.set(false);
-      this.page.set(null);
-      this.edit.set(null);
-      this.failure.set(null);
-      this.notice.set(null);
-    } catch (error) {
-      this.failure.set(this.messageFor(error));
+      await this.auth?.signoutRedirect();
+    } catch {
+      this.error.set(this.t.error);
     }
   }
-
-  protected async load(index = 0) {
-    this.loading.set(true);
-    this.failure.set(null);
+  private async refresh() {
+    const person = await this.request<Person>('/me');
+    this.me.set(person);
+    const old = this.avatarUrl();
+    this.avatarUrl.set(null);
+    if (old) URL.revokeObjectURL(old);
+    if (person.avatar === 'custom') {
+      const user = await this.auth?.getUser();
+      const response = await fetch('/api/v1/manager/me/avatar/image', {
+        headers: { Authorization: `Bearer ${user?.access_token}` },
+      });
+      if (!response.ok) throw new Error(String(response.status));
+      this.avatarUrl.set(URL.createObjectURL(await response.blob()));
+    }
+  }
+  protected async navigate(page: 'home' | 'profile' | 'users') {
+    this.page.set(page);
+    this.error.set('');
+    if (page === 'users') await this.loadUsers();
+  }
+  protected async loadUsers(index = 0) {
     try {
-      const headers = await this.headers();
-      this.page.set(await request<FilmPage>(`/films?page=${index}&size=20`, { headers }));
-      this.access.set(true);
-    } catch (error) {
-      this.failure.set(this.messageFor(error));
-    } finally {
-      this.loading.set(false);
+      this.people.set(await this.request<Page>(`/users?page=${index}&size=20`));
+    } catch {
+      this.error.set(this.t.error);
     }
   }
-
-  protected open(film?: Film) {
-    this.notice.set(null);
-    this.formFailure.set(null);
-    this.edit.set(film ?? { id: '', title: '', releaseYear: null });
-    requestAnimationFrame(() => document.getElementById('film-title')?.focus());
+  protected async selectAvatar(avatar: string) {
+    try {
+      await this.request('/me/avatar', 'PUT', { avatar });
+      await this.refresh();
+    } catch {
+      this.error.set(this.t.error);
+    }
   }
-
-  protected async save(title: string, year: string) {
-    const current = this.edit();
-    if (!current || this.saving()) return;
-    this.formFailure.set(null);
-    const releaseYear = year ? Number(year) : null;
-    title = title.trim();
-    if (!title || title.length > 200 ||
-        (releaseYear !== null && (!Number.isInteger(releaseYear) || releaseYear < 1888 || releaseYear > 2100))) {
-      this.formFailure.set('invalid');
+  protected async upload(event: Event) {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    if (file.size > 2097152 || !['image/png', 'image/jpeg'].includes(file.type)) {
+      this.error.set(this.t.invalidImage);
       return;
     }
-    this.saving.set(true);
+    const old = this.previewUrl();
+    if (old) URL.revokeObjectURL(old);
+    this.previewUrl.set(URL.createObjectURL(file));
+    this.selectedFile.set(file);
+  }
+  protected async saveImage() {
+    const file = this.selectedFile();
+    if (!file) return;
+    const data = new FormData();
+    data.append('file', file);
     try {
-      const headers = await this.headers();
-      await request<Film>(current.id ? '/films/' + encodeURIComponent(current.id) : '/films', {
-        headers,
-        method: current.id ? 'PUT' : 'POST',
-        body: JSON.stringify({ title, releaseYear }),
-      });
-      this.close();
-      this.notice.set('saved');
-      await this.load(current.id ? this.page()?.page.number : 0);
+      await this.request('/me/avatar/image', 'PUT', data);
+      const preview = this.previewUrl();
+      if (preview) URL.revokeObjectURL(preview);
+      this.previewUrl.set(null);
+      this.selectedFile.set(null);
+      await this.refresh();
     } catch (error) {
-      this.formFailure.set(this.messageFor(error));
-    } finally {
-      this.saving.set(false);
+      this.error.set(
+        error instanceof Error && error.message === '400' ? this.t.invalidImage : this.t.error,
+      );
     }
   }
+  protected async removeImage() {
+    try {
+      await this.request('/me/avatar/image', 'DELETE');
 
-  protected close() {
-    const id = this.edit()?.id;
-    this.edit.set(null);
-    requestAnimationFrame(() =>
-      (document.getElementById('edit-' + id) ?? document.getElementById('add-film'))?.focus(),
-    );
+      await this.refresh();
+    } catch {
+      this.error.set(this.t.error);
+    }
   }
-
-  private async headers() {
-    const user = await this.auth?.getUser();
-    if (!user || user.expired) throw new RequestError(401);
-    return { Authorization: 'Bearer ' + user.access_token, 'Content-Type': 'application/json' };
-  }
-
-  private messageFor(error: unknown): Message {
-    if (!(error instanceof RequestError)) return 'error';
-    switch (error.status) {
-      case 400: return 'invalid';
-      case 401: return 'session';
-      case 403: return 'denied';
-      case 404: return 'missing';
-      default: return 'error';
+  protected async saveUser(username: string, name: string, password: string, enabled: boolean) {
+    try {
+      this.busy.set(true);
+      const person = this.edit();
+      await this.request(
+        person ? `/users/${encodeURIComponent(person.id)}` : '/users',
+        person ? 'PUT' : 'POST',
+        person ? { name, enabled } : { username, name, password },
+      );
+      this.edit.set(null);
+      this.create.set(false);
+      await this.loadUsers();
+    } catch (error) {
+      const status = error instanceof Error ? error.message : '';
+      this.error.set(
+        status === '409'
+          ? this.t.duplicateUser
+          : status === '403'
+            ? this.t.protectedUser
+            : this.t.error,
+      );
+    } finally {
+      this.busy.set(false);
     }
   }
 }
-
 void bootstrapApplication(Manager, { providers: [provideZonelessChangeDetection()] });

@@ -1,5 +1,5 @@
 Keep admin and catalog routes distinct. Check English, Spanish and Catalan. Render enabled capabilities only. Never infer authorization from navigation.
-Prefer Angular standalone, inject(), input(), output(), signals, computed and RxJS. Separate HTTP transport, OIDC, profile and capability state. Use Cascadia Code for technical values. Page indexes are zero-based on the wire and one-based in the UI. No generic evolWars envelope. Keep visible focus and labels for status colors.
+Prefer Angular standalone, inject(), input(), output(), signals, computed and RxJS. Separate HTTP transport, OIDC, profile and capability state. Use Cascadia Code for technical values. Page indexes are zero-based on the wire and one-based in the UI. Use documented response shapes without adding a generic API envelope. Keep visible focus and labels for status colors.
 
 ## Angular and interaction
 

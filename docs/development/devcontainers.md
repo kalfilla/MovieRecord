@@ -1,6 +1,10 @@
 # MovieRecord development workspace
 
-MovieRecord uses one VS Code Dev Container. It provides Java 21, Maven, Node 22, pnpm and Python. Compose starts PostgreSQL and Keycloak alongside the workspace. Start Angular and Spring Boot explicitly from the terminal. Use Android Studio with Android SDK 35 for the TV app.
+MovieRecord uses one VS Code Dev Container. It provides Java 25, Maven, Node 22, pnpm and Python. Compose starts PostgreSQL and Keycloak alongside the workspace. Start Angular from the VS Code NPM Scripts panel and Spring Boot from the Spring Boot Dashboard. Use Android Studio with Android SDK 35 for the TV app.
+
+The local NGINX service mounts `nginx-dev.conf` read-only. The Compose bind disables automatic host-path creation so a missing or misresolved file fails clearly instead of becoming a directory.
+
+After changing `.devcontainer/devcontainer.json` or Compose, use **Dev Containers: Rebuild and Reopen in Container** to apply it. This recreates workspace services while keeping the named PostgreSQL volume; do not delete that volume to apply configuration changes.
 
 ## WSL and host certificates
 
@@ -16,7 +20,9 @@ Select **Dev Containers: Reopen in Container**. The host script also runs during
 
 The default source for additional public CAs is `/usr/local/share/ca-certificates` in WSL. Set `MOVIERECORD_HOST_CA_DIR` to an absolute directory to override it. The default source may contain expired certificates and leafs, which are skipped. Explicit inputs must pass validation. The script exports public CA certificates atomically. Compose exposes the export through a read-only mount and the container incorporates the approved CAs into the build-time and runtime trust, including Java's truststore.
 
-Add `127.0.0.1 movierecord.test` to the Windows hosts file. Import the development CA certificate at `~/.cache/movierecord/dev-tls/ca.crt` from WSL into the Windows current user's Trusted Root Certification Authorities. Keep the corresponding private key in WSL. Use [the development issuer](https://movierecord.test:8443/realms/movierecord-dev) in the browser and the application.
+The Manager uses HTTP at `http://localhost:4200`, with NGINX forwarding identity requests to Keycloak. No development certificate or hosts entry is required. The corporate CA export remains in use for package downloads and other HTTPS connections.
+
+Container startup checks Keycloak through its private Compose address, independently of the Manager's public issuer URL and web proxy. NGINX starts with Compose. Angular and Spring Boot start separately in the workspace.
 
 ## Shared tool state
 
@@ -32,32 +38,22 @@ Maven and pnpm use writable mounts, shared between rebuilds and containers confi
 
 ## PostgreSQL and Keycloak
 
-One PostgreSQL container hosts the `movierecord` and `keycloak` databases with separate owner roles. Its standard initialization hook creates both roles and databases on first volume initialization. Spring Boot and Flyway initialize MovieRecord's schema. Keycloak maintains its schema independently and imports the development realm. The workspace provides the application's datasource environment variables.
+One PostgreSQL container hosts the `movierecord` and `keycloak` databases with separate owner roles. Its standard initialization hook creates both roles and databases on first volume initialization. Spring Boot and Flyway initialize MovieRecord's schema. Keycloak maintains its schema independently and imports the development realm. Spring datasource and Manager service credentials for this workspace are set in `application-dev.yaml`; Compose keeps its database and Keycloak bootstrap values in the development-only service configuration.
 
-Development passwords are intentionally hardcoded in the Compose configuration as `movierecord`; they are for local development only. In the development realm, sign in as `dev-admin` with password `movierecord`. For the Keycloak administration console, use `keycloak-admin` with password `movierecord`.
+Development passwords are fixed in local development configuration. On a fresh database the Keycloak master account is `admin` / `admin`. When the Dev Container starts, it runs `python3 scripts/provision-manager-dev.py` after Keycloak is ready. This creates MovieRecord accounts `admin` / `admin` and `user` / `user` if missing and retains existing account passwords and roles. It adds the Manager user and catalog administrator roles to the development `admin` when missing. You can run the same command manually to retry. If provisioning fails, startup reports a warning and continues.
 
-PostgreSQL initialization scripts run only when the data volume is empty. If a volume was initialized with an earlier schema, keep it and use a separate Compose project name to create a fresh development database volume.
+Provisioning also updates the development client's redirect URI and origin, sets the access token lifetime to five minutes, and grants the Manager service account user-management roles. The Manager renews the token 15 seconds before expiry. Existing accounts may have different passwords or require profile completion, which the script does not change.
 
-Run the server from the workspace after building the JAR. Use `--mr.local=true` to run the synthetic TV lab on loopback with development PostgreSQL. Once Flyway has initialized the application database, use `bash scripts/dev-fixtures.sh load` and `bash scripts/dev-fixtures.sh clean` from the Dev Container to manage synthetic application fixtures. The development administrator stays in Keycloak. For a fresh pre-V1 schema check, use a disposable PostgreSQL project or volume and keep existing volumes intact.
+Keycloak imports a realm only if it does not exist. An existing database retains its existing master administrator. To provision with the previous development administrator, run `MR_KEYCLOAK_BOOTSTRAP_USER=keycloak-admin MR_KEYCLOAK_BOOTSTRAP_PASSWORD=movierecord python3 scripts/provision-manager-dev.py`. To use `admin` in the master realm, sign in with the existing administrator and create it explicitly in the Keycloak console. Do not remove the PostgreSQL volume to update a realm.
 
-### HTTPS application check
+## Start the Manager
 
-When the [Manager build inputs](../backlog.md#manager) are available, build the JAR
-and run this command inside the container to exercise the development issuer
-from the application:
+Run `pnpm install --frozen-lockfile` at the repository root. Start the backend using the Spring Boot Dashboard in VS Code. The workspace sets the Spring `dev` profile, so the application loads `application-dev.yaml` without extra command-line options. Start `apps/web` using the NPM Scripts panel or `pnpm --filter movierecord-web start`. NGINX exposes the application at `http://localhost:4200`; its Swagger UI (with light and dark themes) is at `http://localhost:4200/swagger-ui.html`. The backend Swagger UI is also available directly at `http://localhost:8080/swagger-ui.html`; its OpenAPI document is `http://localhost:8080/v3/api-docs`. Through NGINX, the OpenAPI document is at `http://localhost:4200/v3/api-docs`. Open the Keycloak administration console at `http://localhost:9080/admin/`; its host port is 9080. The backend uses port 8080 in the workspace and Angular uses 4201.
 
-```bash
-SERVER_PORT=4174 \
-SERVER_SSL_ENABLED=true \
-SERVER_SSL_CERTIFICATE=file:/run/movierecord-dev-tls/server.crt \
-SERVER_SSL_CERTIFICATE_PRIVATE_KEY=file:/run/movierecord-dev-tls/server.key \
-MR_PUBLIC_URL=https://movierecord.test:4174 \
-java -jar release/MovieRecord.jar
-```
+The Angular workspace has separate `manager` and `tv` build targets. The normal `start` and `build` scripts select the Manager. The TV prototype is still built explicitly with `pnpm --filter movierecord-web run build:tv`; the repository quality workflow also checks it.
 
-Open https://movierecord.test:4174 in the browser after the application starts.
-The existing development CA covers both this listener and Keycloak.
+Production configuration is separate from this workspace and supplies credentials via the environment. The architecture is documented in [deployment architecture](../architecture/deployment.md).
 
 ## Checks
 
-From the workspace, run `bash scripts/check-devcontainer.sh` and `bash scripts/test-devcontainer-ca.sh`. The latter uses temporary directories and synthetic certificates. Verify the CA mount with `findmnt -no OPTIONS -M /tmp/host-ca-certificates`, and check Windows issuer discovery, sign-in, container JWKS access and JDBC independently. An editor rebuild should reuse Maven and pnpm state.
+From the workspace, run `bash scripts/check-devcontainer.sh` and `bash scripts/test-devcontainer-ca.sh`. The latter uses temporary directories and synthetic certificates. Verify the CA mount with `findmnt -no OPTIONS -M /tmp/host-ca-certificates`, and check issuer discovery through the proxy, sign-in, container JWKS access and JDBC independently. An editor rebuild should reuse Maven and pnpm state.

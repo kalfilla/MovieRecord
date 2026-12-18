@@ -1,19 +1,36 @@
-# Architecture governance
+# MovieRecord architecture
 
-MovieRecord architecture source of truth is the versioned repo. Begin with [design record](../decisions.md), [decision register](../register.md), [engineering conventions](../engineering.md), [runtime boundaries](../runtime.md), [TV contract](../tv.md) and [provider boundaries](../providers.md). Existing records are not replaced by this package.
+MovieRecord starts with the Manager for discovery, file management and normalization. A web viewer follows, then Android TV. The backend is one Java application under `kalfilla.movierecord`. Spring Modulith provides the intended module boundaries, and Angular is the web client. These boundaries let clients reuse the catalog and authorization rules while their interfaces evolve independently.
 
-The Chief Architect evaluates business need, current state, explicit constraints, cross-domain boundaries, quality attributes, alternatives (including no change), AI suitability, security, failure behavior, cost and feasibility. It produces a coherent recommendation and a work/validation plan to the main session.
+## System context
 
-## Decision procedure
+This view consolidates the conceptual and consolidated architecture diagrams from the inception. It shows the target design. See the table below for the current implementation.
 
-- Confirm which constraints are user-approved and which are proposals.
-- Specify domain responsibilities, ownership, interface contracts and trust boundaries; prefer a Mermaid diagram when it clarifies relationships.
-- Assess alternatives, uncertainty, reversibility, migration compatibility and rollback. Use actual measurements only where verified.
-- Establish quality-attribute scenarios and measurable acceptance criteria; proposed targets require stakeholder validation.
-- Document consequential decisions using the existing register conventions or a linked [ADR](../adr/template.md). Do not duplicate or overwrite decision history.
-- Obtain human approval when required by AGENTS.md. Architectural review does not grant production permissions.
-- Validate the integrated implementation and track unresolved risks and debt.
+```mermaid
+flowchart LR
+  Operator["Operator"] --> Manager["Angular Manager"]
+  Viewer["Web viewer · later"] --> Edge["NGINX"]
+  TV["Android TV · final phase"] --> Edge
+  Manager --> Edge
+  Edge --> App["MovieRecord · one Java application"]
+  App --> IdP["Keycloak · trusted identity"]
+  App --> DB[("PostgreSQL")]
+  App --> Storage["Storage adapters"]
+  Storage --> Roots["Configured media roots"]
+  App --> Providers["Optional analysis and suggestion providers"]
+```
 
-## AI evaluation
+| Area                       | Target responsibility                                                                                                | Current repository evidence                                                                                                                                 |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Manager                    | Discover sources, curate the catalog and libraries, preview and approve file operations, and administer user access. | Manager configuration and page entry exist. The app imports film classes that are absent from this checkout.                                                |
+| Storage and catalog        | Keep physical locations, media identity and provenance separate. Store indexed facts for offline browsing.           | The physical schema has a limited film record. Discovery and normalization are design work.                                                                 |
+| Identity and authorization | Keycloak owns accounts. MovieRecord owns profiles, their library grants, and operation authorization.                | The application contains identity code for the TV and Manager. Account administration delegation and full profile grants still need design and integration. |
+| Jobs and integrations      | Persist heavy commands, match work to runners, and resolve live capabilities for clients.                            | Feature condition annotations and provider configuration are scaffolding.                                                                                   |
+| Viewer and TV              | Reuse authorized catalog and playback contracts for the web and, later, Android TV.                                  | The TV slice uses synthetic media and HTTP polling. See the [TV implementation](../tv.md) for what the slice supports.                                      |
 
-Identify a concrete product/business goal. Compare a deterministic solution with local AI and other approved options. Define baseline, synthetic evaluation fixtures, proposed metrics/thresholds, accuracy, cost, latency, privacy, licensing/provider dependence, threat scenarios, deterministic authorization, human oversight, fallback and monitoring. Do not enable external AI or share private data without explicit approval. AI outputs are untrusted; keep effect commands and permission checks outside the model.
+## Read next
+
+- [Domain and data](domain.md) covers the conceptual models and the actual PostgreSQL schema.
+- [Runtime design](runtime.md) covers activation, capability resolution, jobs and authorization.
+- [Deployment architecture](deployment.md) separates KALSERVER from the Dev Container.
+- [Design record](../decisions.md) and [decision register](../register.md) preserve rationale and decision status.

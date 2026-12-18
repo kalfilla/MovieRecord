@@ -3,7 +3,8 @@
   "dockerComposeFile": "compose.yaml",
   "service": "movierecord",
   "runServices": [
-    "movierecord"
+    "movierecord",
+    "nginx"
   ],
   "workspaceFolder": "/workspaces/MovieRecord",
   "remoteUser": "vscode",
@@ -23,7 +24,7 @@
     },
     "ghcr.io/devcontainers/features/github-cli:1": {},
     "ghcr.io/devcontainers/features/java:1": {
-      "version": "21",
+      "version": "25",
       "jdkDistro": "ms",
       "installMaven": true,
       "installGradle": false
@@ -62,14 +63,18 @@
   "forwardPorts": [
     1455,
     1457,
-    8080,
     4200,
-    4173,
-    4174,
+    8080,
     5005,
     "db:5432"
   ],
   "portsAttributes": {
+    "8080": {
+      "label": "MovieRecord backend",
+      "onAutoForward": "silent",
+      "requireLocalPort": true,
+      "protocol": "http"
+    },
     "1455": {
       "label": "Codex OAuth callback",
       "onAutoForward": "silent",
@@ -82,14 +87,8 @@
       "requireLocalPort": true,
       "protocol": "http"
     },
-    "8080": {
-      "label": "MovieRecord API",
-      "onAutoForward": "silent",
-      "requireLocalPort": false,
-      "protocol": "http"
-    },
     "4200": {
-      "label": "MovieRecord Angular",
+      "label": "MovieRecord Manager and Keycloak",
       "onAutoForward": "silent",
       "requireLocalPort": false,
       "protocol": "http"
@@ -109,12 +108,6 @@
       "label": "PostgreSQL development",
       "onAutoForward": "silent",
       "requireLocalPort": false
-    },
-    "4174": {
-      "label": "MovieRecord Manager HTTPS",
-      "onAutoForward": "silent",
-      "requireLocalPort": true,
-      "protocol": "https"
     }
   },
   "otherPortsAttributes": {
@@ -140,6 +133,7 @@
         "openai.chatgpt",
         "openai.codex-audio",
         "redhat.java",
+        "vmware.vscode-boot-dev-pack",
         "redhat.vscode-xml",
         "redhat.vscode-yaml",
         "timonwong.shellcheck",
@@ -153,6 +147,7 @@
       ],
       "settings": {
         "remote.restoreForwardedPorts": true,
+        "npm.packageManager": "pnpm",
         "files.watcherExclude": {
           "**/.git/objects/**": true,
           "**/.git/subtree-cache/**": true,

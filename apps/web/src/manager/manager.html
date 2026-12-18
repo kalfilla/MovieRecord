@@ -1,0 +1,110 @@
+<header>
+  <img src="/brand/movierecord.svg" alt="MovieRecord" /><label
+    >{{t.language}}
+    <select #lang [value]="locale()" (change)="setLocale(lang.value)">
+      <option value="en">English</option>
+      <option value="es">Español</option>
+      <option value="ca">Català</option>
+    </select></label
+  ><button (click)="setTheme(theme() === 'dark' ? 'light' : 'dark')">{{t.theme}}</button
+  >@if(me()){<button (click)="logout()">{{t.logout}}</button>}
+</header>
+@if(error()){
+<p role="alert" class="error">{{error()}}</p>
+} @if(!me()){
+<main class="login">
+  <h1>MovieRecord</h1>
+  <button (click)="login()">{{t.login}}</button>
+</main>
+} @else {
+<div class="layout">
+  <nav>
+    <button (click)="navigate('home')">{{t.home}}</button
+    ><button (click)="navigate('profile')">{{t.profile}}</button>@if(me()?.admin){<button
+      (click)="navigate('users')"
+    >
+      {{t.users}}</button
+    >}
+  </nav>
+  <main>
+    @if(page()==='home'){
+    <h1>{{t.welcome}}</h1>
+    <p>{{me()?.name}}</p>
+    } @if(page()==='profile'){
+    <h1>{{t.profile}}</h1>
+    <p>{{me()?.name}} · {{me()?.username}}</p>
+    <h2>{{t.avatar}}</h2>
+    @if(avatarUrl()){<img class="avatar-image" [src]="avatarUrl()" [alt]="t.avatar" />}
+    @if(previewUrl()){<img class="avatar-image" [src]="previewUrl()" [alt]="t.preview" /><button
+      (click)="saveImage()"
+    >
+      {{t.save}}</button
+    >}
+    <div class="avatars">
+      @for(a of ['avatar-1','avatar-2','avatar-3','avatar-4','avatar-5','avatar-6']; track
+      a){<button
+        class="avatar"
+        [class.selected]="me()?.avatar === a"
+        [attr.aria-pressed]="me()?.avatar === a"
+        [attr.data-avatar]="a"
+        (click)="selectAvatar(a)"
+        [attr.aria-label]="t.avatar + ' ' + a.slice(-1)"
+      >
+        <span aria-hidden="true" class="avatar-portrait"></span></button
+      >}
+    </div>
+    <label
+      >{{t.upload}}
+      <input type="file" accept="image/jpeg,image/png" (change)="upload($event)" /></label
+    ><button (click)="removeImage()">{{t.remove}}</button>} @if(page()==='users'){
+    <h1>{{t.users}}</h1>
+    <button (click)="create.set(true); edit.set(null)">{{t.add}}</button>@for(person of
+    people()?.content; track person.id){
+    <article>
+      <span>{{person.name}} · {{person.username}}</span
+      ><button (click)="edit.set(person); create.set(false)">{{t.edit}}</button>
+    </article>
+    } @empty {
+    <p>{{t.empty}}</p>
+    }<button
+      [disabled]="!people() || people()!.page.number===0"
+      (click)="loadUsers(people()!.page.number-1)"
+    >
+      {{t.previous}}</button
+    ><button
+      [disabled]="!people() || people()!.page.number+1>=people()!.page.totalPages"
+      (click)="loadUsers(people()!.page.number+1)"
+    >
+      {{t.next}}
+    </button>
+    @if(create() || edit()){
+    <form
+      (submit)="$event.preventDefault(); saveUser(username.value,name.value,password.value,enabled.checked)"
+    >
+      <h2>{{edit() ? t.edit : t.add}}</h2>
+      <label
+        >{{t.username}}<input
+          #username
+          [value]="edit()?.username || ''"
+          [disabled]="!!edit()"
+          required /></label
+      ><label>{{t.name}}<input #name [value]="edit()?.name || ''" required /></label
+      ><label
+        >{{t.password}}<input
+          #password
+          type="password"
+          [required]="!edit()"
+          [disabled]="!!edit()" /></label
+      ><label
+        ><input
+          #enabled
+          type="checkbox"
+          [checked]="edit()?.enabled !== false"
+        />{{t.enabled}}</label
+      ><button [disabled]="busy()">{{t.save}}</button
+      ><button type="button" (click)="create.set(false);edit.set(null)">{{t.cancel}}</button>
+    </form>
+    }}
+  </main>
+</div>
+}

@@ -4,30 +4,23 @@ The root AGENTS.md is the operating agreement. These practices refine it; they d
 
 ## Responsibility and dispatch
 
-| Native agent name | Role | Typical output | Edit intent |
-| --- | --- | --- | --- |
-| architect | Chief Architect | Architecture recommendation, constraints, ADR proposal | Architecture docs only when assigned |
-| analyst | Product Analyst | Stories, scope, acceptance and backlog proposal | Requirements/docs by assignment |
-| backend | Backend Engineer | Java modules, API, tests | Owned backend paths |
-| web | Frontend Engineer | Angular, UI, browser tests | Owned web paths |
-| tv | TV Client Engineer | Enrollment, playback, D-pad behavior, tests | Owned TV paths |
-| database | Database Engineer | SQL, schema, migration, data validation | Exclusively owned migration/query paths |
-| ux-ui | UX/UI and brand designer | Flows, accessibility, SVG masters, typography and export review | Assigned design, prototypes and brand paths |
-| security | Security Engineer | Threat model, findings, mitigations | Read-only instruction |
-| qa | QA Engineer | Acceptance matrix, test execution, regression tests | Assigned test paths |
-| devops | DevOps Engineer | Compose, CI, operational and build checks | Assigned infrastructure/tooling paths |
-| standards | Engineering standards specialist | Style guides, extensions, formatters and editor/CI consistency | Assigned conventions and tooling paths |
-| reviewer | Code Reviewer | Independent integrated-diff review | Read-only instruction |
-| documentation | Documentation Engineer | Verified documentation and knowledge | Assigned docs only |
+| Native agent name | Responsibilities                             | Edit intent                              |
+| ----------------- | -------------------------------------------- | ---------------------------------------- |
+| architect         | Architecture and technical strategy          | Architecture docs when assigned          |
+| analyst           | Product, UX, accessibility and documentation | Assigned docs, design and prototypes     |
+| backend           | Java, APIs, database and TV work             | Explicitly assigned implementation paths |
+| web               | Angular and browser experience               | Assigned web paths                       |
+| devops            | Infrastructure, CI, editors and standards    | Assigned tooling and infrastructure      |
+| reviewer          | Independent review, security and quality     | Read-only                                |
 
 The primary session is the delivery orchestrator. The architect leads technical strategy but returns recommendations to the primary session; agents do not launch other agents.
 
 ## Workflow by complexity
 
 - Local, low-risk request: main session handles the change and relevant verification.
-- Bounded feature: analyst if uncertain, relevant implementation specialist(s), QA or reviewer proportional to impact; architect if routing rules apply.
-- Cross-domain or high-risk feature: architecture/requirements first, security and other independent discovery in parallel, agree on contracts, implement in coordinated waves, review and test integrated diff, request architecture sign-off as appropriate, document and report.
-- Audit: start read-only; run architect, reviewer, security, QA or devops on distinct questions. Report evidence and propose fixes, then seek authorization if the user requested review only.
+- Bounded feature: analyst if uncertain, relevant implementation specialist(s), reviewer proportional to impact; architect if routing rules apply.
+- Cross-domain or high-risk feature: architecture/requirements first, security review and other independent discovery in parallel, agree on contracts, implement in coordinated waves, review and test integrated diff, request architecture sign-off as appropriate, document and report.
+- Audit: start read-only; run architect, reviewer or devops on distinct questions. Report evidence and propose fixes, then seek authorization if the user requested review only.
 
 A concurrency budget of four open spawned-agent threads is the initial project policy, not a measured performance optimum. The main thread is separate. Use waves and close/reuse finished threads through the available client. Model and reasoning preferences inherit by default; raise reasoning for demanding architecture/security/review when supported. Do not select incompatible model IDs.
 
@@ -57,10 +50,10 @@ An agent returns status (done, blocked or partial), recommendation/changes, file
 ## Example: TV enrollment and remote playback
 
 1. Analyst clarifies pairing, owner/profile behavior, revocation and acceptance.
-2. Architect defines boundaries and contracts based on docs/tv.md and docs/runtime.md; security and database investigate risks and constraints in parallel.
+2. Architect defines boundaries and contracts based on docs/tv.md and docs/runtime.md; reviewer and backend investigate risks and constraints in parallel.
 3. Main session freezes agreed API/data contract and assigns exclusive migration ownership.
-4. Backend, web, TV and database implement non-overlapping areas or follow sequential dependencies. UX design precedes UI implementation if needed.
-5. QA tests synthetic pairing, grants, revocation, expired/replayed codes, offline state and resume; security and reviewer assess integrated changes. Hardware and browser limitations are explicit.
+4. Backend and web implement non-overlapping areas or follow sequential dependencies. UX design precedes UI implementation if needed.
+5. The reviewer assesses synthetic pairing, grants, revocation, expired/replayed codes, offline state, resume and security in the integrated changes. Hardware and browser limitations are explicit.
 6. Architect confirms coherence when needed; main session updates decisions according to status, documentation and delivers a report.
 
 This is an example of desired orchestration, not evidence that production enrollment exists.

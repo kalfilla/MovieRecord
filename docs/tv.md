@@ -1,5 +1,7 @@
 # TV implementation
 
+The repository includes an existing TV slice. Android TV product delivery follows the Manager and the web viewer. See the [delivery order](product/README.md).
+
 ## Current release
 
 The executable serves Angular at / and a browser receiver at /?tv. GET /api/config supplies login settings. POST /api/tv accepts JSON. A receiver starts with action=start and polls with its private token, last sequence and status. Web clients send an authorization header and action=list, link (code and name), play, pause, stop or remove (id). Ownership comes from the authenticated subject. The QR carries a short-lived user code in the URL fragment. Enrollment needs manual confirmation. The receiver stores an opaque token in app-private preferences or browser session storage. Only hashes persist server-side. The current mechanism is custom enrollment, not OAuth device grant.

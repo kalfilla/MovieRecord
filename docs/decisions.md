@@ -1,6 +1,10 @@
 # MovieRecord design record
 
-Status: proposed except for explicit user requirements. No production services are provisioned.
+Status: proposed except for explicit user requirements. No production services are provisioned. See the [inception crosswalk](inception.md) for the source and status of each design area.
+
+## Delivery order
+
+Deliver the [Manager](product/manager.md) first, with discovery, inventory, file management and reviewable normalization. The web viewer follows. Its placement in the Manager SPA or a separate client remains open. Android TV is the final client phase. Preserve the existing TV prototype and keep shared rules, permissions and jobs reusable by later clients.
 
 ```mermaid
 flowchart TD
@@ -14,6 +18,16 @@ flowchart TD
   Worker --> AI[Optional local inference]
   Storage --> Roots[Approved Compose mounts]
 ```
+
+## Development configuration and ports
+
+The development and backend build toolchains use Java 25. Six agent profiles combine product, architecture, implementation, operations and independent review; up to four agent threads may run concurrently, separate from the primary session.
+
+Use Lombok in Java to reduce repetitive code where it improves readability. Prefer Java records for immutable boundary data and constructor injection for dependencies. Lombok dependency and annotation processor setup remain to be implemented and verified with Java 25 before using its annotations.
+
+The approved development workspace uses Angular CLI behind NGINX on localhost:4200, with Spring Boot on 8080, Angular on 4201 and Keycloak exposed locally on 9080. Spring loads common application.yaml and application-dev.yaml for development. This replaces the earlier single packaged YAML and no-profile direction. Development passwords are fixed in the local development YAML; production credentials are supplied externally.
+
+The development Keycloak master account and MovieRecord realm accounts are `admin` / `admin`; the realm also has `user` / `user`. Dev Container startup provisions missing realm accounts after Keycloak is ready. Existing Keycloak volumes and credentials are preserved; use the documented provisioning procedure instead of removing a volume.
 
 ## Deployment
 
@@ -45,7 +59,7 @@ The Manager is the operator entry point for catalog, library and user administra
 
 Use Keycloak account impersonation with delegated permission and auditing. Keep MovieRecord profile preview read-only under the original administrator, excluding playback history and job mutations.
 Angular standalone components, signal inputs, local signals and computed state, RxJS streams, inject(), typed API errors and separate OIDC session management. Evolve the shared data grid with server sorting and pagination, cross-page selection by query plus exclusions, and persisted columns. Never reuse admin tables for living-room navigation.
-Use Cascadia Code for technical text. Disable font ligatures on literal paths, hashes and regex where glyph fidelity matters. Keep the final component library open. See prototypes/panel.html for layout alternatives.
+Use Cascadia Code for technical text. Disable font ligatures on literal paths, hashes and regex where glyph fidelity matters. Keep the final component library open. See [design and prototypes](design/README.md).
 
 ## KALSERVER and device enrollment
 
@@ -63,4 +77,4 @@ Use a single Compose file at `.devcontainer/compose.yaml` for the workspace and 
 
 ## Development SSH access
 
-The MovieRecord Dev Container uses a read-only Compose bind of the WSL user's `~/.ssh` for direct Git access. Processes with read access can use the host keys. Compose requires the directory to exist on the host. See [Dev Container setup](development/devcontainers.md#ssh).
+The MovieRecord Dev Container uses a read-only Compose bind of the WSL user's `~/.ssh` for direct Git access. Processes with read access can use the host keys. Compose requires the directory to exist on the host. See [Dev Container setup](development/devcontainers.md#shared-tool-state).

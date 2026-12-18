@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "outDir": "./build/tv" },
+  "files": ["src/main.ts"]
+}

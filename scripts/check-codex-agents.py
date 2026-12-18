@@ -10,15 +10,15 @@ import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
 AGENTS = {
-    "architect", "analyst", "backend", "web", "tv", "database", "ux-ui",
-    "security", "qa", "devops", "reviewer", "documentation", "standards",
+    "architect", "analyst", "backend", "web", "devops", "reviewer",
 }
 REQUIRED = {"name", "description", "developer_instructions"}
 INHERITED = {"sandbox_mode", "approval_policy", "model_provider", "mcp_servers"}
 PATHS = [
     "AGENTS.md", "apps/backend/AGENTS.md", "apps/web/AGENTS.md",
-    "apps/android-tv/AGENTS.md", "docs/development/agent-workflow.md",
-    "docs/development/codex-setup.md", "docs/architecture/README.md",
+    "apps/android-tv/AGENTS.md", ".codex/docs/agent-workflow.md",
+    ".codex/docs/codex-setup.md", ".codex/docs/architecture-governance.md",
+    "docs/README.md", "docs/architecture/README.md",
     "docs/adr/template.md", "docs/requirements/template.md",
     "docs/security/review-template.md", "docs/deployment/release-checklist.md",
 ]
@@ -61,6 +61,8 @@ def main():
             warnings.append(f"{path.name}: {key} cannot override parent permissions/config")
     for name in sorted(AGENTS - found.keys()):
         errors.append(f"Missing required MovieRecord role: {name}")
+    for name in sorted(found.keys() - AGENTS):
+        errors.append(f"Unexpected MovieRecord role: {name}")
     for path in PATHS:
         if not (ROOT / path).is_file():
             errors.append(f"Missing expected package path: {path}")

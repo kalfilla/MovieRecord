@@ -19,7 +19,7 @@ checks = {
     == [root / ".devcontainer/devcontainer.json"],
     "Compose service selection": cfg["name"] == "MovieRecord"
     and cfg["service"] == "movierecord"
-    and cfg["runServices"] == ["movierecord"]
+    and set(cfg["runServices"]) == {"movierecord", "nginx"}
     and cfg["dockerComposeFile"] == "compose.yaml",
     "workspace and normal user": cfg["workspaceFolder"] == workspace["working_dir"]
     == "/workspaces/MovieRecord" and cfg["remoteUser"] == workspace["user"] == "vscode",
@@ -43,13 +43,22 @@ checks = {
         p in cfg["forwardPorts"] and cfg["portsAttributes"][str(p)]["requireLocalPort"]
         for p in (1455, 1457)
     ),
-    "Java 21 and Maven, Node 22": cfg["features"]["ghcr.io/devcontainers/features/java:1"]["version"] == "21"
+    "Manager HTTP forwarding": 4200 in cfg["forwardPorts"]
+    and cfg["portsAttributes"]["4200"]["protocol"] == "http"
+    and "4174" not in cfg["portsAttributes"],
+    "NGINX rejects other hosts": "server_name _;\n    return 444;" in (
+        root / ".devcontainer/nginx-dev.conf"
+    ).read_text(),
+    "NGINX enforces localhost port": "$http_host !~* ^localhost:4200$" in (
+        root / ".devcontainer/nginx-dev.conf"
+    ).read_text(),
+    "Java 25 and Maven, Node 22": cfg["features"]["ghcr.io/devcontainers/features/java:1"]["version"] == "25"
     and cfg["features"]["ghcr.io/devcontainers/features/java:1"]["installMaven"]
     and not cfg["features"]["ghcr.io/devcontainers/features/java:1"]["installGradle"]
     and cfg["features"]["ghcr.io/devcontainers/features/node:2"]["version"] == "22",
     "no auto app start": workspace["command"] == ["sleep", "infinity"],
-    "private PostgreSQL and loopback Keycloak": "ports" not in services["db"]
-    and services["keycloak"]["ports"] == ["127.0.0.1:8443:8443"],
+    "private PostgreSQL and loopback Keycloak admin": "ports" not in services["db"]
+    and services["keycloak"]["ports"] == ["127.0.0.1:9080:8080"],
     "single PostgreSQL provisioning service": "provision" not in services
     and "./services/init-databases.sh:/docker-entrypoint-initdb.d/10-init-databases.sh:ro"
     in services["db"]["volumes"]

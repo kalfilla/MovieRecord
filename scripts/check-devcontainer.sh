@@ -41,7 +41,7 @@ certs_trusted() {
   done
   printf 'Custom CA entries checked: %s\n' "${#certs[@]}"
 }
-java_version() { java -version 2>&1 | grep -E 'version "21([."]|$)'; }
+java_version() { java -version 2>&1 | grep -E 'version "25([."]|$)'; }
 node_version() { [[ "$(node -p 'process.versions.node.split(".")[0]')" == 22 ]]; }
 java_trust() {
   local store="$HOME/.local/share/movierecord/java-cacerts" cert alias
@@ -73,7 +73,7 @@ check "Python TOML support" python3 -c 'import sys,tomllib; print(sys.version.sp
 check "Bubblewrap available (not runtime sandbox validation)" bwrap --version
 check "Media tools" sh -c 'ffmpeg -version >/dev/null && mediainfo --Version'
 check "PostgreSQL client" psql --version
-check "Java 21" java_version
+check "Java 25" java_version
 check "Maven" mvn -version
 check "Java truststore and custom CA aliases" java_trust
 check "Node 22" node_version
@@ -87,7 +87,7 @@ check "pnpm resolves to the shared store" pnpm_store_ready
 check "Maven home mount" findmnt -rn -M "$HOME/.m2"
 check "pnpm user data mount" findmnt -rn -M "$HOME/.local/share/movierecord-pnpm"
 check "PostgreSQL ready" pg_isready -h db -d movierecord
-check "Keycloak realm ready" curl --fail --silent --show-error --output /dev/null --max-time 10 "$OIDC_ISSUER/.well-known/openid-configuration"
+check "Keycloak realm ready" curl --fail --silent --show-error --output /dev/null --max-time 10 "$OIDC_HEALTHCHECK_URL"
 check "Dev Container configuration consistency" python3 scripts/check-devcontainer-config.py
 check "Native agent structural checks" python3 scripts/check-codex-agents.py
 check "Git state (reported only)" git --no-optional-locks status --short

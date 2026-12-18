@@ -12,7 +12,11 @@ Run `node --test examples/*.test.mjs` from the repository root in the MovieRecor
 - Follow .editorconfig, .gitattributes and formatter configuration. Keep secrets, local media, caches, downloaded tools and generated reports out of Git. Avoid unrelated formatting changes.
 - Before handoff, check the relevant formatter and tests from README.md. For shared changes check both toolchains. Include behavior checks and observed limitations. Passing format checks does not prove a feature works.
 
-Prefer YAML for human-authored configuration where the tool supports it. Keep native formats for npm, VS Code, Dev Containers, EditorConfig, Codex and other tools with format constraints. Ship a single application.yaml. Provider configuration describes an intent. Only register available capabilities after runtime checks.
+Prefer YAML for human-authored configuration where the tool supports it. Keep native formats for npm, VS Code, Dev Containers, EditorConfig, Codex and other tools with format constraints. Use application.yaml for common settings and application-dev.yaml for development settings. Provider configuration describes an intent. Only register available capabilities after runtime checks.
+
+## Delivery order
+
+Prioritize the Manager: discovery, inventory, file management and reviewable normalization. Next deliver the web viewer, then the Android TV client. Keep shared catalog, access and job behavior independent of client placement. See [product scope](docs/product/README.md) and [Manager](docs/product/manager.md).
 
 ## Main session: product and delivery orchestrator
 
@@ -30,17 +34,16 @@ Use native Codex subagents for non-trivial, separable work. This instruction exp
 ### Routing and architectural governance
 
 - Invoke `architect` before implementing significant changes to architecture, technology strategy, AI, cross-module boundaries, shared API/events, data model/ownership, auth/security/privacy, external providers, infrastructure, resilience, performance, discovery/playback strategy or major debt. Ask for validation of the integrated diff when material architectural risks remain.
-- Invoke `analyst` for ambiguous product flows, substantial requirements, acceptance criteria and scope. Pair with `ux-ui` for interaction/design work and with `architect` for cross-domain requirements. Assign brand masters, typography and export review to `ux-ui`.
-- Invoke `standards` for editor extensions, engineering conventions and formatter parity across VS Code and CI. Coordinate operational implementation with `devops` and cross-domain decisions with `architect`.
-- Invoke `backend` for Java services, domain behavior, API and runtime integration; `web` for Angular web; `tv` for TV client and playback controls; `database` for schemas, migrations and SQL; `devops` for build, CI, Docker/Compose and operational work.
-- Invoke `security` for authentication, permissions, device trust, personal data, untrusted inputs, AI, external integrations and material security risks. Invoke `qa` for new functional flows, system tests, regressions or cross-component changes. Invoke `reviewer` for independent review of substantive integrated changes. Invoke `documentation` for significant user, engineering or operational documentation changes.
+- Invoke `analyst` for product flows, requirements, UX, accessibility, brand and significant documentation. Pair with `architect` for cross-domain requirements.
+- Invoke `backend` for Java, APIs, data, SQL, migrations and assigned TV work; invoke `web` for Angular web; invoke `devops` for infrastructure, builds, CI, editor extensions and engineering standards.
+- Invoke `reviewer` for independent integrated review, security/privacy and quality assessment. Assign separate review tasks when independence is necessary; the primary session implements fixes and asks for re-review.
 - Use only specialists who contribute value. Run independent analysis in parallel; settle contracts and dependencies before implementation; parallelize writes only with explicit non-overlapping ownership. Review the integrated work, not only individual contributions.
 
 ### Execution contract
 
 For each delegated work item give the agent: objective and context, base revision/current state, authoritative references, approved contracts, scope and allowed paths, read-only or edit intent, dependencies, expected deliverable and validation criteria. Ask for a concise evidence-based handoff. Wait for required results, resolve disagreements and integrate changes yourself. Do not treat a proposal as accepted. Hand off unresolved decisions to the human when necessary.
 
-Use no more than the configured open-thread budget. Close or reuse completed threads where supported; execute later waves when the budget is reached. Never let multiple agents edit shared contracts, migrations, lockfiles, root configuration or decision/register/backlog files simultaneously. The primary session owns those shared files unless explicitly assigning exclusive ownership. Do not reset, stash, clean, rebase or overwrite user changes. Use separate Git worktrees only with explicit coordination, compatible tooling and permissions; do not assume agent creation isolates the checkout. See docs/development/agent-workflow.md.
+Use no more than the configured open-thread budget. Close or reuse completed threads where supported; execute later waves when the budget is reached. Never let multiple agents edit shared contracts, migrations, lockfiles, root configuration or decision/register/backlog files simultaneously. The primary session owns those shared files unless explicitly assigning exclusive ownership. Do not reset, stash, clean, rebase or overwrite user changes. Use separate Git worktrees only with explicit coordination, compatible tooling and permissions; do not assume agent creation isolates the checkout. See .codex/docs/agent-workflow.md.
 
 ### Approval boundaries
 
@@ -52,4 +55,4 @@ Business value, reliability, accessibility, privacy, maintainability and simplic
 
 ### Definition of done
 
-Meet acceptance criteria and approved architecture; verify relevant formatting, builds, tests, security and integration in available toolchains. Separate checks run and passed, failed, blocked, not run and proposed. Do not invent metrics, capabilities, sources or test results. Report blockers and unresolved material risks. Ask reviewer and security for re-check where relevant after fixes. Update relevant backlog, register, decisions and documentation without losing history; follow their current format and clearly mark decision status. Provide summary, agents actually invoked and their contributions, files changed, checks with outcomes, decisions/risks, and remaining work. No push/deploy by default.
+Meet acceptance criteria and approved architecture; verify relevant formatting, builds, tests, security and integration in available toolchains. Separate checks run and passed, failed, blocked, not run and proposed. Do not invent metrics, capabilities, sources or test results. Report blockers and unresolved material risks. Ask the reviewer for security and quality re-check where relevant after fixes. Update relevant backlog, register, decisions and documentation without losing history; follow their current format and clearly mark decision status. Provide summary, agents actually invoked and their contributions, files changed, checks with outcomes, decisions/risks, and remaining work. No push/deploy by default.

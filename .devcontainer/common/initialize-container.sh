@@ -19,4 +19,10 @@ printf 'TLS trust initialized. No credentials or dependency installation perform
 # The provider imports its realm after PostgreSQL provisioning completes.
 curl --fail --silent --show-error --output /dev/null \
   --retry 30 --retry-all-errors --retry-delay 2 --max-time 5 \
-  "$OIDC_ISSUER/.well-known/openid-configuration"
+  "$OIDC_HEALTHCHECK_URL"
+
+# Create missing development accounts and retain existing passwords and roles.
+if ! python3 /workspaces/MovieRecord/scripts/provision-manager-dev.py; then
+  printf '%s\n' 'WARNING: Manager development accounts could not be provisioned.' >&2
+  printf '%s\n' 'See docs/development/devcontainers.md for existing Keycloak volumes.' >&2
+fi

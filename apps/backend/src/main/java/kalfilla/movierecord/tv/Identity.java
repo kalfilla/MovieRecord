@@ -22,14 +22,14 @@ final class Identity {
     local = env.getProperty("mr.local", Boolean.class, false);
     issuer = env.getRequiredProperty("movierecord.identity.issuer");
     audience = env.getRequiredProperty("movierecord.identity.audience");
-    client = env.getProperty("OIDC_CLIENT", "movierecord");
+    client = env.getProperty("movierecord.identity.client", "movierecord");
     if (local) {
       if (!"127.0.0.1".equals(env.getProperty("server.address")))
         throw new IllegalStateException("Local mode requires loopback");
       base = "http://127.0.0.1:" + env.getProperty("server.port");
     } else {
-      base = env.getRequiredProperty("MR_PUBLIC_URL");
-      String keys = env.getRequiredProperty("OIDC_JWKS");
+      base = env.getRequiredProperty("movierecord.identity.public-url");
+      String keys = env.getRequiredProperty("movierecord.identity.jwks");
       if (!issuer.startsWith("https://")
           || audience.isBlank()
           || !keys.startsWith("https://")
