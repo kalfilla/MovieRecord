@@ -99,6 +99,17 @@ final class ManagerUsers {
         Boolean.TRUE.equals(user.get("enabled")));
   }
 
+  Map<String, Object> find(String userId) {
+    id(userId);
+    Map<?, ?> user = get(userId, token());
+    if (user == null
+        || !(user.get("username") instanceof String username)
+        || username.startsWith("service-account-")) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+    }
+    return view(user);
+  }
+
   Map<String, Object> list(int page, int size) {
     if (page < 0 || size < 1 || size > 100 || page > 10000)
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST);

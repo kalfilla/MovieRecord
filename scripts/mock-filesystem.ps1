@@ -7,13 +7,16 @@ $sourcePaths = @(
     "K:\series"
 )
 
-$outputPath = Join-Path (Get-Location) "mockdata-filesystem.json"
+$outputPath = Join-Path $PSScriptRoot "../tests/mockdata-filesystem.json"
 
-$sourcePaths | 
-    Where-Object { Test-Path $_ } |
-    Get-ChildItem -File -Recurse |
-    Select-Object -ExpandProperty FullName | # Cambiado de 'Name' a 'FullName'
-    ConvertTo-Json |
-    Set-Content -Path $outputPath -Encoding utf8
+$files = @(
+    foreach ($sourcePath in $sourcePaths) {
+        if (Test-Path -LiteralPath $sourcePath -PathType Container) {
+            Get-ChildItem -LiteralPath $sourcePath -File -Recurse |
+                Select-Object -ExpandProperty FullName
+        }
+    }
+)
+ConvertTo-Json -InputObject $files | Set-Content -LiteralPath $outputPath -Encoding utf8
 
 Write-Host "Generated $outputPath"

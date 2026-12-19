@@ -6,6 +6,10 @@ The accepted starting layout combines the lateral navigation and content area of
 
 Show visible focus, make controls operable with a keyboard, and use text as well as color for state and feedback. Keep administrative grids separate from the living room experience. The Angular component library remains open. Angular Material/CDK, PrimeNG/Sakai, CoreUI, and a custom design system built on CDK were explored.
 
+The approved Manager direction uses the Starfield palette, with dark, light and system themes, and more prominent Cascadia Code across navigation, headings, tables and controls. The original MovieRecord logo belongs in a compact header that shrinks on scroll; the avatar opens profile and sign-out actions without a visible account name. Keep the sidebar collapsible and independent of density, generate breadcrumbs from routes, place language selection in the profile, and center the copyright starting in 2026.
+
+Adapt reusable patterns from EvolWars into MovieRecord components: grid and paginator, icons, dialogs and confirmations, feedback, headings, header and footer. Record dialogs should support copyable deep links to view and edit, synchronized with browser history and authorization. The current users API requires an authorized individual-user read before direct links can retrieve a record outside the visible page. The copied URL must not contain credentials, tokens or physical paths. Cross-page selection, persistent columns and server-side filtering and sorting remain future work until their API contracts exist. These directions require implementation and browser verification; the existing prototype capture below is not evidence that they work.
+
 ## Brand assets
 
 ![MovieRecord ribbon mark](../../brand/movierecord.svg)

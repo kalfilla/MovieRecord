@@ -9,6 +9,8 @@ movierecord:
       enabled: true
     tv:
       enabled: false
+  storage:
+    mock-file: /workspaces/MovieRecord/tests/mockdata-filesystem.json
   manager:
     issuer: http://localhost:4200/auth/realms/movierecord-dev
     client: movierecord

@@ -168,3 +168,97 @@ article span {
   display: block;
   margin: 1rem 0;
 }
+@font-face {
+  font-family: Cascadia;
+  src: url('/fonts/CascadiaCode.ttf') format('truetype');
+  font-display: swap;
+}
+:root {
+  font-family: Cascadia, monospace;
+  background: #0a0e0f;
+  color: #e8f4f8;
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: 0.4rem 1.5rem;
+  background: #070d0c;
+  border-bottom: 1px solid #1e2d2f;
+}
+header > img {
+  width: 220px;
+  max-height: 56px;
+  object-fit: contain;
+  object-position: left;
+}
+.account {
+  position: relative;
+  margin-left: auto;
+}
+.account-button {
+  border-radius: 50%;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  color: #00ff88;
+  border-color: #00ff88;
+  overflow: hidden;
+}
+.account-button img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.account-menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  display: grid;
+  min-width: 180px;
+  background: #131b1e;
+  padding: 0.5rem;
+  z-index: 4;
+}
+.layout {
+  grid-template-columns: 220px minmax(0, 1fr);
+  min-height: calc(100vh - 110px);
+}
+.layout.collapsed {
+  grid-template-columns: 72px minmax(0, 1fr);
+}
+.layout.collapsed nav > button:not(.sidebar-toggle) {
+  overflow: hidden;
+  white-space: nowrap;
+}
+nav {
+  background: #0f1517;
+  border-right: 1px solid #1e2d2f;
+}
+button,
+select,
+input {
+  background: #131b1e;
+  border-color: #4a7080;
+}
+button:hover,
+button:focus-visible {
+  outline-color: #00ff88;
+}
+footer {
+  text-align: center;
+  padding: 1rem;
+  color: #94acb6;
+  background: #0f1517;
+}
+@media (max-width: 650px) {
+  .layout,
+  .layout.collapsed {
+    display: block;
+  }
+  header > img {
+    width: 170px;
+  }
+}

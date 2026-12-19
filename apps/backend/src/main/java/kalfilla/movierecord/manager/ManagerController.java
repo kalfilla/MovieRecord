@@ -53,24 +53,17 @@ final class ManagerController {
 
   @SecurityRequirement(name = "oauth2")
   @Tag(name = "Identity and profile")
-  @ApiResponse(
-      responseCode = "200",
-      description = "Authenticated profile",
-      content = @Content(schema = @Schema(implementation = ProfileResponse.class)))
-  @ApiResponse(
-      responseCode = "401",
-      description = "Missing or invalid access token",
-      content = @Content)
+  @ApiResponse(responseCode = "200", description = "Authenticated profile", content = @Content(schema = @Schema(implementation = ProfileResponse.class)))
+  @ApiResponse(responseCode = "401", description = "Missing or invalid access token", content = @Content)
   @GetMapping("/me")
   Map<String, Object> me(@RequestHeader(value = "Authorization", required = false) String auth) {
     JWTClaimsSet c = identity.requireIdentity(auth);
     String username = String.valueOf(c.getClaim("preferred_username"));
     Object name = c.getClaim("name");
-    String avatar =
-        db.query(
-            "SELECT avatar FROM manager_avatar WHERE subject=?",
-            rs -> rs.next() ? rs.getString(1) : "avatar-1",
-            c.getSubject());
+    String avatar = db.query(
+        "SELECT avatar FROM manager_avatar WHERE subject=?",
+        rs -> rs.next() ? rs.getString(1) : "avatar-1",
+        c.getSubject());
     return Map.of(
         "id",
         c.getSubject(),
@@ -84,15 +77,20 @@ final class ManagerController {
         avatar);
   }
 
-  record ProfileResponse(String id, String username, String name, boolean admin, String avatar) {}
+  record ProfileResponse(String id, String username, String name, boolean admin, String avatar) {
+  }
 
-  record UserResponse(String id, String username, String name, boolean enabled) {}
+  record UserResponse(String id, String username, String name, boolean enabled) {
+  }
 
-  record PageInfo(int number, int size, int totalElements, int totalPages) {}
+  record PageInfo(int number, int size, int totalElements, int totalPages) {
+  }
 
-  record UsersResponse(List<UserResponse> content, PageInfo page) {}
+  record UsersResponse(List<UserResponse> content, PageInfo page) {
+  }
 
-  record Avatar(String avatar) {}
+  record Avatar(String avatar) {
+  }
 
   @Tag(name = "Avatars")
   @GetMapping("/avatars")
@@ -114,7 +112,8 @@ final class ManagerController {
         && db.query(
             "SELECT image FROM manager_avatar WHERE subject=?",
             rs -> !rs.next() || rs.getBytes(1) == null,
-            subject)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+            subject))
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
     db.update(
         "INSERT INTO manager_avatar(subject, avatar) VALUES (?, ?) ON CONFLICT(subject) DO UPDATE"
             + " SET avatar=EXCLUDED.avatar",
@@ -128,12 +127,12 @@ final class ManagerController {
   ResponseEntity<byte[]> image(
       @RequestHeader(value = "Authorization", required = false) String auth) {
     String subject = identity.requireIdentity(auth).getSubject();
-    byte[] image =
-        db.query(
-            "SELECT image FROM manager_avatar WHERE subject=?",
-            rs -> rs.next() ? rs.getBytes(1) : null,
-            subject);
-    if (image == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+    byte[] image = db.query(
+        "SELECT image FROM manager_avatar WHERE subject=?",
+        rs -> rs.next() ? rs.getBytes(1) : null,
+        subject);
+    if (image == null)
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND);
     return ResponseEntity.ok()
         .header("Cache-Control", "private, no-store")
         .contentType(MediaType.IMAGE_PNG)
@@ -155,28 +154,28 @@ final class ManagerController {
     byte[] normalized;
     try {
       byte[] bytes = file.getBytes();
-      boolean png =
-          bytes.length > 8
-              && bytes[0] == (byte) 0x89
-              && bytes[1] == 0x50
-              && bytes[2] == 0x4e
-              && bytes[3] == 0x47;
-      boolean jpeg =
-          bytes.length > 3
-              && bytes[0] == (byte) 0xff
-              && bytes[1] == (byte) 0xd8
-              && bytes[2] == (byte) 0xff;
+      boolean png = bytes.length > 8
+          && bytes[0] == (byte) 0x89
+          && bytes[1] == 0x50
+          && bytes[2] == 0x4e
+          && bytes[3] == 0x47;
+      boolean jpeg = bytes.length > 3
+          && bytes[0] == (byte) 0xff
+          && bytes[1] == (byte) 0xd8
+          && bytes[2] == (byte) 0xff;
       if (!(png && "image/png".equals(file.getContentType())
           || jpeg && "image/jpeg".equals(file.getContentType())))
         throw new IllegalArgumentException();
       try (var stream = ImageIO.createImageInputStream(new ByteArrayInputStream(bytes))) {
         var readers = ImageIO.getImageReaders(stream);
-        if (!readers.hasNext()) throw new IllegalArgumentException();
+        if (!readers.hasNext())
+          throw new IllegalArgumentException();
         var reader = readers.next();
         try {
           reader.setInput(stream, true, true);
           int w = reader.getWidth(0), h = reader.getHeight(0);
-          if (w < 1 || h < 1 || w > 2048 || h > 2048) throw new IllegalArgumentException();
+          if (w < 1 || h < 1 || w > 2048 || h > 2048)
+            throw new IllegalArgumentException();
           BufferedImage source = reader.read(0);
           BufferedImage out = new BufferedImage(256, 256, BufferedImage.TYPE_INT_RGB);
           Graphics2D g = out.createGraphics();
@@ -184,7 +183,8 @@ final class ManagerController {
           g.drawImage(source, 0, 0, 256, 256, x, y, x + side, y + side, null);
           g.dispose();
           ByteArrayOutputStream result = new ByteArrayOutputStream();
-          if (!ImageIO.write(out, "png", result)) throw new IllegalArgumentException();
+          if (!ImageIO.write(out, "png", result))
+            throw new IllegalArgumentException();
           normalized = result.toByteArray();
         } finally {
           reader.dispose();
@@ -213,23 +213,11 @@ final class ManagerController {
 
   @SecurityRequirement(name = "oauth2")
   @Tag(name = "User administration")
-  @ApiResponse(
-      responseCode = "200",
-      description = "Page of users",
-      content = @Content(schema = @Schema(implementation = UsersResponse.class)))
+  @ApiResponse(responseCode = "200", description = "Page of users", content = @Content(schema = @Schema(implementation = UsersResponse.class)))
   @ApiResponse(responseCode = "400", description = "Invalid pagination", content = @Content)
-  @ApiResponse(
-      responseCode = "401",
-      description = "Missing or invalid access token",
-      content = @Content)
-  @ApiResponse(
-      responseCode = "403",
-      description = "User administration permission required",
-      content = @Content)
-  @ApiResponse(
-      responseCode = "503",
-      description = "Identity service unavailable",
-      content = @Content)
+  @ApiResponse(responseCode = "401", description = "Missing or invalid access token", content = @Content)
+  @ApiResponse(responseCode = "403", description = "User administration permission required", content = @Content)
+  @ApiResponse(responseCode = "503", description = "Identity service unavailable", content = @Content)
   @GetMapping("/users")
   Map<String, Object> users(
       @RequestHeader(value = "Authorization", required = false) String auth,
@@ -241,21 +229,28 @@ final class ManagerController {
 
   @SecurityRequirement(name = "oauth2")
   @Tag(name = "User administration")
+  @ApiResponse(responseCode = "200", description = "User details", content = @Content(schema = @Schema(implementation = UserResponse.class)))
+  @ApiResponse(responseCode = "400", description = "Invalid user ID", content = @Content)
+  @ApiResponse(responseCode = "401", description = "Missing or invalid access token", content = @Content)
+  @ApiResponse(responseCode = "403", description = "User administration permission required", content = @Content)
+  @ApiResponse(responseCode = "404", description = "User not found", content = @Content)
+  @ApiResponse(responseCode = "503", description = "Identity service unavailable", content = @Content)
+  @GetMapping("/users/{id}")
+  Map<String, Object> user(
+      @RequestHeader(value = "Authorization", required = false) String auth,
+      @PathVariable String id) {
+    identity.requireCatalogAdmin(auth);
+    return users.find(id);
+  }
+
+  @SecurityRequirement(name = "oauth2")
+  @Tag(name = "User administration")
   @ApiResponse(responseCode = "201", description = "User created")
   @ApiResponse(responseCode = "400", description = "Invalid user data", content = @Content)
-  @ApiResponse(
-      responseCode = "401",
-      description = "Missing or invalid access token",
-      content = @Content)
-  @ApiResponse(
-      responseCode = "403",
-      description = "User administration permission required",
-      content = @Content)
+  @ApiResponse(responseCode = "401", description = "Missing or invalid access token", content = @Content)
+  @ApiResponse(responseCode = "403", description = "User administration permission required", content = @Content)
   @ApiResponse(responseCode = "409", description = "Username already exists", content = @Content)
-  @ApiResponse(
-      responseCode = "503",
-      description = "Identity service unavailable",
-      content = @Content)
+  @ApiResponse(responseCode = "503", description = "Identity service unavailable", content = @Content)
   @PostMapping("/users")
   @ResponseStatus(HttpStatus.CREATED)
   void create(
@@ -269,19 +264,10 @@ final class ManagerController {
   @Tag(name = "User administration")
   @ApiResponse(responseCode = "200", description = "User updated")
   @ApiResponse(responseCode = "400", description = "Invalid user data", content = @Content)
-  @ApiResponse(
-      responseCode = "401",
-      description = "Missing or invalid access token",
-      content = @Content)
-  @ApiResponse(
-      responseCode = "403",
-      description = "User administration permission required or protected account",
-      content = @Content)
+  @ApiResponse(responseCode = "401", description = "Missing or invalid access token", content = @Content)
+  @ApiResponse(responseCode = "403", description = "User administration permission required or protected account", content = @Content)
   @ApiResponse(responseCode = "404", description = "User not found", content = @Content)
-  @ApiResponse(
-      responseCode = "503",
-      description = "Identity service unavailable",
-      content = @Content)
+  @ApiResponse(responseCode = "503", description = "Identity service unavailable", content = @Content)
   @PutMapping("/users/{id}")
   void update(
       @RequestHeader(value = "Authorization", required = false) String auth,

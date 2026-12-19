@@ -15,6 +15,7 @@ import org.springframework.context.annotation.Import;
   ManagerUsers.class,
   ManagerOpenApi.class,
   ManagerController.class,
+  StorageController.class,
   ManagerPage.class
 })
 public class ManagerModule {}

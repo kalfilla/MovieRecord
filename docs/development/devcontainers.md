@@ -54,6 +54,12 @@ The Angular workspace has separate `manager` and `tv` build targets. The normal 
 
 Production configuration is separate from this workspace and supplies credentials via the environment. The architecture is documented in [deployment architecture](../architecture/deployment.md).
 
+## Simulated filesystem
+
+The approved development workflow uses an explicitly enabled backend provider that reads `tests/mockdata-filesystem.json` as a JSON list of full file paths and builds a read-only virtual hierarchy. Windows drive paths and UNC shares in that file represent locations that may eventually be mounted or configured at the backend; the simulated provider must not access their targets. Keep the local file out of Git and logs. Run automated tests with separate synthetic data. Missing or invalid mock data should leave the remaining Manager features usable. The provider and its runtime checks are being implemented; consult the backlog before assuming availability.
+
+`scripts/mock-filesystem.ps1` is the operator's Windows-side generator. It writes `tests/mockdata-filesystem.json` relative to the script's location. Review its configured sources before running it. Run it only on collections you explicitly intend to enumerate; the generated file is ignored by Git.
+
 ## Checks
 
 From the workspace, run `bash scripts/check-devcontainer.sh` and `bash scripts/test-devcontainer-ca.sh`. The latter uses temporary directories and synthetic certificates. Verify the CA mount with `findmnt -no OPTIONS -M /tmp/host-ca-certificates`, and check issuer discovery through the proxy, sign-in, container JWKS access and JDBC independently. An editor rebuild should reuse Maven and pnpm state.

@@ -9,7 +9,9 @@ The Manager is the operator entry point for files, catalog, libraries, and accou
 3. Validate reachability, available space, and capabilities. An unknown destination quota blocks moves across volumes until capacity is known. Offer configuration help for a storage provider when its behavior has been verified.
 4. Offer a preview of the Películas, Series, and Anime folder template on the selected root. Creating those folders requires an explicit write grant. The workflow never formats a disk.
 
-The development workspace can exercise this behavior with an in-memory representation or a synthetic filesystem fixture. Development and test runs use synthetic roots and media metadata.
+The approved development design adds an explicitly enabled, read-only simulated storage provider. It reads a local JSON list of full Windows or UNC file paths and constructs a virtual hierarchy in memory. Treat each path solely as data: do not resolve, open, enumerate or modify its target. Model a logical source separately from the path relative to it, and keep physical paths and credentials in the backend. Do not invent file sizes, timestamps or media metadata. When the fixture is absent or invalid, report the simulated source as unavailable without preventing the rest of the Manager from starting.
+
+The operator can provide a private local mock for development; it is ignored by Git and must not enter logs, examples or automated tests. Automated tests use synthetic roots and media metadata only. The simulated provider does not establish that real network shares or mounted disks are available. Runtime implementation and verification are pending.
 
 ```mermaid
 flowchart TD

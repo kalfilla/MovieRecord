@@ -1,13 +1,22 @@
 <header>
-  <img src="/brand/movierecord.svg" alt="MovieRecord" /><label
-    >{{t.language}}
-    <select #lang [value]="locale()" (change)="setLocale(lang.value)">
-      <option value="en">English</option>
-      <option value="es">Español</option>
-      <option value="ca">Català</option>
-    </select></label
-  ><button (click)="setTheme(theme() === 'dark' ? 'light' : 'dark')">{{t.theme}}</button
-  >@if(me()){<button (click)="logout()">{{t.logout}}</button>}
+  <img src="/brand/movierecord.svg" alt="MovieRecord" /> @if(me()) {
+  <div class="account">
+    <button
+      class="account-button"
+      (click)="menuOpen.set(!menuOpen())"
+      [attr.aria-label]="t.profile"
+      [attr.aria-expanded]="menuOpen()"
+    >
+      @if(avatarUrl()) { <img [src]="avatarUrl()" alt="" /> } @else {
+      <span aria-hidden="true">●</span> }</button
+    >@if(menuOpen()) {
+    <div class="account-menu">
+      <button (click)="navigate('profile'); menuOpen.set(false)">{{t.profile}}</button
+      ><button (click)="logout()">{{t.logout}}</button>
+    </div>
+    }
+  </div>
+  }
 </header>
 @if(error()){
 <p role="alert" class="error">{{error()}}</p>
@@ -17,8 +26,16 @@
   <button (click)="login()">{{t.login}}</button>
 </main>
 } @else {
-<div class="layout">
-  <nav>
+<div class="layout" [class.collapsed]="collapsed()">
+  <nav [attr.aria-label]="t.home">
+    <button
+      class="sidebar-toggle"
+      (click)="toggleSidebar()"
+      [attr.aria-expanded]="!collapsed()"
+      [attr.aria-label]="t.home"
+    >
+      ☰
+    </button>
     <button (click)="navigate('home')">{{t.home}}</button
     ><button (click)="navigate('profile')">{{t.profile}}</button>@if(me()?.admin){<button
       (click)="navigate('users')"
@@ -32,6 +49,14 @@
     <p>{{me()?.name}}</p>
     } @if(page()==='profile'){
     <h1>{{t.profile}}</h1>
+    <label
+      >{{t.language}}
+      <select #lang [value]="locale()" (change)="setLocale(lang.value)">
+        <option value="en">English</option>
+        <option value="es">Español</option>
+        <option value="ca">Català</option>
+      </select></label
+    ><button (click)="setTheme(theme() === 'dark' ? 'light' : 'dark')">{{t.theme}}</button>
     <p>{{me()?.name}} · {{me()?.username}}</p>
     <h2>{{t.avatar}}</h2>
     @if(avatarUrl()){<img class="avatar-image" [src]="avatarUrl()" [alt]="t.avatar" />}
@@ -108,3 +133,5 @@
   </main>
 </div>
 }
+
+<footer>© {{year === 2026 ? "2026" : "2026–" + year}} MovieRecord</footer>
