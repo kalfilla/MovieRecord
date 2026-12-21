@@ -1,0 +1,37 @@
+.mr-grid-card {
+  background: var(--mr-surface);
+  border: 1px solid var(--mr-border);
+  border-radius: var(--mr-radius);
+  overflow: hidden;
+}
+
+.mr-grid-scroll {
+  overflow-x: auto;
+}
+
+.mr-paginator {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mr-space-2);
+  padding: var(--mr-space-2-5) var(--mr-space-3);
+  border-top: 1px solid var(--mr-border);
+  background: var(--mr-surface);
+  font-family: var(--mr-font-mono);
+  font-size: var(--mr-font-xs);
+  color: var(--mr-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.mr-paginator__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--mr-space-2);
+}
+
+.mr-paginator__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--mr-space-1-5);
+}

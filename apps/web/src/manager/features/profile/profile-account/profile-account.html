@@ -1,0 +1,65 @@
+<div class="account-grid">
+  <section class="panel stack">
+    <h2>{{ t().profileSummary }}</h2>
+    <dl class="detail-list">
+      <dt>{{ t().name }}</dt>
+      <dd>{{ auth.me()?.name }}</dd>
+      <dt>{{ t().username }}</dt>
+      <dd class="mr-mono">{{ auth.me()?.username }}</dd>
+    </dl>
+  </section>
+
+  <section class="panel stack">
+    <h2>{{ t().avatar }}</h2>
+    <div class="avatar-current">
+      @if (auth.avatarUrl()) {
+      <img class="avatar-image" [src]="auth.avatarUrl()" [alt]="t().avatar" />
+      } @else {
+      <div class="avatar-placeholder" aria-hidden="true">{{ auth.profileInitials() }}</div>
+      } @if (previewUrl()) {
+      <div class="avatar-preview">
+        <img class="avatar-image" [src]="previewUrl()" [alt]="t().preview" />
+        <button
+          type="button"
+          class="btn btn--primary btn--sm"
+          [disabled]="busy()"
+          (click)="saveImage()"
+        >
+          {{ t().save }}
+        </button>
+      </div>
+      }
+    </div>
+
+    <div class="avatars" role="group" [attr.aria-label]="t().avatar">
+      @for (preset of avatarPresets; track preset) {
+      <button
+        type="button"
+        class="avatar"
+        [class.selected]="auth.me()?.avatar === preset"
+        [attr.aria-pressed]="auth.me()?.avatar === preset"
+        [attr.data-avatar]="preset"
+        [attr.aria-label]="t().avatar + ' ' + preset.slice(-1)"
+        (click)="selectAvatar(preset)"
+      >
+        <span aria-hidden="true" class="avatar-portrait"></span>
+      </button>
+      }
+    </div>
+
+    <div class="field">
+      <label for="avatar-upload">{{ t().upload }}</label>
+      <input
+        id="avatar-upload"
+        type="file"
+        accept="image/jpeg,image/png"
+        (change)="onFileSelected($event)"
+      />
+      <span class="field-hint">{{ t().uploadHint }}</span>
+    </div>
+
+    <div>
+      <button type="button" class="btn btn--sm" (click)="removeImage()">{{ t().remove }}</button>
+    </div>
+  </section>
+</div>

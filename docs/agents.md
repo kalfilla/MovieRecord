@@ -30,11 +30,38 @@ MovieRecord uses a tool-agnostic Markdown agent harness packaged as an Antigravi
     └── reviewer.md   # read-only tools only
 ```
 
-Validate the harness structure, frontmatter, required `AGENTS.md` files, and consolidated `docs/` set offline with:
+Validate the harness structure, frontmatter, workspace skills, required `AGENTS.md` files, and consolidated `docs/` set offline with:
 
 ```bash
 python3 scripts/check-agents.py
 ```
+
+## Workspace skills
+
+MovieRecord ships progressive-disclosure runbooks under `.agents/skills/<name>/SKILL.md` (automatically discovered by Antigravity and validated by `scripts/check-agents.py`):
+
+### Project & domain skills
+
+| Skill name                     | Activates when                                                                                     |
+| ------------------------------ | -------------------------------------------------------------------------------------------------- |
+| `movierecord-design-system`    | Creating, modifying, or reviewing UI tokens, Material M3 overrides, 20-effect logo, or prototypes  |
+| `movierecord-spring-modulith`  | Adding/editing Java modules, Jackson 3 code, JDBC/JSONB queries, Flyway migrations, or API tests   |
+| `movierecord-angular-manager`  | Building Angular 22 Manager features, `PreferencesService`, auth/interceptor, or i18n (`en/es/ca`) |
+| `movierecord-media-safety`     | Implementing discovery, normalization, duplicates, file moves, libraries, durable jobs, or AI      |
+| `movierecord-quality-gate`     | Running final verification, formatting, `reviewer` handoff, and doc updates before delivery        |
+| `movierecord-devcontainer-ops` | Updating `.devcontainer/`, Compose, NGINX hot reload, Keycloak provisioning, or CA trust scripts   |
+| `movierecord-prototype-studio` | Creating or updating interactive prototypes under `prototypes/` and `scripts/serve-prototypes.mjs` |
+
+### Stack-adapted development skills
+
+| Skill name               | Activates when                                                                                |
+| ------------------------ | --------------------------------------------------------------------------------------------- |
+| `systematic-debugging`   | Investigating bugs, build/test failures, or regressions across backend, frontend, or NGINX    |
+| `tdd-and-testing`        | Writing tests, practicing TDD, or adding regression coverage (JUnit 5, MockMvc, `node:test`)  |
+| `security-code-review`   | Running defensive security, privacy, and OWASP reviews adapted to MovieRecord                 |
+| `postgresql-jdbc-flyway` | Designing PostgreSQL 17 schemas, forward-only Flyway SQL, JSONB, pagination, or durable jobs  |
+| `keycloak-oidc-security` | Updating Keycloak 26.4.7 realm/provisioning, `RS256` JWT validation, or `oidc-client-ts` flow |
+| `openapi-contract-sync`  | Syncing Springdoc OpenAPI 3.2 DTOs/`ProblemDetail` responses with Angular TypeScript clients  |
 
 ## Roles and dispatch
 

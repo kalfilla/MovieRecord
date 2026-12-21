@@ -2,44 +2,78 @@ export type Locale = 'en' | 'es' | 'ca';
 
 export type ThemePreference = 'dark' | 'light' | 'system';
 
+export type DensityPreference = 'standard' | 'comfy' | 'compact';
+
+export type HeaderSizePreference = 'tall' | 'short';
+
 export type ManagerPage = 'home' | 'profile' | 'users' | 'storage';
 
 export type FeedbackTone = 'info' | 'warning' | 'error' | 'success';
 
-export type ManagerConfig = {
+/** Cross-browser UI preferences persisted as JSONB on the user record. */
+export interface UiPreferences {
+  theme: ThemePreference;
+  density: DensityPreference;
+  headerSize: HeaderSizePreference;
+  headerScrollShrink: boolean;
+  sidebarCollapsed: boolean;
+  language: Locale;
+}
+
+export const DEFAULT_UI_PREFERENCES: UiPreferences = {
+  theme: 'dark',
+  density: 'standard',
+  headerSize: 'tall',
+  headerScrollShrink: true,
+  sidebarCollapsed: false,
+  language: 'en',
+};
+
+export interface ProblemDetail {
+  type?: string;
+  title?: string;
+  status?: number;
+  detail?: string;
+  instance?: string;
+  code?: string;
+  errors?: readonly string[] | Record<string, string | string[]>;
+}
+
+export interface ManagerConfig {
   issuer: string;
   client: string;
   base: string;
-};
+}
 
 /** Authenticated caller profile returned by GET /api/v1/manager/me. */
-export type Profile = {
+export interface Profile {
   id: string;
   username: string;
   name: string;
   admin: boolean;
   avatar: string;
-};
+  preferences?: Partial<UiPreferences>;
+}
 
 /** Directory user record returned by /api/v1/manager/users and /users/{id}. */
-export type UserRecord = {
+export interface UserRecord {
   id: string;
   username: string;
   name: string;
   enabled: boolean;
-};
+}
 
-export type PageMetadata = {
+export interface PageMetadata {
   number: number;
   size: number;
   totalElements: number;
   totalPages: number;
-};
+}
 
-export type UsersPage = {
+export interface UsersPage {
   content: UserRecord[];
   page: PageMetadata;
-};
+}
 
 export type StorageReason =
   | 'disabled'
@@ -49,26 +83,26 @@ export type StorageReason =
   | 'invalid_path'
   | 'io_error';
 
-export type StorageRoot = {
+export interface StorageRoot {
   id: string;
   label: string;
-};
+}
 
-export type StorageRootsResponse = {
+export interface StorageRootsResponse {
   available: boolean;
   roots: StorageRoot[];
   reason: StorageReason | null;
-};
+}
 
-export type StorageEntry = {
+export interface StorageEntry {
   name: string;
   path: string;
   type: 'directory' | 'file';
-};
+}
 
-export type StorageEntriesResponse = {
+export interface StorageEntriesResponse {
   entries: StorageEntry[];
-};
+}
 
 export const AVATAR_PRESETS = [
   'avatar-1',
@@ -87,6 +121,8 @@ export const STORAGE_REASONS: readonly StorageReason[] = [
   'invalid_path',
   'io_error',
 ];
+
+export const USERNAME_PATTERN = /^[A-Za-z0-9._-]{1,64}$/;
 
 export function isStorageReason(value: unknown): value is StorageReason {
   return typeof value === 'string' && (STORAGE_REASONS as readonly string[]).includes(value);

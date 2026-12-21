@@ -1,0 +1,54 @@
+<header
+  class="site-header"
+  [class.is-shrunk]="isShrunk()"
+  [attr.data-header-size]="preferences.headerSize()"
+>
+  <div class="header-left">
+    <button
+      type="button"
+      class="btn btn--icon btn--ghost mobile-menu-btn"
+      (click)="mobileMenuToggle.emit()"
+      [attr.aria-label]="t().navigation"
+      aria-controls="mr-sidebar-nav"
+      [attr.aria-expanded]="mobileMenuOpen()"
+    >
+      <mr-icon name="menu" />
+    </button>
+
+    <button type="button" class="brand-btn" (click)="goHome()" [attr.aria-label]="t().managerTitle">
+      <mr-brand-logo size="header" />
+      <span class="brand-command">
+        <span class="brand-command__title">{{ t().commandTitle }}</span>
+        <span class="brand-command__sub">{{ t().commandSubtitle }}</span>
+      </span>
+    </button>
+  </div>
+
+  @if (auth.me()) {
+  <div class="header-right">
+    <button
+      type="button"
+      class="avatar-trigger"
+      [matMenuTriggerFor]="accountMenu"
+      [attr.aria-label]="t().accountMenu"
+    >
+      @if (auth.avatarUrl()) {
+      <img [src]="auth.avatarUrl()" alt="" />
+      } @else {
+      <span class="avatar-initials" aria-hidden="true">{{ auth.profileInitials() }}</span>
+      }
+    </button>
+
+    <mat-menu #accountMenu="matMenu" xPosition="before">
+      <button mat-menu-item type="button" (click)="goProfile()">
+        <mr-icon name="profile" [size]="16" />
+        <span>{{ t().profile }}</span>
+      </button>
+      <button mat-menu-item type="button" (click)="logout()">
+        <mr-icon name="logout" [size]="16" />
+        <span>{{ t().logout }}</span>
+      </button>
+    </mat-menu>
+  </div>
+  }
+</header>

@@ -124,11 +124,12 @@ The current checkout contains a single-process development slice under `kalfilla
 
 ![MovieRecord ribbon mark](../brand/movierecord.svg)
 
-- **Palette & themes:** Starfield × MovieRecord Command Center direction with **dark (default), light, and system** themes using semantic `--mr-*` CSS tokens calibrated to WCAG 2.2 AA. Full specification in [design-system.md](design-system.md).
+- **Palette & themes:** Starfield × MovieRecord Command Center direction with **dark (default), light, and system** themes using 3-tier semantic `--mr-*` CSS tokens and comfortable readability. Full 14-section specification in [design-system.md](design-system.md).
+- **Brand & Glitch FX:** Updated `brand/movierecord.svg` and `brand/favicon.svg` Inkscape masters with live-SVG hydration running all **20 Starfield glitch effects** (auto-cycling + on-demand launcher in prototypes and `<mr-brand-logo>` in Angular).
 - **Typography:** Hybrid local fonts — **`Allerta Stencil`** for display/hero headings, **`Cascadia Code`** across navigation, metrics, tables, and technical values (disable ligatures where literal paths, hashes, or regex require glyph fidelity), and `system-ui` sans-serif for forms and long prose.
 - **Layout & customization:** Profile-configurable **`tall`/`short` header** (with optional scroll-shrink in `tall`), **independent collapsible left sidebar**, route-driven breadcrumbs, **3-level proportional `--density-scale`** (`standard 1.0`, `comfy 0.85`, `compact 0.70`), original MovieRecord logo, avatar-only account menu (no visible account name), language selector (`en`/`es`/`ca`) inside the profile, and centered copyright starting in 2026.
 - **UI library & synced preferences:** Standardize on **`@angular/material` + `@angular/cdk`** (M3 token theming, Phase 2) and persist cross-browser UI preferences in a JSONB field on the user record synced with `localStorage`.
 - **Accessibility:** Visible focus, keyboard traversal, responsive layouts, touch targets, and non-color (icon + text) status indicators. Never reuse admin tables for living-room TV navigation.
-- **Prototypes & examples:** Browse `http://localhost:4202/` (directory index via NGINX) or open `http://localhost:4202/panel.html` (`pnpm run prototypes` loopback helper if `nginx` has not been recreated yet). Run `node --test examples/*.test.mjs` for executable synthetic design examples. Brand sources live in [brand/](../brand/).
+- **Prototypes & examples:** Browse `http://localhost:4200/prototypes/` (directory index via NGINX) or open `http://localhost:4200/prototypes/panel.html` (`pnpm run prototypes` loopback helper on port `4205` if `nginx` is not running). Run `node --test examples/*.test.mjs` for executable synthetic design examples. Brand sources live in [brand/](../brand/).
 
 ![Manager prototype with sidebar, status cards, and job list](assets/manager-prototype.webp)

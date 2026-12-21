@@ -1,4 +1,5 @@
 /evolWars
+/starfield
 
 .env*
 !.env.example

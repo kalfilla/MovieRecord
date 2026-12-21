@@ -1,0 +1,31 @@
+<mr-page-heading [title]="t().welcome" [subtitle]="t().welcomeSub">
+  <span badge class="badge" [class.badge--accent]="auth.me()?.admin">
+    <mr-icon [name]="auth.me()?.admin ? 'shield' : 'profile'" [size]="14" />
+    <span>{{ auth.me()?.admin ? t().adminBadge : t().memberBadge }}</span>
+  </span>
+</mr-page-heading>
+
+<section class="card-grid" [attr.aria-label]="t().quickLinks">
+  <article class="panel feature-card">
+    <div class="feature-card__icon"><mr-icon name="profile" /></div>
+    <h2>{{ t().profile }}</h2>
+    <p class="muted">{{ t().profileCardDesc }}</p>
+    <a class="btn btn--sm" routerLink="/manager/profile">{{ t().openSection }}</a>
+  </article>
+
+  @if (auth.me()?.admin) {
+  <article class="panel feature-card">
+    <div class="feature-card__icon"><mr-icon name="users" /></div>
+    <h2>{{ t().users }}</h2>
+    <p class="muted">{{ t().usersCardDesc }}</p>
+    <a class="btn btn--sm" routerLink="/manager/users">{{ t().openSection }}</a>
+  </article>
+
+  <article class="panel feature-card">
+    <div class="feature-card__icon"><mr-icon name="storage" /></div>
+    <h2>{{ t().storage }}</h2>
+    <p class="muted">{{ t().storageCardDesc }}</p>
+    <a class="btn btn--sm" routerLink="/manager/storage">{{ t().openSection }}</a>
+  </article>
+  }
+</section>

@@ -124,9 +124,17 @@ const I18N = {
     fullscreen: 'Pantalla completa',
     tvGuide: 'Usa ← → para navegar y pulsa una ficha para ver el detalle.',
     dsTitle: 'Showroom de Design System',
-    dsSub: 'Identidad corporativa Starfield × MovieRecord con ratios WCAG 2.2 AA en vivo.',
-    dsPalette: 'Paleta semántica y contraste WCAG',
+    dsSub: 'Identidad corporativa Starfield × MovieRecord con ratios de contraste en vivo.',
+    dsPalette: 'Paleta semántica y legibilidad de contraste',
     dsPaletteHint: 'Pulsa cualquier token para copiar su valor hexadecimal actual.',
+    dsGlitchTitle: 'Logo Glitch Starfield · 20 efectos sobre SVG vivo',
+    dsGlitchHint:
+      'Hidrata brand/movierecord.svg en vivo (sin trazados codificados a mano). Pulsa cualquier chip para disparar el efecto.',
+    dsGlitchIdle: 'En espera · Pulsa un efecto para probarlo',
+    glitchFx: 'Glitch FX',
+    glitchRandom: 'Aleatorio',
+    glitchAuto: 'Auto',
+    glitchPlayTitle: 'Lanzar efecto glitch',
     dsType: 'Jerarquía tipográfica híbrida local',
     dsLigatures: 'Comparativa de ligaduras en Cascadia Code (rutas, regex e IDs)',
     dsComponents: 'Componentes estándar y estados',
@@ -234,9 +242,17 @@ const I18N = {
     fullscreen: 'Fullscreen',
     tvGuide: 'Use ← → to navigate and select a card to preview details.',
     dsTitle: 'Design System showroom',
-    dsSub: 'Starfield × MovieRecord corporate identity with live WCAG 2.2 AA contrast ratios.',
-    dsPalette: 'Semantic palette & WCAG contrast',
+    dsSub: 'Starfield × MovieRecord corporate identity with live contrast readability checks.',
+    dsPalette: 'Semantic palette & contrast readability',
     dsPaletteHint: 'Click any swatch to copy its computed hex color.',
+    dsGlitchTitle: 'Starfield Glitch Logo · 20 Live-SVG Effects',
+    dsGlitchHint:
+      'Hydrates brand/movierecord.svg live (zero hardcoded paths). Click any chip to trigger the effect.',
+    dsGlitchIdle: 'Idle · Click an effect chip to preview',
+    glitchFx: 'Glitch FX',
+    glitchRandom: 'Random',
+    glitchAuto: 'Auto',
+    glitchPlayTitle: 'Launch glitch effect',
     dsType: 'Hybrid local typography scale',
     dsLigatures: 'Cascadia Code ligatures check (paths, regex & IDs)',
     dsComponents: 'Standard components & states',
@@ -344,9 +360,17 @@ const I18N = {
     fullscreen: 'Pantalla completa',
     tvGuide: 'Fes servir ← → per navegar i selecciona una fitxa.',
     dsTitle: 'Showroom de Design System',
-    dsSub: 'Identitat corporativa Starfield × MovieRecord amb ràtios WCAG 2.2 AA en directe.',
-    dsPalette: 'Paleta semàntica i contrast WCAG',
+    dsSub: 'Identitat corporativa Starfield × MovieRecord amb ràtios de contrast en directe.',
+    dsPalette: 'Paleta semàntica i llegibilitat de contrast',
     dsPaletteHint: 'Prem qualsevol color per copiar el seu valor hexadecimal.',
+    dsGlitchTitle: 'Logo Glitch Starfield · 20 efectes sobre SVG viu',
+    dsGlitchHint:
+      'Hidrata brand/movierecord.svg en directe (sense traçats codificats a mà). Prem qualsevol xip per llançar l’efecte.',
+    dsGlitchIdle: 'En espera · Prem un efecte per provar-lo',
+    glitchFx: 'Glitch FX',
+    glitchRandom: 'Aleatori',
+    glitchAuto: 'Auto',
+    glitchPlayTitle: 'Llança efecte glitch',
     dsType: 'Jerarquia tipogràfica híbrida local',
     dsLigatures: 'Comparativa de lligadures a Cascadia Code (rutes, regex i IDs)',
     dsComponents: 'Components estàndard i estats',
@@ -611,7 +635,12 @@ const state = {
   scrolled: false,
   copiedMsg: '',
   activeUser: null,
+  glitchSelected: 'random',
+  glitchAuto: true,
 };
+
+let headerLogoController = null;
+let heroLogoController = null;
 
 const $ = (id) => document.getElementById(id);
 const t = () => I18N[state.prefs.language] || I18N.es;
@@ -632,7 +661,7 @@ function statusInfo(status) {
   }
 }
 
-/* ---------- WCAG Contrast Math ---------- */
+/* ---------- Contrast Ratio Math ---------- */
 function parseHex(color) {
   const hex = color.trim().replace('#', '');
   if (/^[0-9a-f]{3}$/i.test(hex)) {
@@ -707,6 +736,17 @@ function renderStudioBar() {
   const btn = (key, val, label) =>
     `<button type="button" class="studio-btn" data-pref="${key}" data-val="${val}" aria-pressed="${state.prefs[key] === val}">${label}</button>`;
 
+  const glitchApi = window.MovieRecordLogoGlitch;
+  const glitchOptions = glitchApi
+    ? [
+        `<option value="random" ${state.glitchSelected === 'random' ? 'selected' : ''}>${dict.glitchRandom}</option>`,
+        ...glitchApi.EFFECTS.map(
+          (fx) =>
+            `<option value="${fx.id}" ${state.glitchSelected === fx.id ? 'selected' : ''}>${escapeHtml(fx.label)}</option>`,
+        ),
+      ].join('')
+    : '';
+
   $('studio-controls').innerHTML = `
     <div class="studio-group"><span class="studio-label">${dict.theme}</span>
       ${btn('theme', 'dark', dict.dark)}
@@ -728,6 +768,15 @@ function renderStudioBar() {
       ${btn('language', 'en', 'EN')}
       ${btn('language', 'ca', 'CA')}
     </div>
+    ${
+      glitchApi
+        ? `<div class="studio-group"><span class="studio-label">${dict.glitchFx}</span>
+            <select id="studio-glitch-select" class="studio-select" aria-label="${dict.glitchFx}">${glitchOptions}</select>
+            <button type="button" class="studio-btn" id="studio-glitch-launch" title="${dict.glitchPlayTitle}" aria-label="${dict.glitchPlayTitle}">▶</button>
+            <label class="studio-check"><input type="checkbox" id="chk-glitch-auto" ${state.glitchAuto ? 'checked' : ''} /> ${dict.glitchAuto}</label>
+          </div>`
+        : ''
+    }
     <span class="studio-telemetry" id="studio-telemetry"></span>
   `;
 
@@ -737,6 +786,25 @@ function renderStudioBar() {
       el.onclick = () => setPref(el.dataset.pref, el.dataset.val);
     });
   $('chk-shrink').onchange = (e) => setPref('headerScrollShrink', e.target.checked);
+  const glitchSelect = $('studio-glitch-select');
+  const glitchLaunch = $('studio-glitch-launch');
+  const glitchAuto = $('chk-glitch-auto');
+  if (glitchSelect) {
+    glitchSelect.onchange = (e) => {
+      state.glitchSelected = e.target.value;
+    };
+  }
+  if (glitchLaunch) {
+    glitchLaunch.onclick = () => {
+      headerLogoController?.trigger(state.glitchSelected);
+    };
+  }
+  if (glitchAuto) {
+    glitchAuto.onchange = (e) => {
+      state.glitchAuto = e.target.checked;
+      headerLogoController?.setAutoPlay(state.glitchAuto);
+    };
+  }
   updateTelemetry();
 }
 
@@ -1266,7 +1334,7 @@ function viewTv() {
     <div class="tv-screen" id="tv-screen" aria-label="${dict.tvTitle}">
       <div class="tv-hero tv-art" style="--pos:${active.pos}"></div>
       <div class="tv-head">
-        <img id="tv-brand-logo" alt="MovieRecord" src="/brand/movierecord.svg" />
+        <img id="tv-brand-logo" alt="MovieRecord" src="brand/movierecord.svg" />
         <span>${escapeHtml(state.tvProfile === 'kids' ? dict.kids : dict.adult)} · ${visible.length}</span>
       </div>
       <div class="tv-film">
@@ -1308,6 +1376,38 @@ function viewDesignSystem() {
       </button>`;
   }).join('');
 
+  const glitchApi = window.MovieRecordLogoGlitch;
+  const glitchPlaygroundHtml = glitchApi
+    ? `<section class="panel glitch-playground">
+        <div class="stack-sm">
+          <h2>${dict.dsGlitchTitle}</h2>
+          <p class="muted">${dict.dsGlitchHint}</p>
+        </div>
+        <div class="glitch-stage">
+          <span class="mr-brand-logo mr-brand-logo--hero" id="ds-glitch-hero">
+            <img class="mr-brand-logo__fallback" id="ds-glitch-hero-img" src="brand/movierecord.svg" alt="MovieRecord" />
+          </span>
+          <span class="glitch-stage__status" id="ds-glitch-status" aria-live="polite">${dict.dsGlitchIdle}</span>
+        </div>
+        <div class="glitch-family-grid">
+          ${glitchApi.FAMILIES.map(
+            (family) => `
+            <div class="glitch-family-card">
+              <h3>${escapeHtml(family)}</h3>
+              <div class="glitch-chip-list">
+                ${glitchApi.EFFECTS.filter((fx) => fx.family === family)
+                  .map(
+                    (fx) =>
+                      `<button type="button" class="glitch-chip" data-glitch-fx="${fx.id}">${escapeHtml(fx.label)}</button>`,
+                  )
+                  .join('')}
+              </div>
+            </div>`,
+          ).join('')}
+        </div>
+      </section>`
+    : '';
+
   return `
     ${renderBreadcrumbs()}
     <div class="page-heading">
@@ -1320,6 +1420,7 @@ function viewDesignSystem() {
       </div>
     </div>
     <div class="stack">
+      ${glitchPlaygroundHtml}
       <section class="panel stack-sm">
         <h2>${dict.dsPalette}</h2>
         <p class="muted" id="swatch-hint" aria-live="polite">${dict.dsPaletteHint}</p>
@@ -1524,6 +1625,28 @@ function bindViewEvents() {
         $('swatch-hint').textContent = `${t().copied}: ${hex}`;
       };
     });
+    const heroEl = $('ds-glitch-hero');
+    const heroImg = $('ds-glitch-hero-img');
+    const heroStatus = $('ds-glitch-status');
+    attachImageFallback(heroImg, '../brand/movierecord.svg');
+    if (heroEl && window.MovieRecordLogoGlitch) {
+      heroLogoController = window.MovieRecordLogoGlitch.mount(heroEl, {
+        autoPlay: false,
+        onStatusChange: (fx) => {
+          if (heroStatus) {
+            heroStatus.textContent = fx ? `[ ${fx.label} ] · ${fx.family}` : t().dsGlitchIdle;
+          }
+          main.querySelectorAll('[data-glitch-fx]').forEach((chip) => {
+            chip.classList.toggle('is-active', Boolean(fx && chip.dataset.glitchFx === fx.id));
+          });
+        },
+      });
+      main.querySelectorAll('[data-glitch-fx]').forEach((chip) => {
+        chip.onclick = () => {
+          heroLogoController?.trigger(chip.dataset.glitchFx);
+        };
+      });
+    }
   }
 }
 
@@ -1542,6 +1665,10 @@ function openDialog(user) {
 }
 
 function renderMain() {
+  if (heroLogoController) {
+    heroLogoController.destroy();
+    heroLogoController = null;
+  }
   const views = {
     home: viewHome,
     jobs: viewJobs,
@@ -1569,6 +1696,23 @@ function init() {
   };
   $('brand-btn').onclick = () => navigate('home');
   attachImageFallback($('brand-logo-img'), '../brand/movierecord.svg');
+  const brandLogoEl = $('brand-logo');
+  const brandStatusEl = $('brand-glitch-status');
+  if (brandLogoEl && window.MovieRecordLogoGlitch) {
+    headerLogoController = window.MovieRecordLogoGlitch.mount(brandLogoEl, {
+      autoPlay: state.glitchAuto,
+      onStatusChange: (fx) => {
+        if (!brandStatusEl) return;
+        if (!fx) {
+          brandStatusEl.textContent = '';
+          brandStatusEl.hidden = true;
+        } else {
+          brandStatusEl.textContent = `[ ${fx.label} ]`;
+          brandStatusEl.hidden = false;
+        }
+      },
+    });
+  }
   $('avatar-trigger').onclick = (e) => {
     e.stopPropagation();
     state.menuOpen = !state.menuOpen;

@@ -26,7 +26,7 @@ python3 scripts/check-agents.py
 
 See [docs/design-system.md](docs/design-system.md) for the Starfield × MovieRecord Command Center identity, semantic tokens, proportional 3-level `--density-scale` (`standard`, `comfy`, `compact`), configurable header, and typography (`Allerta Stencil` + `Cascadia Code` + `system-ui`). Brand sources and local OFL fonts live in [brand/](brand/).
 
-Browse the prototypes directory at `http://localhost:4202/` (UX Design Studio at `http://localhost:4202/panel.html`, served by NGINX or locally via `pnpm run prototypes`) for the trilingual (`en`/`es`/`ca`) interactive prototype and Design System showroom using synthetic data.
+Browse the prototypes directory at `http://localhost:4200/prototypes/` (UX Design Studio at `http://localhost:4200/prototypes/panel.html`, served by NGINX or locally via `pnpm run prototypes` on port `4205`) for the trilingual (`en`/`es`/`ca`) interactive prototype, 20-effect Starfield Glitch Logo playground, and Design System showroom using synthetic data.
 
 ## Quality gates
 

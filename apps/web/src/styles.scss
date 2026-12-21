@@ -21,6 +21,63 @@
   font-display: swap;
 }
 
+@mixin mr-light-tokens {
+  color-scheme: light;
+  --mr-surface-sunken: #dfe9e7;
+  --mr-bg: #eef4f3;
+  --mr-surface: #ffffff;
+  --mr-surface-raised: #e1ece9;
+  --mr-surface-overlay: #d8e6e3;
+  --mr-header-bg: #f5f9f8;
+  --mr-sidebar-bg: #e6efed;
+  --mr-border: #c4d5d2;
+  --mr-border-strong: #5a7873;
+  --mr-text: #0f2220;
+  --mr-text-muted: #3d5955;
+  --mr-state-hover: rgb(15 34 32 / 6%);
+  --mr-state-pressed: rgb(15 34 32 / 11%);
+  --mr-state-selected: rgb(0 104 68 / 12%);
+  --mr-accent: #006844;
+  --mr-accent-soft: rgb(0 104 68 / 10%);
+  --mr-accent-border: rgb(0 104 68 / 28%);
+  --mr-header-rule: rgb(0 104 68 / 14%);
+  --mr-accent-secondary: #005f85;
+  --mr-accent-secondary-soft: rgb(0 95 133 / 10%);
+  --mr-info: #005790;
+  --mr-info-soft: rgb(0 87 144 / 10%);
+  --mr-warn: #804600;
+  --mr-warn-soft: rgb(128 70 0 / 10%);
+  --mr-orange: #9a4300;
+  --mr-error: #a41e38;
+  --mr-error-soft: rgb(164 30 56 / 10%);
+  --mr-success: #006441;
+  --mr-success-soft: rgb(0 100 65 / 10%);
+  --mr-focus: #5d2aa3;
+  --mr-on-accent: #ffffff;
+  --mr-on-error: #ffffff;
+  --mr-on-warn: #ffffff;
+  --mr-on-info: #ffffff;
+  --mr-on-success: #ffffff;
+  --mr-ink: var(--mr-on-accent);
+  --mr-chart-1: #006844;
+  --mr-chart-2: #005f85;
+  --mr-chart-3: #5d2aa3;
+  --mr-chart-4: #804600;
+  --mr-chart-5: #9a4300;
+  --mr-chart-6: #a41e38;
+  --mr-backdrop: rgb(15 34 32 / 48%);
+  --mr-shadow-elevated: 0 14px 36px rgb(15 34 32 / 18%);
+  --mr-grid-glow: rgb(0 104 68 / 5%);
+  --mr-glitch-cyan: #006d80;
+  --mr-glitch-magenta: #b0003a;
+  --mr-glitch-green: #00704a;
+  --mr-glitch-blend: multiply;
+  --mr-glitch-scanline: rgb(15 34 32 / 22%);
+  --mr-glitch-beam-core: #0f2220;
+  --mr-glitch-invert-bg: #0f2220;
+  --mr-glitch-hot-glow: #006844;
+}
+
 @include mat.core();
 
 :root {
@@ -48,6 +105,8 @@
   --mr-space-5: calc(20px * var(--density-scale));
   --mr-space-6: calc(24px * var(--density-scale));
   --mr-space-8: calc(32px * var(--density-scale));
+  --mr-space-10: calc(40px * var(--density-scale));
+  --mr-space-12: calc(48px * var(--density-scale));
 
   /* Scaled typography */
   --mr-font-xs: calc(12px * var(--density-scale));
@@ -59,10 +118,17 @@
   --mr-font-kpi: calc(30px * var(--density-scale));
   --mr-font-display-sm: calc(12px * var(--density-scale));
 
-  /* Scaled component geometry */
+  /* Scaled shape / radius scale */
+  --mr-radius-none: 0px;
+  --mr-radius-xs: calc(3px * var(--density-scale));
   --mr-radius-sm: calc(5px * var(--density-scale));
   --mr-radius: calc(8px * var(--density-scale));
+  --mr-radius-md: var(--mr-radius);
   --mr-radius-lg: calc(10px * var(--density-scale));
+  --mr-radius-xl: calc(14px * var(--density-scale));
+  --mr-radius-pill: 999px;
+
+  /* Scaled component geometry */
   --mr-control-height: max(var(--mr-minimum-target), calc(40px * var(--density-scale)));
   --mr-control-height-sm: max(var(--mr-minimum-target), calc(34px * var(--density-scale)));
   --mr-field-min-width: calc(240px * var(--density-scale));
@@ -78,16 +144,46 @@
   --mr-sidebar-width: 236px;
   --mr-sidebar-collapsed-width: 64px;
 
+  /* Z-index scale */
+  --mr-z-base: 0;
+  --mr-z-sticky: 10;
+  --mr-z-header: 20;
+  --mr-z-studio: 30;
+  --mr-z-dropdown: 40;
+  --mr-z-drawer: 60;
+  --mr-z-modal: 100;
+  --mr-z-toast: 200;
+  --mr-z-tooltip: 1200;
+
+  /* Motion duration & easing tokens */
+  --mr-dur-instant: 80ms;
+  --mr-dur-fast: 150ms;
+  --mr-dur-normal: 220ms;
+  --mr-dur-slow: 360ms;
+  --mr-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --mr-ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --mr-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
   /* Starfield × MovieRecord Dark semantic tokens (default) */
+  --mr-surface-sunken: #06090a;
   --mr-bg: #0a0e0f;
   --mr-surface: #0f1517;
   --mr-surface-raised: #162125;
+  --mr-surface-overlay: #1c292e;
   --mr-header-bg: #070d0c;
   --mr-sidebar-bg: #0c1214;
   --mr-border: #1e2d2f;
   --mr-border-strong: #4a7080;
   --mr-text: #e8f4f8;
   --mr-text-muted: #8faeb8;
+
+  /* Interactive state layers */
+  --mr-state-hover: rgb(232 244 248 / 7%);
+  --mr-state-pressed: rgb(232 244 248 / 12%);
+  --mr-state-selected: rgb(0 255 136 / 14%);
+  --mr-state-disabled-opacity: 0.48;
+
+  /* Semantic accents & statuses */
   --mr-accent: #00ff88;
   --mr-accent-soft: rgb(0 255 136 / 12%);
   --mr-accent-border: rgb(0 255 136 / 26%);
@@ -104,10 +200,37 @@
   --mr-success: #39f2a0;
   --mr-success-soft: rgb(57 242 160 / 12%);
   --mr-focus: #c9a8ff;
-  --mr-ink: #06130d;
+
+  /* Semantic on-colors */
+  --mr-on-accent: #06130d;
+  --mr-on-error: #1a0608;
+  --mr-on-warn: #1a1300;
+  --mr-on-info: #04151c;
+  --mr-on-success: #05160e;
+  --mr-ink: var(--mr-on-accent);
+
+  /* Telemetry / chart series */
+  --mr-chart-1: #00ff88;
+  --mr-chart-2: #00d4ff;
+  --mr-chart-3: #c9a8ff;
+  --mr-chart-4: #ffd700;
+  --mr-chart-5: #ff9d3b;
+  --mr-chart-6: #ff7a85;
+
+  /* Depth & atmospheric tokens */
   --mr-backdrop: rgb(3 7 8 / 76%);
   --mr-shadow-elevated: 0 14px 36px rgb(0 0 0 / 48%);
   --mr-grid-glow: rgb(0 255 136 / 6%);
+
+  /* Starfield 20-effect Glitch Logo tokens (dark) */
+  --mr-glitch-cyan: #00f3ff;
+  --mr-glitch-magenta: #ff0055;
+  --mr-glitch-green: #00ff88;
+  --mr-glitch-blend: screen;
+  --mr-glitch-scanline: rgb(0 0 0 / 58%);
+  --mr-glitch-beam-core: #e8f4f8;
+  --mr-glitch-invert-bg: #e8f4f8;
+  --mr-glitch-hot-glow: #ffffff;
 
   /* Angular Material M3 Base Theme (standard density 0) */
   @include mat.theme(
@@ -202,70 +325,12 @@
 }
 
 :root[data-theme='light'] {
-  color-scheme: light;
-  --mr-bg: #eef4f3;
-  --mr-surface: #ffffff;
-  --mr-surface-raised: #e1ece9;
-  --mr-header-bg: #f5f9f8;
-  --mr-sidebar-bg: #e6efed;
-  --mr-border: #c4d5d2;
-  --mr-border-strong: #5a7873;
-  --mr-text: #0f2220;
-  --mr-text-muted: #3d5955;
-  --mr-accent: #006844;
-  --mr-accent-soft: rgb(0 104 68 / 10%);
-  --mr-accent-border: rgb(0 104 68 / 28%);
-  --mr-header-rule: rgb(0 104 68 / 14%);
-  --mr-accent-secondary: #005f85;
-  --mr-accent-secondary-soft: rgb(0 95 133 / 10%);
-  --mr-info: #005790;
-  --mr-info-soft: rgb(0 87 144 / 10%);
-  --mr-warn: #804600;
-  --mr-warn-soft: rgb(128 70 0 / 10%);
-  --mr-orange: #9a4300;
-  --mr-error: #a41e38;
-  --mr-error-soft: rgb(164 30 56 / 10%);
-  --mr-success: #006441;
-  --mr-success-soft: rgb(0 100 65 / 10%);
-  --mr-focus: #5d2aa3;
-  --mr-ink: #ffffff;
-  --mr-backdrop: rgb(15 34 32 / 48%);
-  --mr-shadow-elevated: 0 14px 36px rgb(15 34 32 / 18%);
-  --mr-grid-glow: rgb(0 104 68 / 5%);
+  @include mr-light-tokens;
 }
 
 @media (prefers-color-scheme: light) {
   :root[data-theme='system'] {
-    color-scheme: light;
-    --mr-bg: #eef4f3;
-    --mr-surface: #ffffff;
-    --mr-surface-raised: #e1ece9;
-    --mr-header-bg: #f5f9f8;
-    --mr-sidebar-bg: #e6efed;
-    --mr-border: #c4d5d2;
-    --mr-border-strong: #5a7873;
-    --mr-text: #0f2220;
-    --mr-text-muted: #3d5955;
-    --mr-accent: #006844;
-    --mr-accent-soft: rgb(0 104 68 / 10%);
-    --mr-accent-border: rgb(0 104 68 / 28%);
-    --mr-header-rule: rgb(0 104 68 / 14%);
-    --mr-accent-secondary: #005f85;
-    --mr-accent-secondary-soft: rgb(0 95 133 / 10%);
-    --mr-info: #005790;
-    --mr-info-soft: rgb(0 87 144 / 10%);
-    --mr-warn: #804600;
-    --mr-warn-soft: rgb(128 70 0 / 10%);
-    --mr-orange: #9a4300;
-    --mr-error: #a41e38;
-    --mr-error-soft: rgb(164 30 56 / 10%);
-    --mr-success: #006441;
-    --mr-success-soft: rgb(0 100 65 / 10%);
-    --mr-focus: #5d2aa3;
-    --mr-ink: #ffffff;
-    --mr-backdrop: rgb(15 34 32 / 48%);
-    --mr-shadow-elevated: 0 14px 36px rgb(15 34 32 / 18%);
-    --mr-grid-glow: rgb(0 104 68 / 5%);
+    @include mr-light-tokens;
   }
 }
 
@@ -308,7 +373,7 @@ body {
   position: absolute;
   left: -9999px;
   top: 0;
-  z-index: 1200;
+  z-index: var(--mr-z-tooltip);
   padding: var(--mr-space-2) var(--mr-space-4);
   background: var(--mr-accent);
   color: var(--mr-ink);
@@ -440,7 +505,7 @@ kbd,
 }
 
 .btn:disabled {
-  opacity: 0.48;
+  opacity: var(--mr-state-disabled-opacity);
   cursor: not-allowed;
 }
 

@@ -77,6 +77,7 @@ public final class ManagerIdentity {
     }
     if (!"Bearer".equals(claims.getClaim("typ"))
         || !config.issuer().equals(claims.getIssuer())
+        || claims.getAudience() == null
         || !claims.getAudience().contains(audience)
         || claims.getSubject() == null
         || claims.getSubject().isBlank()

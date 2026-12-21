@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
  * Zero-dependency loopback static file server with directory browsing for MovieRecord prototypes.
- * Mirrors the NGINX development server configured on port 4202 (.devcontainer/nginx/nginx-dev.conf).
+ * Mirrors the NGINX /prototypes/ routes configured on port 4200 (.devcontainer/nginx/nginx-dev.conf).
  *
  * Usage:
  *   node scripts/serve-prototypes.mjs
- *   PORT=4302 node scripts/serve-prototypes.mjs
+ *   PORT=4305 node scripts/serve-prototypes.mjs
  */
 import http from 'node:http';
 import { createReadStream } from 'node:fs';
@@ -17,7 +17,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PROTOTYPES_DIR = path.join(ROOT, 'prototypes');
 const BRAND_DIR = path.join(ROOT, 'brand');
 const HOST = '127.0.0.1';
-const rawPort = process.env.PORT ?? '4202';
+const rawPort = process.env.PORT ?? '4205';
 const PORT = Number(rawPort);
 if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
   console.error(`Invalid PORT value: ${rawPort}`);
@@ -107,12 +107,13 @@ function renderDirectory(urlPath, entries) {
     .join('\n');
 
   const brandLink =
-    urlPath === '/'
-      ? `<tr><td><a href="/brand/">brand/</a></td><td class="num">—</td><td>Mounted read-only</td></tr>`
+    urlPath === '/prototypes/'
+      ? `<tr><td><a href="/prototypes/brand/">brand/</a></td><td class="num">—</td><td>Mounted read-only</td></tr>`
       : '';
-  const parentLink = parentHref
-    ? `<tr><td><a href="${parentHref.endsWith('/') ? parentHref : parentHref + '/'}">../</a></td><td class="num">—</td><td>Parent directory</td></tr>`
-    : '';
+  const parentLink =
+    parentHref && urlPath !== '/prototypes/'
+      ? `<tr><td><a href="${parentHref.endsWith('/') ? parentHref : parentHref + '/'}">../</a></td><td class="num">—</td><td>Parent directory</td></tr>`
+      : '';
 
   return `<!doctype html>
 <html lang="en">
@@ -182,9 +183,25 @@ async function handleRequest(req, res) {
     return;
   }
 
-  const isBrand = rawRequestTarget === '/brand' || rawRequestTarget.startsWith('/brand/');
+  if (rawRequestTarget === '/' || rawRequestTarget === '/prototypes') {
+    res.writeHead(301, { Location: '/prototypes/' });
+    res.end();
+    return;
+  }
+
+  const isBrand =
+    rawRequestTarget === '/prototypes/brand' || rawRequestTarget.startsWith('/prototypes/brand/');
+  const isPrototype = rawRequestTarget.startsWith('/prototypes/');
+  if (!isBrand && !isPrototype) {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Not Found — browse /prototypes/');
+    return;
+  }
+
   const baseDir = isBrand ? BRAND_DIR : PROTOTYPES_DIR;
-  const subPath = isBrand ? rawRequestTarget.slice('/brand'.length) || '/' : rawRequestTarget;
+  const subPath = isBrand
+    ? rawRequestTarget.slice('/prototypes/brand'.length) || '/'
+    : rawRequestTarget.slice('/prototypes'.length) || '/';
   const candidate = safeResolve(baseDir, subPath);
   if (!candidate) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -270,6 +287,6 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`MovieRecord prototypes server listening at http://${HOST}:${PORT}/`);
-  console.log(`UX Design Studio: http://${HOST}:${PORT}/panel.html`);
+  console.log(`MovieRecord prototypes server listening at http://${HOST}:${PORT}/prototypes/`);
+  console.log(`UX Design Studio: http://${HOST}:${PORT}/prototypes/panel.html`);
 });

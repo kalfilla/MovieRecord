@@ -1,5 +1,7 @@
 package kalfilla.movierecord.manager.internal.controller;
 
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -59,7 +61,8 @@ class PreferencesControllerTest {
   @Test
   void updatesPreferences() throws Exception {
     mockAuthenticated();
-    when(repository.findPreferencesJson(SUBJECT)).thenReturn(Optional.empty());
+    when(repository.mergePreferencesJson(eq(SUBJECT), anyString()))
+        .thenAnswer(inv -> Optional.of(inv.getArgument(1, String.class)));
 
     mockMvc
         .perform(

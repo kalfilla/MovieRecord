@@ -1,0 +1,10 @@
+<div
+  class="mr-feedback"
+  [class]="'mr-feedback mr-feedback--' + tone()"
+  [attr.role]="tone() === 'error' ? 'alert' : 'status'"
+>
+  <mr-icon [name]="glyph()" />
+  <div class="mr-feedback__body">
+    <ng-content />
+  </div>
+</div>

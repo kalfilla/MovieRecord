@@ -2,6 +2,7 @@ package kalfilla.movierecord.manager.internal.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -61,7 +62,6 @@ class UserPreferencesServiceTest {
 
   @Test
   void updatesFullPayloadAndPersistsCanonicalJson() {
-    when(repository.findPreferencesJson(SUBJECT)).thenReturn(Optional.empty());
     JsonNode body =
         objectMapper.readTree(
             """
@@ -74,13 +74,15 @@ class UserPreferencesServiceTest {
               "language": "es"
             }
             """);
+    when(repository.mergePreferencesJson(eq(SUBJECT), anyString()))
+        .thenAnswer(inv -> Optional.of(inv.getArgument(1, String.class)));
 
     UserPreferences updated = service.update(SUBJECT, body);
     UserPreferences expected = new UserPreferences("system", "compact", "short", false, true, "es");
     assertEquals(expected, updated);
 
     ArgumentCaptor<String> jsonCaptor = ArgumentCaptor.forClass(String.class);
-    verify(repository).upsertPreferencesJson(eq(SUBJECT), jsonCaptor.capture());
+    verify(repository).mergePreferencesJson(eq(SUBJECT), jsonCaptor.capture());
     JsonNode persisted = objectMapper.readTree(jsonCaptor.getValue());
     assertEquals("system", persisted.get("theme").asString());
     assertEquals("compact", persisted.get("density").asString());
@@ -92,8 +94,8 @@ class UserPreferencesServiceTest {
   }
 
   @Test
-  void updatesPartialPayloadByMergingWithExistingStoredPreferences() {
-    when(repository.findPreferencesJson(SUBJECT))
+  void updatesPartialPayloadAtomicallyViaRepositoryPatchMerge() {
+    when(repository.mergePreferencesJson(eq(SUBJECT), anyString()))
         .thenReturn(
             Optional.of(
                 """
@@ -102,14 +104,22 @@ class UserPreferencesServiceTest {
                   "density": "comfy",
                   "headerSize": "short",
                   "headerScrollShrink": false,
-                  "sidebarCollapsed": false,
-                  "language": "ca"
+                  "sidebarCollapsed": true,
+                  "language": "en"
                 }
                 """));
 
     JsonNode patch = objectMapper.readTree("{\"sidebarCollapsed\":true,\"language\":\"en\"}");
     UserPreferences updated = service.update(SUBJECT, patch);
     assertEquals(new UserPreferences("light", "comfy", "short", false, true, "en"), updated);
+
+    ArgumentCaptor<String> patchCaptor = ArgumentCaptor.forClass(String.class);
+    verify(repository).mergePreferencesJson(eq(SUBJECT), patchCaptor.capture());
+    JsonNode sentPatch = objectMapper.readTree(patchCaptor.getValue());
+    assertEquals(2, sentPatch.size());
+    assertEquals(true, sentPatch.get("sidebarCollapsed").asBoolean());
+    assertEquals("en", sentPatch.get("language").asString());
+    verify(repository, never()).findPreferencesJson(anyString());
   }
 
   @Test
@@ -127,7 +137,7 @@ class UserPreferencesServiceTest {
     assertEquals("PREFERENCES_INVALID", arrayEx.code());
     assertEquals(Map.of("body", "Expected a JSON object"), arrayEx.errors());
 
-    verify(repository, never()).upsertPreferencesJson(eq(SUBJECT), eq(""));
+    verify(repository, never()).mergePreferencesJson(anyString(), anyString());
   }
 
   @Test
@@ -161,5 +171,6 @@ class UserPreferencesServiceTest {
             "sidebarCollapsed", "Expected a boolean value",
             "language", "Allowed values: en, es, ca"),
         ex.errors());
+    verify(repository, never()).mergePreferencesJson(anyString(), anyString());
   }
 }

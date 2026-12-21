@@ -68,14 +68,14 @@ erDiagram
 
 ### Current physical PostgreSQL schema
 
-Existing Flyway migrations live under `apps/backend/src/main/resources/db/migration/` (`V1__initial_schema.sql` and `V2__manager_avatar.sql`):
+Existing Flyway migrations live under `apps/backend/src/main/resources/db/migration/` (`V1__initial_schema.sql`, `V2__manager_avatar.sql`, and `V3__manager_user_preferences.sql`):
 
 - `televisions` (`id` PK, `owner_id`, `label`, `token_hash` UK)
 - `manager_film` (`id` PK, `title`, `release_year`)
-- `manager_avatar` (user avatar preset and optional normalized PNG image)
+- `manager_user` (renamed from `manager_avatar` in `V3`: `subject` PK, `avatar`, optional normalized PNG `image`, and `preferences JSONB NOT NULL DEFAULT '{}'::jsonb` constrained to a JSON object)
 
 > [!NOTE]
-> **Conceptual vs. physical schema:** The conceptual catalog, library, and job ER models above remain design work. Today's Flyway migrations (`V1__initial_schema.sql` and `V2__manager_avatar.sql`) define `televisions`, `manager_film`, and `manager_avatar`.
+> **Conceptual vs. physical schema:** The conceptual catalog, library, and job ER models above remain design work. Today's Flyway migrations (`V1__initial_schema.sql`, `V2__manager_avatar.sql`, and `V3__manager_user_preferences.sql`) define `televisions`, `manager_film`, and `manager_user`.
 
 ---
 

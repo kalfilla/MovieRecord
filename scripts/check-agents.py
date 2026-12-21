@@ -11,6 +11,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_DIR = ROOT / ".agents/plugins/movierecord"
 AGENTS_DIR = PLUGIN_DIR / "agents"
+SKILLS_DIR = ROOT / ".agents/skills"
 EXPECTED_AGENTS = {
     "architect",
     "analyst",
@@ -19,7 +20,24 @@ EXPECTED_AGENTS = {
     "devops",
     "reviewer",
 }
+EXPECTED_SKILLS = {
+    "movierecord-design-system",
+    "movierecord-spring-modulith",
+    "movierecord-angular-manager",
+    "movierecord-media-safety",
+    "movierecord-quality-gate",
+    "movierecord-devcontainer-ops",
+    "movierecord-prototype-studio",
+    "systematic-debugging",
+    "tdd-and-testing",
+    "security-code-review",
+    "postgresql-jdbc-flyway",
+    "keycloak-oidc-security",
+    "openapi-contract-sync",
+}
 REQUIRED_FRONTMATTER_KEYS = {"name", "description", "subagent", "mainAgent", "tools"}
+REQUIRED_SKILL_FRONTMATTER_KEYS = {"name", "description"}
+SKILL_NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 READ_ONLY_TOOLS = {"read_file", "search_web"}
 REQUIRED_PATHS = [
     "AGENTS.md",
@@ -49,14 +67,33 @@ def parse_frontmatter(path: Path) -> dict[str, object]:
         errors.append(f"{path.relative_to(ROOT)}: missing YAML frontmatter")
         return {}
     data: dict[str, object] = {}
-    for raw_line in match.group(1).splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith("#") or ":" not in line:
+    lines = match.group(1).splitlines()
+    idx = 0
+    while idx < len(lines):
+        raw_line = lines[idx]
+        idx += 1
+        stripped = raw_line.strip()
+        if not stripped or stripped.startswith("#") or ":" not in raw_line:
             continue
-        key, value = line.split(":", 1)
+        key, value = raw_line.split(":", 1)
         key = key.strip()
         value = value.strip()
-        if value in {"true", "false"}:
+        if value in {">", ">-", "|", "|-"}:
+            block_lines: list[str] = []
+            while idx < len(lines):
+                next_line = lines[idx]
+                if not next_line.strip():
+                    block_lines.append("")
+                    idx += 1
+                    continue
+                if next_line.startswith((" ", "\t")):
+                    block_lines.append(next_line.strip())
+                    idx += 1
+                    continue
+                break
+            joiner = " " if value.startswith(">") else "\n"
+            data[key] = joiner.join(part for part in block_lines if part).strip()
+        elif value in {"true", "false"}:
             data[key] = value == "true"
         elif value.startswith("[") and value.endswith("]"):
             items = [item.strip().strip("'\"") for item in value[1:-1].split(",") if item.strip()]
@@ -115,6 +152,44 @@ def main() -> int:
     for name in sorted(found.keys() - EXPECTED_AGENTS):
         errors.append(f"Unexpected MovieRecord role: {name}")
 
+    found_skills: dict[str, Path] = {}
+    if not SKILLS_DIR.is_dir():
+        errors.append("Missing .agents/skills directory")
+    else:
+        for skill_dir in sorted(p for p in SKILLS_DIR.iterdir() if p.is_dir()):
+            skill_file = skill_dir / "SKILL.md"
+            if not skill_file.is_file():
+                errors.append(f"{skill_dir.relative_to(ROOT)}: missing SKILL.md")
+                continue
+            data = parse_frontmatter(skill_file)
+            missing = REQUIRED_SKILL_FRONTMATTER_KEYS - data.keys()
+            if missing:
+                errors.append(
+                    f"{skill_file.relative_to(ROOT)}: missing frontmatter keys {sorted(missing)}"
+                )
+                continue
+            name = data.get("name")
+            description = data.get("description")
+            if not isinstance(name, str) or not SKILL_NAME_RE.match(name):
+                errors.append(
+                    f"{skill_file.relative_to(ROOT)}: invalid lowercase-hyphenated name={name!r}"
+                )
+                continue
+            if skill_dir.name != name:
+                errors.append(
+                    f"{skill_file.relative_to(ROOT)}: directory '{skill_dir.name}' differs from name='{name}'"
+                )
+            if not isinstance(description, str) or len(description.strip()) < 20:
+                errors.append(
+                    f"{skill_file.relative_to(ROOT)}: description must be a non-empty string (>= 20 chars)"
+                )
+            if name in found_skills:
+                errors.append(f"Duplicate skill name: {name}")
+            found_skills[name] = skill_file
+
+    for name in sorted(EXPECTED_SKILLS - found_skills.keys()):
+        errors.append(f"Missing required MovieRecord skill: {name}")
+
     for rel in REQUIRED_PATHS:
         if not (ROOT / rel).is_file():
             errors.append(f"Missing expected path: {rel}")
@@ -123,9 +198,12 @@ def main() -> int:
         print("WARN:", message)
     for message in errors:
         print("FAIL:", message)
-    print(f"Roles found: {len(found)} | Errors: {len(errors)} | Warnings: {len(warnings)}")
+    print(
+        f"Roles found: {len(found)} | Skills found: {len(found_skills)}"
+        f" | Errors: {len(errors)} | Warnings: {len(warnings)}"
+    )
     if not errors:
-        print("PASS: .agents plugin, role definitions, AGENTS.md and consolidated docs checks.")
+        print("PASS: .agents plugin, role definitions, skills, AGENTS.md and consolidated docs checks.")
     return int(bool(errors))
 
 

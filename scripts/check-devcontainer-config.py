@@ -58,18 +58,20 @@ checks = {
     "Manager HTTP forwarding": 4200 in cfg["forwardPorts"]
     and cfg["portsAttributes"]["4200"]["protocol"] == "http"
     and "4174" not in cfg["portsAttributes"],
-    "Prototypes HTTP forwarding": 4202 in cfg["forwardPorts"]
-    and cfg["portsAttributes"]["4202"]["protocol"] == "http"
-    and "127.0.0.1:4202:4202" in nginx["ports"],
-    "NGINX config moved to nginx subdirectory": nginx_conf_path.is_file()
+    "legacy port 4202 removed": 4202 not in cfg["forwardPorts"]
+    and "4202" not in cfg["portsAttributes"]
+    and all("4202" not in str(p) for p in nginx.get("ports", []))
+    and "4202" not in nginx_conf,
+    "NGINX config directory mounted read-only for hot reload": nginx_conf_path.is_file()
     and not (root / ".devcontainer/nginx-dev.conf").exists()
-    and nginx_mounts["/etc/nginx/conf.d/default.conf"]["source"] == "./nginx/nginx-dev.conf"
-    and nginx_mounts["/etc/nginx/conf.d/default.conf"]["read_only"] is True
-    and nginx_mounts["/etc/nginx/conf.d/default.conf"]["bind"]["create_host_path"] is False,
+    and nginx_mounts["/etc/nginx/conf.d"]["source"] == "./nginx"
+    and nginx_mounts["/etc/nginx/conf.d"]["read_only"] is True
+    and nginx_mounts["/etc/nginx/conf.d"]["bind"]["create_host_path"] is False,
     "NGINX rejects other hosts": "server_name _;\n    return 444;" in nginx_conf,
-    "NGINX enforces localhost port": "$http_host !~* ^localhost:4200$" in nginx_conf
-    and "$http_host !~* ^localhost:4202$" in nginx_conf,
+    "NGINX enforces localhost port": "$http_host !~* ^localhost:4200$" in nginx_conf,
     "NGINX serves prototypes and brand read-only with autoindex": "autoindex on;" in nginx_conf
+    and "location /prototypes/" in nginx_conf
+    and "location /prototypes/brand/" in nginx_conf
     and nginx_mounts["/usr/share/nginx/html/prototypes"]["source"] == "../prototypes"
     and nginx_mounts["/usr/share/nginx/html/prototypes"]["type"] == "bind"
     and nginx_mounts["/usr/share/nginx/html/prototypes"]["read_only"] is True

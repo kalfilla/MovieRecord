@@ -6,7 +6,7 @@
     <title>MovieRecord · Starfield Command Center UX Studio</title>
     <link rel="stylesheet" href="tokens.css" />
     <link rel="stylesheet" href="panel.css" />
-    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="brand/favicon.svg" />
   </head>
   <body>
     <a class="skip-link" id="skip-link" href="#main-content">Saltar al contenido</a>
@@ -46,15 +46,20 @@
           ☰
         </button>
         <button type="button" class="brand-btn" id="brand-btn" aria-label="MovieRecord">
-          <img
-            class="brand-logo"
-            id="brand-logo-img"
-            src="/brand/movierecord.svg"
-            alt="MovieRecord"
-          />
+          <span class="mr-brand-logo" id="brand-logo">
+            <img
+              class="brand-logo mr-brand-logo__fallback"
+              id="brand-logo-img"
+              src="brand/movierecord.svg"
+              alt="MovieRecord"
+            />
+          </span>
           <span class="brand-command">
             <span class="brand-command__title" id="cmd-title">CENTRO DE MANDO</span>
-            <span class="brand-command__sub" id="cmd-sub">GESTOR MULTIMEDIA · V1 PROTO</span>
+            <span class="brand-command__sub-row">
+              <span class="brand-command__sub" id="cmd-sub">GESTOR MULTIMEDIA · V1 PROTO</span>
+              <span class="banner-glitch-status" id="brand-glitch-status" hidden></span>
+            </span>
           </span>
         </button>
       </div>
@@ -130,6 +135,7 @@
       </form>
     </dialog>
 
+    <script src="brand-logo-glitch.js"></script>
     <script src="panel.js"></script>
   </body>
 </html>

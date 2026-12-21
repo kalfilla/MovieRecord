@@ -1,0 +1,51 @@
+<a class="skip-link" href="#main-content">{{ t().skipToContent }}</a>
+
+<mr-header [mobileMenuOpen]="mobileMenuOpen()" (mobileMenuToggle)="toggleMobileMenu()" />
+
+<div class="workspace" [class.sidebar-collapsed]="preferences.sidebarCollapsed()">
+  <mr-sidebar [mobileOpen]="mobileMenuOpen()" (navigateItem)="closeMobileMenu()" />
+
+  <main id="main-content" class="main-content" tabindex="-1">
+    @if (breadcrumbs.items().length > 0) {
+    <mr-breadcrumbs
+      [items]="breadcrumbs.items()"
+      [ariaLabel]="t().breadcrumb"
+      (selected)="breadcrumbs.handleSelect($event)"
+    />
+    } @if (preferences.syncError()) {
+    <div class="banner-slot">
+      <mr-feedback tone="error">
+        <div class="banner-row">
+          <span>{{ t().preferencesSyncError }}</span>
+          <button
+            type="button"
+            class="btn btn--sm btn--ghost"
+            (click)="preferences.clearSyncError()"
+          >
+            {{ t().dismiss }}
+          </button>
+        </div>
+      </mr-feedback>
+    </div>
+    } @if (notifications.error()) {
+    <div class="banner-slot">
+      <mr-feedback tone="error">
+        <div class="banner-row">
+          <span>{{ notifications.error() }}</span>
+          <button type="button" class="btn btn--sm btn--ghost" (click)="notifications.clearError()">
+            {{ t().dismiss }}
+          </button>
+        </div>
+      </mr-feedback>
+    </div>
+    } @if (notifications.notice()) {
+    <div class="banner-slot">
+      <mr-feedback tone="success">{{ notifications.notice() }}</mr-feedback>
+    </div>
+    }
+
+    <router-outlet />
+  </main>
+</div>
+
+<mr-footer />

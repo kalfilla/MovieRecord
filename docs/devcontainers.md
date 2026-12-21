@@ -31,7 +31,16 @@ code .
 
 The default source for additional public CAs is `/usr/local/share/ca-certificates` (override with absolute `MOVIERECORD_HOST_CA_DIR`). Expired and leaf certificates in the default source are skipped. Validated public CAs are exported atomically to `~/.cache/movierecord/devcontainer-ca/public`, mounted read-only at build and runtime, and added to Java's custom truststore (`~/.local/share/movierecord/java-cacerts`).
 
-NGINX (`.devcontainer/nginx/nginx-dev.conf`) enforces `Host: localhost:4200` and forwards `/api`, `/auth`, `/v3/api-docs`, and `/swagger-ui.html`. It also serves a loopback prototypes server on `Host: localhost:4202` with directory browsing (`autoindex on`): `http://localhost:4202/` lists files in `prototypes/`, `http://localhost:4202/panel.html` opens the UX Design Studio & Showroom, and `http://localhost:4202/brand/` browses `brand/` assets. Recreate the `nginx` container after config changes to pick up the new mounts and port. No development TLS certificate or hosts file entry is required.
+NGINX (`.devcontainer/nginx/nginx-dev.conf`) enforces `Host: localhost:4200` and forwards `/api`, `/auth`, `/v3/api-docs`, and `/swagger-ui.html`. It also serves prototypes directly under `http://localhost:4200/prototypes/` with directory browsing (`autoindex on`): `http://localhost:4200/prototypes/panel.html` opens the UX Design Studio & Showroom and `http://localhost:4200/prototypes/brand/` browses `brand/` assets (legacy port `4202` was removed).
+
+The `.devcontainer/nginx` directory is mounted read-only at `/etc/nginx/conf.d` (rather than a single file bind, avoiding Linux inode pinning on atomic editor saves). Therefore future edits to `.devcontainer/nginx/nginx-dev.conf` can be **hot-reloaded without rebuilding anything**:
+
+```bash
+docker compose -f .devcontainer/compose.yaml exec nginx nginx -t && \
+docker compose -f .devcontainer/compose.yaml exec nginx nginx -s reload
+```
+
+If an existing `nginx` container was created before the directory/prototype binds were added, recreate **only** that service once (`docker compose -f .devcontainer/compose.yaml up -d --force-recreate nginx`) — no Dev Container rebuild and no changes to `db`/`pgdata` or `keycloak` are required. No development TLS certificate or hosts file entry is required.
 
 ## Shared tool state
 

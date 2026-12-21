@@ -1,0 +1,14 @@
+<div class="mr-page-heading">
+  <div class="mr-page-heading__titles">
+    <div class="mr-page-heading__row">
+      <h1 [attr.id]="headingId()">{{ title() }}</h1>
+      <ng-content select="[badge]" />
+    </div>
+    @if (subtitle()) {
+    <p class="mr-page-heading__subtitle">{{ subtitle() }}</p>
+    }
+  </div>
+  <div class="mr-page-heading__actions">
+    <ng-content select="[actions]" />
+  </div>
+</div>

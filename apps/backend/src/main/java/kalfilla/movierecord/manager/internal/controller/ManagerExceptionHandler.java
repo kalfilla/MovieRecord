@@ -7,6 +7,7 @@ import java.util.Map;
 import kalfilla.movierecord.manager.internal.service.ManagerApiException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -75,10 +76,7 @@ public final class ManagerExceptionHandler {
 
   @ExceptionHandler(Exception.class)
   public ResponseEntity<ProblemDetail> handleUnexpected(Exception ex, HttpServletRequest request) {
-    log.error(
-        "Unhandled manager API exception: type={}, message={}",
-        ex.getClass().getSimpleName(),
-        ex.getMessage());
+    log.error("Unhandled manager API exception: type={}", ex.getClass().getSimpleName());
     return build(
         HttpStatus.INTERNAL_SERVER_ERROR,
         "INTERNAL_ERROR",
@@ -116,12 +114,11 @@ public final class ManagerExceptionHandler {
       Map<String, String> errors,
       HttpServletRequest request) {
     ProblemDetail problem =
-        ProblemDetail.forStatusAndDetail(
-            org.springframework.http.HttpStatusCode.valueOf(statusValue), detail);
+        ProblemDetail.forStatusAndDetail(HttpStatusCode.valueOf(statusValue), detail);
     String slug = code.toLowerCase(Locale.ROOT).replace('_', '-');
     problem.setType(URI.create(ERROR_TYPE_PREFIX + slug));
     problem.setTitle(title);
-    problem.setInstance(URI.create(request.getRequestURI()));
+    problem.setInstance(safeInstance(request.getRequestURI()));
     problem.setProperty("code", code);
     if (errors != null && !errors.isEmpty()) {
       problem.setProperty("errors", errors);
@@ -129,5 +126,16 @@ public final class ManagerExceptionHandler {
     return ResponseEntity.status(statusValue)
         .contentType(MediaType.APPLICATION_PROBLEM_JSON)
         .body(problem);
+  }
+
+  private static URI safeInstance(String rawUri) {
+    if (rawUri == null || rawUri.isBlank()) {
+      return URI.create("about:blank");
+    }
+    try {
+      return URI.create(rawUri);
+    } catch (IllegalArgumentException ex) {
+      return URI.create("about:blank");
+    }
   }
 }

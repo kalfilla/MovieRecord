@@ -1,0 +1,100 @@
+<section class="panel stack">
+  <div class="section-head">
+    <div>
+      <h2>{{ t().appearanceTab }}</h2>
+      <p class="muted">{{ t().appearanceDesc }}</p>
+    </div>
+    <button
+      mat-stroked-button
+      type="button"
+      [disabled]="preferences.saving()"
+      (click)="resetDefaults()"
+    >
+      <mr-icon name="refresh" [size]="15" />
+      <span>{{ t().resetDefaults }}</span>
+    </button>
+  </div>
+
+  <div class="appearance-grid">
+    <div class="field">
+      <span class="field-label" id="pref-theme-label">{{ t().themeLabel }}</span>
+      <mat-button-toggle-group
+        [value]="preferences.theme()"
+        (change)="setTheme($event.value)"
+        [attr.aria-labelledby]="'pref-theme-label'"
+        [hideSingleSelectionIndicator]="true"
+      >
+        <mat-button-toggle value="dark">
+          <mr-icon name="moon" [size]="14" />
+          <span>{{ t().themeDark }}</span>
+        </mat-button-toggle>
+        <mat-button-toggle value="light">
+          <mr-icon name="sun" [size]="14" />
+          <span>{{ t().themeLight }}</span>
+        </mat-button-toggle>
+        <mat-button-toggle value="system">
+          <mr-icon name="monitor" [size]="14" />
+          <span>{{ t().themeSystem }}</span>
+        </mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
+
+    <div class="field">
+      <span class="field-label" id="pref-density-label">{{ t().densityLabel }}</span>
+      <mat-button-toggle-group
+        [value]="preferences.density()"
+        (change)="setDensity($event.value)"
+        [attr.aria-labelledby]="'pref-density-label'"
+        [hideSingleSelectionIndicator]="true"
+      >
+        <mat-button-toggle value="standard">{{ t().densityStandard }}</mat-button-toggle>
+        <mat-button-toggle value="comfy">{{ t().densityComfy }}</mat-button-toggle>
+        <mat-button-toggle value="compact">{{ t().densityCompact }}</mat-button-toggle>
+      </mat-button-toggle-group>
+      <span class="field-hint">{{ t().densityHint }}</span>
+    </div>
+
+    <div class="field">
+      <span class="field-label" id="pref-header-label">{{ t().headerSizeLabel }}</span>
+      <mat-button-toggle-group
+        [value]="preferences.headerSize()"
+        (change)="setHeaderSize($event.value)"
+        [attr.aria-labelledby]="'pref-header-label'"
+        [hideSingleSelectionIndicator]="true"
+      >
+        <mat-button-toggle value="tall">{{ t().headerTall }}</mat-button-toggle>
+        <mat-button-toggle value="short">{{ t().headerShort }}</mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
+
+    <div class="field">
+      <span class="field-label" id="pref-lang-label">{{ t().language }}</span>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-select
+          [value]="preferences.language()"
+          (selectionChange)="setLanguage($event.value)"
+          [attr.aria-labelledby]="'pref-lang-label'"
+        >
+          <mat-option value="en">English</mat-option>
+          <mat-option value="es">Español</mat-option>
+          <mat-option value="ca">Català</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <span class="field-hint">{{ t().languageHint }}</span>
+    </div>
+  </div>
+
+  <div class="toggle-row">
+    <mat-slide-toggle
+      [checked]="preferences.headerScrollShrink()"
+      [disabled]="scrollShrinkDisabled()"
+      (change)="setHeaderScrollShrink($event.checked)"
+      [aria-describedby]="'pref-shrink-hint'"
+    >
+      {{ t().headerScrollShrink }}
+    </mat-slide-toggle>
+    <span id="pref-shrink-hint" class="field-hint">
+      {{ scrollShrinkDisabled() ? t().headerScrollShrinkDisabled : t().headerScrollShrinkHint }}
+    </span>
+  </div>
+</section>
