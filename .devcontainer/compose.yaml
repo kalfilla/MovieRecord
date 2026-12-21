@@ -21,7 +21,7 @@ services:
   keycloak:
     image: quay.io/keycloak/keycloak:26.4.7
     ports:
-      - '127.0.0.1:9080:8080'
+      - '9080:8080'
     depends_on:
       db:
         condition: service_healthy
@@ -42,7 +42,7 @@ services:
   nginx:
     image: nginx:1.27-alpine
     ports:
-      - '127.0.0.1:4200:4200'
+      - '4200:4200'
     volumes:
       - type: bind
         source: ./nginx
@@ -50,15 +50,21 @@ services:
         read_only: true
         bind:
           create_host_path: false
+      # - type: bind
+      #   source: ../prototypes
+      #   target: /usr/share/nginx/html/prototypes
+      #   read_only: true
+      #   bind:
+      #     create_host_path: false
+      # - type: bind
+      #   source: ../brand
+      #   target: /usr/share/nginx/html/brand
+      #   read_only: true
+      #   bind:
+      #     create_host_path: false
       - type: bind
-        source: ../prototypes
-        target: /usr/share/nginx/html/prototypes
-        read_only: true
-        bind:
-          create_host_path: false
-      - type: bind
-        source: ../brand
-        target: /usr/share/nginx/html/brand
+        source: ../
+        target: /usr/share/nginx/html/movierecord
         read_only: true
         bind:
           create_host_path: false
@@ -126,7 +132,7 @@ services:
     build: ..
     profiles: [tv]
     ports:
-      - '127.0.0.1:4173:8080'
+      - '4173:8080'
     depends_on:
       db:
         condition: service_healthy
