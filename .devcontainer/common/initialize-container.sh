@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Called whenever the selected profile starts.
-# Never installs project dependencies or modifies .codex credentials.
+# Never installs project dependencies or modifies credentials.
 set -euo pipefail
 sudo -n /usr/local/lib/movierecord/sync-system-ca.sh
 
@@ -24,5 +24,5 @@ curl --fail --silent --show-error --output /dev/null \
 # Create missing development accounts and retain existing passwords and roles.
 if ! python3 /workspaces/MovieRecord/scripts/provision-manager-dev.py; then
   printf '%s\n' 'WARNING: Manager development accounts could not be provisioned.' >&2
-  printf '%s\n' 'See docs/development/devcontainers.md for existing Keycloak volumes.' >&2
+  printf '%s\n' 'See docs/devcontainers.md for existing Keycloak volumes.' >&2
 fi

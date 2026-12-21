@@ -15,7 +15,7 @@
             "tsConfig": "tsconfig.app.json",
             "outputPath": "dist/manager",
             "assets": [{ "glob": "**/*", "input": "public" }],
-            "styles": ["src/manager/manager.css"]
+            "styles": ["src/theme-tokens.css", "src/manager/manager.css"]
           },
           "configurations": {
             "production": { "optimization": true, "outputHashing": "all" },

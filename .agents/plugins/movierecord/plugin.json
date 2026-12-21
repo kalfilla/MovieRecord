@@ -1,0 +1,6 @@
+{
+  "name": "movierecord",
+  "displayName": "MovieRecord Agents",
+  "version": "1.0.0",
+  "description": "Project specialist subagents for MovieRecord."
+}

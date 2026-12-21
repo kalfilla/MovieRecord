@@ -1,16 +1,12 @@
 #!/usr/bin/env bash
 # Dev Containers initializeCommand, executed on the local WSL host.
-# Creates a missing Codex state directory without reading its contents.
+# Prepares the filtered public CA export and local service prerequisites.
 set -euo pipefail
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 if [[ -z "${HOME:-}" || ! -d "$HOME" || "$EUID" == 0 ]]; then
   echo 'Open this checkout in VS Code from your normal WSL user.' >&2
   exit 1
 fi
-if [[ ! -d "$HOME/.codex" ]]; then
-  (umask 077; mkdir -p -- "$HOME/.codex")
-fi
-[[ -w "$HOME/.codex" ]] || { echo 'WSL .codex is not writable by your user.' >&2; exit 1; }
 ca_dir=/usr/local/share/ca-certificates
 mode=--from-system
 if [[ -n "${MOVIERECORD_HOST_CA_DIR:-}" ]]; then
@@ -70,4 +66,4 @@ for cert in "$tmp"/*.crt; do
   target="$public/${cert##*/}"
   cmp -s -- "$cert" "$target" || mv -T -- "$cert" "$target"
 done
-printf 'Host preflight OK. Codex home is ready (credentials not inspected).\n'
+printf 'Host preflight OK. Public CA export is ready (credentials not inspected).\n'

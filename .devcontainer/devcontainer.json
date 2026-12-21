@@ -2,18 +2,12 @@
   "name": "MovieRecord",
   "dockerComposeFile": "compose.yaml",
   "service": "movierecord",
-  "runServices": [
-    "movierecord",
-    "nginx"
-  ],
+  "runServices": ["movierecord", "nginx"],
   "workspaceFolder": "/workspaces/MovieRecord",
   "remoteUser": "vscode",
   "updateRemoteUserUID": true,
   "overrideCommand": false,
   "shutdownAction": "none",
-  "mounts": [
-    "source=${localEnv:HOME}/.codex,target=/home/vscode/.codex,type=bind"
-  ],
   "features": {
     "ghcr.io/devcontainers/features/common-utils:2": {
       "username": "vscode",
@@ -39,50 +33,23 @@
       "installDockerComposeSwitch": false
     }
   },
-  "initializeCommand": [
-    "bash",
-    "${localWorkspaceFolder}/.devcontainer/common/prepare-host.sh"
-  ],
-  "postStartCommand": [
-    "bash",
-    "/usr/local/lib/movierecord/initialize-container.sh"
-  ],
+  "initializeCommand": ["bash", "${localWorkspaceFolder}/.devcontainer/common/prepare-host.sh"],
+  "postStartCommand": ["bash", "/usr/local/lib/movierecord/initialize-container.sh"],
   "waitFor": "postStartCommand",
   "remoteEnv": {
-    "CODEX_CA_CERTIFICATE": "/etc/ssl/certs/ca-certificates.crt",
     "SSL_CERT_FILE": "/etc/ssl/certs/ca-certificates.crt",
     "NODE_EXTRA_CA_CERTS": "/etc/ssl/certs/ca-certificates.crt",
     "REQUESTS_CA_BUNDLE": "/etc/ssl/certs/ca-certificates.crt",
     "CURL_CA_BUNDLE": "/etc/ssl/certs/ca-certificates.crt",
     "GIT_SSL_CAINFO": "/etc/ssl/certs/ca-certificates.crt",
-    "CODEX_HOME": "/home/vscode/.codex",
     "JAVA_TOOL_OPTIONS": "-Djavax.net.ssl.trustStore=/home/vscode/.local/share/movierecord/java-cacerts -Djavax.net.ssl.trustStorePassword=changeit",
     "PNPM_CONFIG_HOME": "/home/vscode/.local/share/movierecord-pnpm/config",
     "PATH": "/home/vscode/.local/bin:${containerEnv:PATH}"
   },
-  "forwardPorts": [
-    1455,
-    1457,
-    4200,
-    8080,
-    5005,
-    "db:5432"
-  ],
+  "forwardPorts": [4200, 8080, 5005, "db:5432"],
   "portsAttributes": {
     "8080": {
       "label": "MovieRecord backend",
-      "onAutoForward": "silent",
-      "requireLocalPort": true,
-      "protocol": "http"
-    },
-    "1455": {
-      "label": "Codex OAuth callback",
-      "onAutoForward": "silent",
-      "requireLocalPort": true,
-      "protocol": "http"
-    },
-    "1457": {
-      "label": "Codex alternate callback",
       "onAutoForward": "silent",
       "requireLocalPort": true,
       "protocol": "http"
@@ -130,8 +97,6 @@
         "ms-python.python",
         "ms-python.vscode-pylance",
         "ms-python.vscode-python-envs",
-        "openai.chatgpt",
-        "openai.codex-audio",
         "redhat.java",
         "vmware.vscode-boot-dev-pack",
         "redhat.vscode-xml",

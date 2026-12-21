@@ -21,6 +21,9 @@
     "editor.tabSize": 4
   },
   "java.import.gradle.enabled": false,
+  "java.import.maven.enabled": true,
   "java.compile.nullAnalysis.mode": "automatic",
-  "java.configuration.updateBuildConfiguration": "automatic"
+  "java.configuration.detectJdksAtStart": true,
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "java.jdt.ls.lombokSupport.enabled": true
 }

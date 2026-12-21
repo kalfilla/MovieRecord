@@ -39,10 +39,9 @@ checks = {
     "no unsafe privileges or mounts": not (
         {"privileged", "cap_add", "security_opt", "devices", "network_mode", "ports"} & workspace.keys()
     ) and "docker.sock" not in json.dumps([cfg, services]),
-    "exact OAuth callbacks": all(
-        p in cfg["forwardPorts"] and cfg["portsAttributes"][str(p)]["requireLocalPort"]
-        for p in (1455, 1457)
-    ),
+    "no legacy Codex ports or extensions": not ({1455, 1457} & set(cfg["forwardPorts"]))
+    and "openai.chatgpt" not in cfg["customizations"]["vscode"]["extensions"]
+    and "openai.codex-audio" not in cfg["customizations"]["vscode"]["extensions"],
     "Manager HTTP forwarding": 4200 in cfg["forwardPorts"]
     and cfg["portsAttributes"]["4200"]["protocol"] == "http"
     and "4174" not in cfg["portsAttributes"],

@@ -10,8 +10,7 @@ RUN chmod 0755 /usr/local/lib/movierecord/*.sh
 RUN --mount=type=bind,from=host_ca,target=/tmp/host-ca-certificates \
     /usr/local/lib/movierecord/sync-system-ca.sh
 
-ENV CODEX_CA_CERTIFICATE=/etc/ssl/certs/ca-certificates.crt \
-    SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt \
+ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt \
     NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt \
     REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt \
     CURL_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt \
@@ -26,7 +25,7 @@ RUN apt-get update \
 
 # Directories initialized before named volumes are mounted.
 RUN install -d -o vscode -g vscode -m 0700 \
-      /home/vscode/.codex /home/vscode/.local/share/movierecord \
+      /home/vscode/.local/share/movierecord \
     && install -d -o vscode -g vscode \
       /home/vscode/.vscode-server /home/vscode/.m2 /home/vscode/.local/bin
 

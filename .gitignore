@@ -27,3 +27,6 @@ tests/mockdata-filesystem.json
 
 # Local inception source export
 /ChatGPT-MovieRecord-20261217-1302.md
+
+# Local Obsidian vault metadata
+.obsidian/
