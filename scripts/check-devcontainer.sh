@@ -84,6 +84,7 @@ pnpm_store_ready() {
 check "pnpm resolves to the shared store" pnpm_store_ready
 check "Maven home mount" findmnt -rn -M "$HOME/.m2"
 check "pnpm user data mount" findmnt -rn -M "$HOME/.local/share/movierecord-pnpm"
+check "Antigravity/Gemini state volume" findmnt -rn -M "$HOME/.gemini"
 check "PostgreSQL ready" pg_isready -h db -d movierecord
 check "Keycloak realm ready" curl --fail --silent --show-error --output /dev/null --max-time 10 "$OIDC_HEALTHCHECK_URL"
 check "Dev Container configuration consistency" python3 scripts/check-devcontainer-config.py

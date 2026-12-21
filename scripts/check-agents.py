@@ -15,7 +15,7 @@ EXPECTED_AGENTS = {
     "architect",
     "analyst",
     "backend",
-    "web",
+    "frontend",
     "devops",
     "reviewer",
 }
@@ -35,6 +35,7 @@ REQUIRED_PATHS = [
     "docs/backlog.md",
     "docs/devcontainers.md",
     "docs/agents.md",
+    "docs/design-system.md",
 ]
 
 errors: list[str] = []

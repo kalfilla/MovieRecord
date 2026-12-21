@@ -37,8 +37,9 @@ Use the project's specialist subagents in `.agents/plugins/movierecord/agents/` 
 ### Routing and architectural governance
 
 - Invoke `architect` before implementing significant changes to architecture, technology strategy, AI, cross-module boundaries, shared API/events, data model/ownership, auth/security/privacy, external providers, infrastructure, resilience, performance, discovery/playback strategy, or major debt.
-- Invoke `analyst` for product flows, requirements, UX, accessibility, brand, and significant documentation. Pair with `architect` for cross-domain requirements.
-- Invoke `backend` for Java, Spring Modulith, APIs, data, SQL, migrations, and assigned TV work; invoke `web` for Angular web; invoke `devops` for infrastructure, builds, CI, Dev Container, editor extensions, and engineering standards.
+- `analyst` for product flows, requirements, UX, accessibility, brand, and significant documentation. Pair with `architect` for cross-domain requirements.
+- `frontend` for UI/UX, Design System (`docs/design-system.md`), prototypes (`prototypes/`), and Angular web (`apps/web/`).
+- `backend` for Java, Spring Modulith, APIs, data, SQL, migrations, and assigned TV work; `devops` for infrastructure, builds, CI, Dev Container, editor extensions, and engineering standards.
 - Invoke `reviewer` for independent integrated review, security/privacy, and quality assessment (strictly read-only).
 - Use only specialists who contribute value. Settle contracts and dependencies before implementation; parallelize writes only with explicit non-overlapping ownership. Review the integrated work, not only individual contributions.
 

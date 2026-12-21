@@ -2,7 +2,7 @@
 
 The editable masters are `movierecord.svg` for the wordmark and `favicon.svg` for the ribbon mark. The inception raster references in `reference/` record the original metallic mint and silver treatment. Edit the SVG masters when changing the brand, then regenerate the web assets together.
 
-Cascadia Code and its SIL Open Font License are stored in `fonts/`. The export also refreshes the copies shipped with the web client.
+Cascadia Code (`CascadiaCode.ttf`, `OFL.txt`) and Allerta Stencil (`AllertaStencil-Regular.woff2`, `AllertaStencil-OFL.txt`) and their SIL Open Font Licenses are stored in `fonts/`. The export also refreshes the copies shipped with the web client.
 
 ## Export web assets
 

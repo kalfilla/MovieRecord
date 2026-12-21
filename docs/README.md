@@ -17,9 +17,10 @@ MovieRecord discovers and catalogs media across configured storage, helps an ope
 ```mermaid
 flowchart TD
   subgraph Product["Product & Delivery"]
-    P["product.md\nManager · Libraries · TV · Design"]
+    P["product.md\nManager · Libraries · TV"]
+    DS["design-system.md\nStarfield UI · Tokens · Scale"]
     B["backlog.md\nAcceptance tasks"]
-    P --> B
+    P --> DS --> B
   end
 
   subgraph Tech["Architecture & Engineering"]
@@ -42,7 +43,8 @@ flowchart TD
 
 | Master document                   | Area           | What it covers                                                                                                 |
 | --------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------- |
-| [Product](product.md)             | `product`      | Scope, delivery order, Manager workflows, libraries & profiles, TV prototype, and Starfield A+C visual design. |
+| [Product](product.md)             | `product`      | Scope, delivery order, Manager workflows, libraries & profiles, and TV prototype overview.                      |
+| [Design System](design-system.md) | `design`       | Starfield × MovieRecord corporate identity, tokens, typography, proportional scale, shell, and WCAG 2.2 AA.     |
 | [Architecture](architecture.md)   | `architecture` | System boundaries, domain & DB schema, runtime/jobs/paging/provider contracts, and KALSERVER deployment.       |
 | [Engineering](engineering.md)     | `engineering`  | Style & formatters, Lombok, **Spring Modulith + 3-layer `internal/` architecture**, and planned modules.       |
 | [Decisions](decisions.md)         | `governance`   | Unified design record, decision register, reconciled contradictions, and current implementation status.        |
@@ -54,7 +56,7 @@ flowchart TD
 > **Privacy, safety & status discipline:** Work only with synthetic fixtures in automated tests. Never mount, enumerate, commit, or expose personal collections, credentials, private paths, or provider payloads. `tests/mockdata-filesystem.json` is Git-ignored and read strictly as text data by the development mock provider. Always distinguish an approved decision, a proposal, a work in progress, and a verified capability. AI suggestions are untrusted and never perform file writes independently.
 
 > [!TIP]
-> **Quick local URLs & checks:** Manager `http://localhost:4200` · Swagger UI `http://localhost:4200/swagger-ui.html` · OpenAPI `http://localhost:4200/v3/api-docs` · Keycloak admin `http://localhost:9080/admin/`. Run `cd apps/backend && mvn test`, `bash scripts/java-format.sh check`, `python3 scripts/check-agents.py`, `pnpm run format:check`, and `node --test examples/*.test.mjs`.
+> **Quick local URLs & checks:** Manager `http://localhost:4200` · Prototypes `http://localhost:4202/` (Studio: `http://localhost:4202/panel.html`) · Swagger UI `http://localhost:4200/swagger-ui.html` · OpenAPI `http://localhost:4200/v3/api-docs` · Keycloak admin `http://localhost:9080/admin/`. Run `cd apps/backend && mvn test`, `bash scripts/java-format.sh check`, `python3 scripts/check-agents.py`, `pnpm run format:check`, and `node --test examples/*.test.mjs`.
 
 ## Quick orientation
 

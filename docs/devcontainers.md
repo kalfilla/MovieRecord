@@ -17,7 +17,7 @@ tags:
 
 MovieRecord uses one VS Code Dev Container providing Java 25, Maven, Node 22, pnpm, and Python. Compose starts PostgreSQL 17 and Keycloak 26.4.7 alongside the workspace, plus NGINX as the local loopback proxy on `http://localhost:4200`. Use Android Studio with Android SDK 35 for Android TV.
 
-After changing `.devcontainer/devcontainer.json` or `.devcontainer/compose.yaml`, use **Dev Containers: Rebuild and Reopen in Container**. This preserves the named `pgdata` PostgreSQL volume; never delete that volume to apply configuration changes.
+After changing `.devcontainer/devcontainer.json` or `.devcontainer/compose.yaml`, use **Dev Containers: Rebuild and Reopen in Container**. This preserves the named Docker volumes (`pgdata`, `movierecord-vscode-server`, and `movierecord-gemini`); never delete `pgdata` to apply configuration changes.
 
 ## WSL and host certificates
 
@@ -31,9 +31,11 @@ code .
 
 The default source for additional public CAs is `/usr/local/share/ca-certificates` (override with absolute `MOVIERECORD_HOST_CA_DIR`). Expired and leaf certificates in the default source are skipped. Validated public CAs are exported atomically to `~/.cache/movierecord/devcontainer-ca/public`, mounted read-only at build and runtime, and added to Java's custom truststore (`~/.local/share/movierecord/java-cacerts`).
 
-NGINX enforces `Host: localhost:4200` and forwards `/api`, `/auth`, `/v3/api-docs`, and `/swagger-ui.html`. No development TLS certificate or hosts file entry is required.
+NGINX (`.devcontainer/nginx/nginx-dev.conf`) enforces `Host: localhost:4200` and forwards `/api`, `/auth`, `/v3/api-docs`, and `/swagger-ui.html`. It also serves a loopback prototypes server on `Host: localhost:4202` with directory browsing (`autoindex on`): `http://localhost:4202/` lists files in `prototypes/`, `http://localhost:4202/panel.html` opens the UX Design Studio & Showroom, and `http://localhost:4202/brand/` browses `brand/` assets. Recreate the `nginx` container after config changes to pick up the new mounts and port. No development TLS certificate or hosts file entry is required.
 
 ## Shared tool state
+
+Host bind mounts:
 
 | Host location                     | Mode       | Purpose                                              |
 | --------------------------------- | ---------- | ---------------------------------------------------- |
@@ -42,7 +44,15 @@ NGINX enforces `Host: localhost:4200` and forwards `/api`, `/auth`, `/v3/api-doc
 | `~/.npmrc` (when present)         | Read-only  | npm-compatible user authentication                   |
 | `~/.ssh`                          | Read-only  | SSH configuration and keys for Git access            |
 
-Legacy Codex mounts (`~/.codex`), OAuth ports (`1455`/`1457`), env vars (`CODEX_CA_CERTIFICATE`, `CODEX_HOME`), and VS Code extensions have been removed from `.devcontainer/`.
+Container-local named volumes (preserved across Dev Container rebuilds without mixing host paths):
+
+| Volume                      | Mount path                    | Purpose                                                               |
+| --------------------------- | ----------------------------- | --------------------------------------------------------------------- |
+| `pgdata`                    | `/var/lib/postgresql/data`    | PostgreSQL 17 databases (`movierecord`, `keycloak`)                   |
+| `movierecord-vscode-server` | `/home/vscode/.vscode-server` | Remote IDE server and installed extensions                            |
+| `movierecord-gemini`        | `/home/vscode/.gemini`        | Antigravity state, conversations, and worktrees (replaces `~/.codex`) |
+
+Legacy Codex mounts (`~/.codex`), OAuth ports (`1455`/`1457`), env vars (`CODEX_CA_CERTIFICATE`, `CODEX_HOME`), and VS Code extensions have been removed from `.devcontainer/` and replaced by Antigravity with the `movierecord-gemini` named volume.
 
 ## PostgreSQL and Keycloak
 

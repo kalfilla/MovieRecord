@@ -23,6 +23,7 @@ for name in movierecord favicon; do
 done
 
 convert "$export_dir/favicon.png" -define icon:auto-resize=64,48,32,16 "$export_dir/favicon.ico"
+mkdir -p "$public_dir/brand" "$public_dir/fonts"
 install -m 0644 "$export_dir/favicon.ico" "$public_dir/favicon.ico"
 install -m 0644 "$export_dir/"*.{svg,png,jpg} "$public_dir/brand/"
-install -m 0644 "$source_dir/fonts/CascadiaCode.ttf" "$source_dir/fonts/OFL.txt" "$public_dir/fonts/"
+install -m 0644 "$source_dir/fonts/CascadiaCode.ttf" "$source_dir/fonts/OFL.txt" "$source_dir/fonts/AllertaStencil-Regular.woff2" "$source_dir/fonts/AllertaStencil-OFL.txt" "$public_dir/fonts/"

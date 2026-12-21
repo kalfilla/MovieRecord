@@ -124,11 +124,11 @@ The current checkout contains a single-process development slice under `kalfilla
 
 ![MovieRecord ribbon mark](../brand/movierecord.svg)
 
-- **Palette & themes:** Starfield visual direction with **dark (default), light, and system** themes using semantic CSS tokens.
-- **Typography:** Prominent **Cascadia Code** across navigation, headings, tables, and technical values (disable ligatures where literal paths, hashes, or regex require glyph fidelity).
-- **Layout (A+C):** Collapsible left sidebar **independent** of normal or compact density, route-driven breadcrumbs, compact shrinking header with the original MovieRecord logo, avatar-only account menu (no visible account name), language selector (`en`/`es`/`ca`) inside the profile, and centered copyright starting in 2026.
-- **Reusable patterns:** Adapt EvolWars patterns into shared components (grid/paginator, icons, dialogs, feedback, headings, header/footer) with copyable deep links synchronized with routing and browser history (no tokens or physical paths in URLs). Component library selection remains open (Angular Material/CDK, PrimeNG/Sakai, CoreUI, or custom CDK).
-- **Accessibility:** Visible focus, keyboard traversal, responsive layouts, touch targets, and text + color status indicators. Never reuse admin tables for living-room TV navigation.
-- **Prototypes & examples:** Open `prototypes/panel.html` directly for the Spanish layout comparison, or run `node --test examples/*.test.mjs` for executable synthetic design examples. Brand sources live in [brand/](../brand/).
+- **Palette & themes:** Starfield × MovieRecord Command Center direction with **dark (default), light, and system** themes using semantic `--mr-*` CSS tokens calibrated to WCAG 2.2 AA. Full specification in [design-system.md](design-system.md).
+- **Typography:** Hybrid local fonts — **`Allerta Stencil`** for display/hero headings, **`Cascadia Code`** across navigation, metrics, tables, and technical values (disable ligatures where literal paths, hashes, or regex require glyph fidelity), and `system-ui` sans-serif for forms and long prose.
+- **Layout & customization:** Profile-configurable **`tall`/`short` header** (with optional scroll-shrink in `tall`), **independent collapsible left sidebar**, route-driven breadcrumbs, **3-level proportional `--density-scale`** (`standard 1.0`, `comfy 0.85`, `compact 0.70`), original MovieRecord logo, avatar-only account menu (no visible account name), language selector (`en`/`es`/`ca`) inside the profile, and centered copyright starting in 2026.
+- **UI library & synced preferences:** Standardize on **`@angular/material` + `@angular/cdk`** (M3 token theming, Phase 2) and persist cross-browser UI preferences in a JSONB field on the user record synced with `localStorage`.
+- **Accessibility:** Visible focus, keyboard traversal, responsive layouts, touch targets, and non-color (icon + text) status indicators. Never reuse admin tables for living-room TV navigation.
+- **Prototypes & examples:** Browse `http://localhost:4202/` (directory index via NGINX) or open `http://localhost:4202/panel.html` (`pnpm run prototypes` loopback helper if `nginx` has not been recreated yet). Run `node --test examples/*.test.mjs` for executable synthetic design examples. Brand sources live in [brand/](../brand/).
 
 ![Manager prototype with sidebar, status cards, and job list](assets/manager-prototype.webp)

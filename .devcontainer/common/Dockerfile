@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Development only. Build through compose.dev.yaml: it supplies host_ca.
+# Development only. Build through compose.yaml: it supplies host_ca.
 FROM mcr.microsoft.com/devcontainers/base:bookworm
 
 USER root
@@ -26,6 +26,7 @@ RUN apt-get update \
 # Directories initialized before named volumes are mounted.
 RUN install -d -o vscode -g vscode -m 0700 \
       /home/vscode/.local/share/movierecord \
+      /home/vscode/.gemini \
     && install -d -o vscode -g vscode \
       /home/vscode/.vscode-server /home/vscode/.m2 /home/vscode/.local/bin
 

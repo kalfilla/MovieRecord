@@ -24,9 +24,9 @@ python3 scripts/check-agents.py
 
 ## Brand and design review
 
-See [docs/product.md](docs/product.md) for the Starfield visual direction, A+C layout, and design status, and [brand/](brand/) for source artwork.
+See [docs/design-system.md](docs/design-system.md) for the Starfield × MovieRecord Command Center identity, semantic tokens, proportional 3-level `--density-scale` (`standard`, `comfy`, `compact`), configurable header, and typography (`Allerta Stencil` + `Cascadia Code` + `system-ui`). Brand sources and local OFL fonts live in [brand/](brand/).
 
-Open `prototypes/panel.html` directly for the Spanish-only layout comparison with simulated data. The alternatives are custom HTML/CSS, independent of framework selection. The local Cascadia Code font includes its OFL license.
+Browse the prototypes directory at `http://localhost:4202/` (UX Design Studio at `http://localhost:4202/panel.html`, served by NGINX or locally via `pnpm run prototypes`) for the trilingual (`en`/`es`/`ca`) interactive prototype and Design System showroom using synthetic data.
 
 ## Quality gates
 

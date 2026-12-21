@@ -46,7 +46,7 @@
     "PNPM_CONFIG_HOME": "/home/vscode/.local/share/movierecord-pnpm/config",
     "PATH": "/home/vscode/.local/bin:${containerEnv:PATH}"
   },
-  "forwardPorts": [4200, 8080, 5005, "db:5432"],
+  "forwardPorts": [4200, 4202, 8080, 5005, "db:5432"],
   "portsAttributes": {
     "8080": {
       "label": "MovieRecord backend",
@@ -56,6 +56,12 @@
     },
     "4200": {
       "label": "MovieRecord Manager and Keycloak",
+      "onAutoForward": "silent",
+      "requireLocalPort": false,
+      "protocol": "http"
+    },
+    "4202": {
+      "label": "MovieRecord Prototypes",
       "onAutoForward": "silent",
       "requireLocalPort": false,
       "protocol": "http"

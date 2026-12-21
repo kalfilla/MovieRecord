@@ -11,7 +11,11 @@ compose = yaml.safe_load((root / ".devcontainer/compose.yaml").read_text())
 cfg = json.loads((root / ".devcontainer/devcontainer.json").read_text())
 services = compose["services"]
 workspace = services["movierecord"]
+nginx = services["nginx"]
 mounts = {m["target"]: m for m in workspace["volumes"] if isinstance(m, dict)}
+nginx_mounts = {m["target"]: m for m in nginx["volumes"] if isinstance(m, dict)}
+nginx_conf_path = root / ".devcontainer/nginx/nginx-dev.conf"
+nginx_conf = nginx_conf_path.read_text() if nginx_conf_path.exists() else ""
 ca_export = "${HOME:?Set HOME in WSL}/.cache/movierecord/devcontainer-ca/public"
 
 checks = {
@@ -39,18 +43,41 @@ checks = {
     "no unsafe privileges or mounts": not (
         {"privileged", "cap_add", "security_opt", "devices", "network_mode", "ports"} & workspace.keys()
     ) and "docker.sock" not in json.dumps([cfg, services]),
-    "no legacy Codex ports or extensions": not ({1455, 1457} & set(cfg["forwardPorts"]))
+    "persistent VS Code Server and Antigravity/Gemini volumes": (
+        "movierecord-vscode-server:/home/vscode/.vscode-server" in workspace["volumes"]
+        and "movierecord-gemini:/home/vscode/.gemini" in workspace["volumes"]
+        and {"movierecord-vscode-server", "movierecord-gemini"}.issubset(
+            compose.get("volumes", {})
+        )
+    ),
+    "no legacy Codex ports, mounts, or extensions": not ({1455, 1457} & set(cfg["forwardPorts"]))
     and "openai.chatgpt" not in cfg["customizations"]["vscode"]["extensions"]
-    and "openai.codex-audio" not in cfg["customizations"]["vscode"]["extensions"],
+    and "openai.codex-audio" not in cfg["customizations"]["vscode"]["extensions"]
+    and "/home/vscode/.codex" not in mounts
+    and "codex" not in json.dumps(workspace).lower(),
     "Manager HTTP forwarding": 4200 in cfg["forwardPorts"]
     and cfg["portsAttributes"]["4200"]["protocol"] == "http"
     and "4174" not in cfg["portsAttributes"],
-    "NGINX rejects other hosts": "server_name _;\n    return 444;" in (
-        root / ".devcontainer/nginx-dev.conf"
-    ).read_text(),
-    "NGINX enforces localhost port": "$http_host !~* ^localhost:4200$" in (
-        root / ".devcontainer/nginx-dev.conf"
-    ).read_text(),
+    "Prototypes HTTP forwarding": 4202 in cfg["forwardPorts"]
+    and cfg["portsAttributes"]["4202"]["protocol"] == "http"
+    and "127.0.0.1:4202:4202" in nginx["ports"],
+    "NGINX config moved to nginx subdirectory": nginx_conf_path.is_file()
+    and not (root / ".devcontainer/nginx-dev.conf").exists()
+    and nginx_mounts["/etc/nginx/conf.d/default.conf"]["source"] == "./nginx/nginx-dev.conf"
+    and nginx_mounts["/etc/nginx/conf.d/default.conf"]["read_only"] is True
+    and nginx_mounts["/etc/nginx/conf.d/default.conf"]["bind"]["create_host_path"] is False,
+    "NGINX rejects other hosts": "server_name _;\n    return 444;" in nginx_conf,
+    "NGINX enforces localhost port": "$http_host !~* ^localhost:4200$" in nginx_conf
+    and "$http_host !~* ^localhost:4202$" in nginx_conf,
+    "NGINX serves prototypes and brand read-only with autoindex": "autoindex on;" in nginx_conf
+    and nginx_mounts["/usr/share/nginx/html/prototypes"]["source"] == "../prototypes"
+    and nginx_mounts["/usr/share/nginx/html/prototypes"]["type"] == "bind"
+    and nginx_mounts["/usr/share/nginx/html/prototypes"]["read_only"] is True
+    and nginx_mounts["/usr/share/nginx/html/prototypes"]["bind"]["create_host_path"] is False
+    and nginx_mounts["/usr/share/nginx/html/brand"]["source"] == "../brand"
+    and nginx_mounts["/usr/share/nginx/html/brand"]["type"] == "bind"
+    and nginx_mounts["/usr/share/nginx/html/brand"]["read_only"] is True
+    and nginx_mounts["/usr/share/nginx/html/brand"]["bind"]["create_host_path"] is False,
     "Java 25 and Maven, Node 22": cfg["features"]["ghcr.io/devcontainers/features/java:1"]["version"] == "25"
     and cfg["features"]["ghcr.io/devcontainers/features/java:1"]["installMaven"]
     and not cfg["features"]["ghcr.io/devcontainers/features/java:1"]["installGradle"]

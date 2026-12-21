@@ -26,8 +26,8 @@ MovieRecord uses a tool-agnostic Markdown agent harness packaged as an Antigravi
     ├── architect.md
     ├── backend.md
     ├── devops.md
-    ├── reviewer.md   # read-only tools only
-    └── web.md
+    ├── frontend.md
+    └── reviewer.md   # read-only tools only
 ```
 
 Validate the harness structure, frontmatter, required `AGENTS.md` files, and consolidated `docs/` set offline with:
@@ -40,12 +40,12 @@ python3 scripts/check-agents.py
 
 | Agent name  | Responsibilities                                                   | Edit intent                           |
 | ----------- | ------------------------------------------------------------------ | ------------------------------------- |
-| `architect` | Architecture, Spring Modulith boundaries, technology & AI strategy | Architecture docs when assigned       |
-| `analyst`   | Product flows, UX, accessibility, and documentation                | Assigned docs, design, and prototypes |
-| `backend`   | Java, Spring Modulith, APIs, SQL/Flyway, and assigned TV work      | Explicitly assigned backend/TV paths  |
-| `web`       | Angular standalone web, responsiveness, i18n, and browser tests    | Explicitly assigned `apps/web` paths  |
-| `devops`    | Infrastructure, Dev Container, Compose, CI, builds, and standards  | Assigned tooling and infrastructure   |
-| `reviewer`  | Independent review, security, privacy, and quality assessment      | Strictly read-only                    |
+| `architect` | Architecture, Spring Modulith boundaries, technology & AI strategy                | Architecture docs when assigned                    |
+| `analyst`   | Product flows, requirements, acceptance criteria, and general documentation       | Assigned product/general docs                      |
+| `frontend`  | UI/UX, Design System, prototypes, Angular 22 + Material M3 + CDK, a11y, i18n      | Assigned `prototypes/`, `apps/web/`, design system |
+| `backend`   | Java, Spring Modulith, APIs, SQL/Flyway, and assigned TV work                     | Explicitly assigned backend/TV paths               |
+| `devops`    | Infrastructure, Dev Container, Compose, NGINX, CI, builds, and standards          | Assigned tooling and infrastructure                |
+| `reviewer`  | Independent review, security, privacy, and quality assessment                     | Strictly read-only                                 |
 
 The primary session orchestrates work, settles contracts, integrates diffs, and communicates with the human product owner. Specialist agents do not spawn other agents recursively.
 
