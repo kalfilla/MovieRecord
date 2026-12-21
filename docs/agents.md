@@ -38,14 +38,14 @@ python3 scripts/check-agents.py
 
 ## Roles and dispatch
 
-| Agent name  | Responsibilities                                                   | Edit intent                           |
-| ----------- | ------------------------------------------------------------------ | ------------------------------------- |
-| `architect` | Architecture, Spring Modulith boundaries, technology & AI strategy                | Architecture docs when assigned                    |
-| `analyst`   | Product flows, requirements, acceptance criteria, and general documentation       | Assigned product/general docs                      |
-| `frontend`  | UI/UX, Design System, prototypes, Angular 22 + Material M3 + CDK, a11y, i18n      | Assigned `prototypes/`, `apps/web/`, design system |
-| `backend`   | Java, Spring Modulith, APIs, SQL/Flyway, and assigned TV work                     | Explicitly assigned backend/TV paths               |
-| `devops`    | Infrastructure, Dev Container, Compose, NGINX, CI, builds, and standards          | Assigned tooling and infrastructure                |
-| `reviewer`  | Independent review, security, privacy, and quality assessment                     | Strictly read-only                                 |
+| Agent name  | Responsibilities                                                             | Edit intent                                        |
+| ----------- | ---------------------------------------------------------------------------- | -------------------------------------------------- |
+| `architect` | Architecture, Spring Modulith boundaries, technology & AI strategy           | Architecture docs when assigned                    |
+| `analyst`   | Product flows, requirements, acceptance criteria, and general documentation  | Assigned product/general docs                      |
+| `frontend`  | UI/UX, Design System, prototypes, Angular 22 + Material M3 + CDK, a11y, i18n | Assigned `prototypes/`, `apps/web/`, design system |
+| `backend`   | Java, Spring Modulith, APIs, SQL/Flyway, and assigned TV work                | Explicitly assigned backend/TV paths               |
+| `devops`    | Infrastructure, Dev Container, Compose, NGINX, CI, builds, and standards     | Assigned tooling and infrastructure                |
+| `reviewer`  | Independent review, security, privacy, and quality assessment                | Strictly read-only                                 |
 
 The primary session orchestrates work, settles contracts, integrates diffs, and communicates with the human product owner. Specialist agents do not spawn other agents recursively.
 

@@ -360,15 +360,21 @@ const ICONS = {
   menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>',
   jobs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h4l3-8 4 16 2-8h3"/></svg>',
-  storage: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><path d="M7 7h.01M7 17h.01"/></svg>',
-  users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c3 .2 6 2 6 5.5"/></svg>',
-  profile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg>',
+  storage:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><path d="M7 7h.01M7 17h.01"/></svg>',
+  users:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c3 .2 6 2 6 5.5"/></svg>',
+  profile:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg>',
   tv: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
-  palette: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/><circle cx="14.5" cy="14.5" r="1.2"/></svg>',
-  folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h6l2 2h10v11H3z"/></svg>',
+  palette:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/><circle cx="14.5" cy="14.5" r="1.2"/></svg>',
+  folder:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h6l2 2h10v11H3z"/></svg>',
   file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg>',
   copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
-  logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 17l5-5-5-5M15 12H3M14 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5"/></svg>',
+  logout:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 17l5-5-5-5M15 12H3M14 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5"/></svg>',
 };
 
 const jobs = [
@@ -393,26 +399,56 @@ const storageRoots = [
         { name: 'Anime', path: 'Anime', type: 'dir', size: '—' },
       ],
       Películas: [
-        { name: 'Luz Polar (2025) [1080p].mkv', path: 'Películas/Luz Polar (2025) [1080p].mkv', type: 'file', size: '4.2 GB' },
-        { name: 'Marea Azul (2024) [2160p].mkv', path: 'Películas/Marea Azul (2024) [2160p].mkv', type: 'file', size: '11.8 GB' },
+        {
+          name: 'Luz Polar (2025) [1080p].mkv',
+          path: 'Películas/Luz Polar (2025) [1080p].mkv',
+          type: 'file',
+          size: '4.2 GB',
+        },
+        {
+          name: 'Marea Azul (2024) [2160p].mkv',
+          path: 'Películas/Marea Azul (2024) [2160p].mkv',
+          type: 'file',
+          size: '11.8 GB',
+        },
       ],
       Series: [
         { name: 'Horizonte Norte', path: 'Series/Horizonte Norte', type: 'dir', size: '—' },
         { name: 'series-index.nfo', path: 'Series/series-index.nfo', type: 'file', size: '4.1 KB' },
       ],
       'Series/Horizonte Norte': [
-        { name: 'S01E01 - Signal.mkv', path: 'Series/Horizonte Norte/S01E01 - Signal.mkv', type: 'file', size: '1.6 GB' },
-        { name: 'S01E02 - Echo.mkv', path: 'Series/Horizonte Norte/S01E02 - Echo.mkv', type: 'file', size: '1.5 GB' },
+        {
+          name: 'S01E01 - Signal.mkv',
+          path: 'Series/Horizonte Norte/S01E01 - Signal.mkv',
+          type: 'file',
+          size: '1.6 GB',
+        },
+        {
+          name: 'S01E02 - Echo.mkv',
+          path: 'Series/Horizonte Norte/S01E02 - Echo.mkv',
+          type: 'file',
+          size: '1.5 GB',
+        },
       ],
       Anime: [
         { name: 'Kimetsu no Yaiba', path: 'Anime/Kimetsu no Yaiba', type: 'dir', size: '—' },
         { name: 'One Piece', path: 'Anime/One Piece', type: 'dir', size: '—' },
       ],
       'Anime/Kimetsu no Yaiba': [
-        { name: 'EP01 [Dual-Subs].mkv', path: 'Anime/Kimetsu no Yaiba/EP01 [Dual-Subs].mkv', type: 'file', size: '940 MB' },
+        {
+          name: 'EP01 [Dual-Subs].mkv',
+          path: 'Anime/Kimetsu no Yaiba/EP01 [Dual-Subs].mkv',
+          type: 'file',
+          size: '940 MB',
+        },
       ],
       'Anime/One Piece': [
-        { name: 'EP001 [1080p].mkv', path: 'Anime/One Piece/EP001 [1080p].mkv', type: 'file', size: '820 MB' },
+        {
+          name: 'EP001 [1080p].mkv',
+          path: 'Anime/One Piece/EP001 [1080p].mkv',
+          type: 'file',
+          size: '820 MB',
+        },
       ],
     },
   },
@@ -421,7 +457,14 @@ const storageRoots = [
     label: 'Staging Reserve (Mock)',
     path: 'vol://staging-b',
     entries: {
-      '': [{ name: 'verify-manifest.json', path: 'verify-manifest.json', type: 'file', size: '12.4 KB' }],
+      '': [
+        {
+          name: 'verify-manifest.json',
+          path: 'verify-manifest.json',
+          type: 'file',
+          size: '12.4 KB',
+        },
+      ],
     },
   },
 ];
@@ -435,10 +478,34 @@ const usersData = [
 ];
 
 const tvFilms = [
-  { title: 'Luz polar', meta: 'Documental · 48 min', desc: 'Un observatorio sigue el rastro de una aurora sobre el Ártico.', pos: '0% 0%', kids: true },
-  { title: 'El bosque de Ámbar', meta: 'Animación · 82 min', desc: 'Un pequeño zorro busca el último refugio del otoño.', pos: '100% 0%', kids: true },
-  { title: 'Marea azul', meta: 'Ciencia ficción · 108 min', desc: 'Una estación submarina detecta una señal periódica en el abismo.', pos: '0% 100%', kids: false },
-  { title: 'Horizonte cero', meta: 'Thriller · 96 min', desc: 'Una señal fuera de órbita interrumpe la misión de relevo.', pos: '100% 100%', kids: false },
+  {
+    title: 'Luz polar',
+    meta: 'Documental · 48 min',
+    desc: 'Un observatorio sigue el rastro de una aurora sobre el Ártico.',
+    pos: '0% 0%',
+    kids: true,
+  },
+  {
+    title: 'El bosque de Ámbar',
+    meta: 'Animación · 82 min',
+    desc: 'Un pequeño zorro busca el último refugio del otoño.',
+    pos: '100% 0%',
+    kids: true,
+  },
+  {
+    title: 'Marea azul',
+    meta: 'Ciencia ficción · 108 min',
+    desc: 'Una estación submarina detecta una señal periódica en el abismo.',
+    pos: '0% 100%',
+    kids: false,
+  },
+  {
+    title: 'Horizonte cero',
+    meta: 'Thriller · 96 min',
+    desc: 'Una señal fuera de órbita interrumpe la misión de relevo.',
+    pos: '100% 100%',
+    kids: false,
+  },
 ];
 
 const TOKEN_SWATCHES = [
@@ -664,9 +731,11 @@ function renderStudioBar() {
     <span class="studio-telemetry" id="studio-telemetry"></span>
   `;
 
-  $('studio-controls').querySelectorAll('[data-pref]').forEach((el) => {
-    el.onclick = () => setPref(el.dataset.pref, el.dataset.val);
-  });
+  $('studio-controls')
+    .querySelectorAll('[data-pref]')
+    .forEach((el) => {
+      el.onclick = () => setPref(el.dataset.pref, el.dataset.val);
+    });
   $('chk-shrink').onchange = (e) => setPref('headerScrollShrink', e.target.checked);
   updateTelemetry();
 }
@@ -752,7 +821,8 @@ function renderSidebar() {
       .join('')}
   `;
 
-  $('sidebar-collapse-btn').onclick = () => setPref('sidebarCollapsed', !state.prefs.sidebarCollapsed);
+  $('sidebar-collapse-btn').onclick = () =>
+    setPref('sidebarCollapsed', !state.prefs.sidebarCollapsed);
   sidebar.querySelectorAll('[data-nav]').forEach((el) => {
     el.onclick = () => navigate(el.dataset.nav);
   });
@@ -781,7 +851,10 @@ function renderBreadcrumbs() {
   if (state.view === 'home') {
     parts.push({ label: labels.home, current: true });
   } else {
-    parts.push({ label: labels[state.view], current: !state.storageRootId || state.view !== 'storage' });
+    parts.push({
+      label: labels[state.view],
+      current: !state.storageRootId || state.view !== 'storage',
+    });
     if (state.view === 'storage' && state.storageRootId) {
       const root = storageRoots.find((r) => r.id === state.storageRootId);
       if (root) parts.push({ label: root.label, current: !state.storagePath });
@@ -1372,7 +1445,12 @@ function bindViewEvents() {
       };
     });
     const back = $('btn-back-roots');
-    if (back) back.onclick = () => { state.storageRootId = null; state.storagePath = ''; renderMain(); };
+    if (back)
+      back.onclick = () => {
+        state.storageRootId = null;
+        state.storagePath = '';
+        renderMain();
+      };
     const copy = $('btn-copy-link');
     if (copy) {
       copy.onclick = async () => {

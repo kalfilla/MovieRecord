@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import kalfilla.movierecord.manager.internal.service.AvatarService;
 import kalfilla.movierecord.manager.internal.service.ManagerIdentity;
+import kalfilla.movierecord.manager.internal.service.UserPreferencesService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 public final class ProfileController {
   private final ManagerIdentity identity;
   private final AvatarService avatars;
+  private final UserPreferencesService preferences;
 
   @Tag(name = "Identity and profile")
   @GetMapping("/config")
@@ -43,8 +45,10 @@ public final class ProfileController {
     String username = String.valueOf(claims.getClaim("preferred_username"));
     Object rawName = claims.getClaim("name");
     String name = rawName == null ? username : String.valueOf(rawName);
-    String avatar = avatars.currentAvatar(claims.getSubject());
+    String subject = claims.getSubject();
+    String avatar = avatars.currentAvatar(subject);
+    PreferencesResponse userPreferences = PreferencesResponse.from(preferences.current(subject));
     return new ProfileResponse(
-        claims.getSubject(), username, name, identity.isAdmin(claims), avatar);
+        subject, username, name, identity.isAdmin(claims), avatar, userPreferences);
   }
 }

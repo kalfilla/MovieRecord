@@ -33,7 +33,7 @@ Use [docs/design-system.md](../../../docs/design-system.md) as the canonical spe
    - Themes: `dark` (default), `light`, and `system`.
    - Keep muted text calibrated for >= 4.5:1 contrast (`#8faeb8` on dark surfaces; reserve Starfield `#4a7080` for decorative dividers only).
    - Never convey status by color alone; pair color with icon and localized text label (`en`/`es`/`ca`).
-6. **Angular 22 + Material M3 + CDK Discipline** *(Phase 2)*:
+6. **Angular 22 + Material M3 + CDK Discipline** _(Phase 2)_:
    - Map `--mat-sys-*` tokens to `--mr-*` in one central stylesheet (`apps/web/src/styles.scss`).
    - Override CDK overlays (`mat-menu`, `mat-select`, `mat-dialog`, `mat-tooltip`) globally using the same `--density-scale` tokens.
    - Use external `.ts`, `.html`, `.scss` files (avoid inline templates/styles), standalone components, zoneless CD, `inject()`, `input()`/`output()`, signals/computed, and typed reactive forms.

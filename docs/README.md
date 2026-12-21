@@ -41,16 +41,16 @@ flowchart TD
 
 ## Master documents
 
-| Master document                   | Area           | What it covers                                                                                                 |
-| --------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------- |
-| [Product](product.md)             | `product`      | Scope, delivery order, Manager workflows, libraries & profiles, and TV prototype overview.                      |
-| [Design System](design-system.md) | `design`       | Starfield × MovieRecord corporate identity, tokens, typography, proportional scale, shell, and WCAG 2.2 AA.     |
-| [Architecture](architecture.md)   | `architecture` | System boundaries, domain & DB schema, runtime/jobs/paging/provider contracts, and KALSERVER deployment.       |
-| [Engineering](engineering.md)     | `engineering`  | Style & formatters, Lombok, **Spring Modulith + 3-layer `internal/` architecture**, and planned modules.       |
-| [Decisions](decisions.md)         | `governance`   | Unified design record, decision register, reconciled contradictions, and current implementation status.        |
-| [Backlog](backlog.md)             | `delivery`     | Acceptance backlog separated by implemented vs. pending verification.                                          |
-| [Dev Container](devcontainers.md) | `operations`   | Local workspace setup, PostgreSQL/Keycloak, CA/SSH trust, simulated storage, and checks.                       |
-| [Agents](agents.md)               | `governance`   | Generic `.agents/` multi-agent harness, specialist roles, workflow, ownership, and governance.                 |
+| Master document                   | Area           | What it covers                                                                                              |
+| --------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------- |
+| [Product](product.md)             | `product`      | Scope, delivery order, Manager workflows, libraries & profiles, and TV prototype overview.                  |
+| [Design System](design-system.md) | `design`       | Starfield × MovieRecord corporate identity, tokens, typography, proportional scale, shell, and WCAG 2.2 AA. |
+| [Architecture](architecture.md)   | `architecture` | System boundaries, domain & DB schema, runtime/jobs/paging/provider contracts, and KALSERVER deployment.    |
+| [Engineering](engineering.md)     | `engineering`  | Style & formatters, Lombok, **Spring Modulith + 3-layer `internal/` architecture**, and planned modules.    |
+| [Decisions](decisions.md)         | `governance`   | Unified design record, decision register, reconciled contradictions, and current implementation status.     |
+| [Backlog](backlog.md)             | `delivery`     | Acceptance backlog separated by implemented vs. pending verification.                                       |
+| [Dev Container](devcontainers.md) | `operations`   | Local workspace setup, PostgreSQL/Keycloak, CA/SSH trust, simulated storage, and checks.                    |
+| [Agents](agents.md)               | `governance`   | Generic `.agents/` multi-agent harness, specialist roles, workflow, ownership, and governance.              |
 
 > [!IMPORTANT]
 > **Privacy, safety & status discipline:** Work only with synthetic fixtures in automated tests. Never mount, enumerate, commit, or expose personal collections, credentials, private paths, or provider payloads. `tests/mockdata-filesystem.json` is Git-ignored and read strictly as text data by the development mock provider. Always distinguish an approved decision, a proposal, a work in progress, and a verified capability. AI suggestions are untrusted and never perform file writes independently.

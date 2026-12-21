@@ -92,9 +92,7 @@ async function verifyRealContainment(baseDir, candidate) {
 function renderDirectory(urlPath, entries) {
   const safeTitle = escapeHtml(urlPath);
   const parentHref =
-    urlPath === '/'
-      ? null
-      : escapeHtml(path.posix.dirname(urlPath.replace(/\/$/, '')) || '/');
+    urlPath === '/' ? null : escapeHtml(path.posix.dirname(urlPath.replace(/\/$/, '')) || '/');
   const rows = entries
     .sort((a, b) => Number(b.isDir) - Number(a.isDir) || a.name.localeCompare(b.name))
     .map((entry) => {
@@ -174,7 +172,11 @@ async function handleRequest(req, res) {
     res.end('Bad Request');
     return;
   }
-  if (decodedRaw.split('/').includes('..') || decodedRaw.includes('\\') || decodedRaw.includes('\0')) {
+  if (
+    decodedRaw.split('/').includes('..') ||
+    decodedRaw.includes('\\') ||
+    decodedRaw.includes('\0')
+  ) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Forbidden');
     return;
