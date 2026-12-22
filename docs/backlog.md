@@ -42,7 +42,7 @@ See [product.md](product.md) for delivery order (**Manager → web viewer → An
 - [ ] Choose between a viewer section in the administration SPA and a separate web client after the Manager workflow is ready.
 - [ ] Test explicit game and film libraries, unknown ratings, denied artwork requests, revocation, PIN-protected adult switching, and language preferences. No ROM execution or emulator integration.
 
-## Android TV — after the web viewer
+<!-- ## Android TV — after the web viewer
 
 - [x] Local reference registry, one-time codes, per-user lists, remote commands, and revocation tests with a synthetic clip.
 - [x] Compile Angular, Spring Boot, and Kotlin TV. Verify browser playback, QR decoding, PostgreSQL persistence, JWT verification, and ownership.
@@ -50,7 +50,7 @@ See [product.md](product.md) for delivery order (**Manager → web viewer → An
 - [ ] Test remote pairing, expired sessions, duplicate commands, and incompatible players.
 - [ ] Verify the signed APK on hardware, physical QR scan, D-pad traversal, backgrounding, and reconnection.
 - [ ] Test live Keycloak and KALSERVER, rotate receiver credentials, harden enrollment limits, and implement profile grants.
-- [ ] Add actual catalog playback, internationalization, and full lifecycle tests.
+- [ ] Add actual catalog playback, internationalization, and full lifecycle tests. -->
 
 ## Deferred exploration
 
