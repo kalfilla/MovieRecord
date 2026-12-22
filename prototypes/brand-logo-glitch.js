@@ -288,7 +288,9 @@
       rewriteRefs(el, idMap);
     });
 
-    var viewBox = sourceSvg.getAttribute('viewBox') || '0 0 600 200';
+    var viewBox = sourceSvg.getAttribute('viewBox') || '0 0 580 124';
+    var vbParts = viewBox.trim().split(/[\s,]+/);
+    var vbWidth = parseFloat(vbParts[2]) || 580;
     var svg = createSvgEl('svg', {
       viewBox: viewBox,
       class: 'mr-logo__svg',
@@ -374,29 +376,45 @@
     // Attach SVG to DOM so getBBox() measures real coordinates
     container.appendChild(svg);
 
+    function applyTransformOrigin(item) {
+      var cx = item.box.x + item.box.width * 0.5;
+      var cy = item.box.y + item.box.height * 0.5;
+      item.el.style.transformBox = 'view-box';
+      item.el.style.transformOrigin = cx.toFixed(2) + 'px ' + cy.toFixed(2) + 'px';
+    }
+
     var ribbonTarget = null;
     var sparkleTarget = null;
     var wordmarkItems = [];
 
     Array.prototype.slice.call(coreGroup.children).forEach(function (child) {
       var tag = child.localName;
+      var explicitRole = child.getAttribute('data-role');
       var box = safeBBox(child);
       if (!box) return;
 
-      if (tag === 'g' && box.x < 180) {
+      if (explicitRole === 'ribbon' || (!explicitRole && tag === 'g' && box.x < vbWidth * 0.25)) {
         child.classList.add('mr-logo__target');
         child.setAttribute('data-role', 'ribbon');
         ribbonTarget = { el: child, box: box, role: 'ribbon' };
-      } else if (tag === 'g' && box.x >= 180) {
+      } else if (
+        explicitRole === 'wordmark' ||
+        (!explicitRole && tag === 'g' && box.x >= vbWidth * 0.25)
+      ) {
         Array.prototype.slice.call(child.children).forEach(function (glyph) {
           if (glyph.localName !== 'path' && glyph.localName !== 'use') return;
           var gBox = safeBBox(glyph);
           if (!gBox) return;
           glyph.classList.add('mr-logo__target');
           glyph.setAttribute('data-role', 'glyph');
-          wordmarkItems.push({ el: glyph, box: gBox, role: 'glyph' });
+          wordmarkItems.push({
+            el: glyph,
+            box: gBox,
+            role: 'glyph',
+            glyphChar: glyph.getAttribute('data-glyph') || null,
+          });
         });
-      } else if (tag === 'path') {
+      } else if (explicitRole === 'sparkle' || (!explicitRole && tag === 'path')) {
         child.classList.add('mr-logo__target');
         child.setAttribute('data-role', 'sparkle');
         sparkleTarget = { el: child, box: box, role: 'sparkle' };
@@ -406,6 +424,11 @@
     wordmarkItems.sort(function (a, b) {
       return a.box.x - b.box.x;
     });
+
+    // Anchor every target transform strictly at its live view-box center
+    if (ribbonTarget) applyTransformOrigin(ribbonTarget);
+    wordmarkItems.forEach(applyTransformOrigin);
+    if (sparkleTarget) applyTransformOrigin(sparkleTarget);
 
     var flipTargets = wordmarkItems.map(function (item) {
       return item.el;
@@ -439,10 +462,36 @@
       pixelEntries.push({ el: item.el, rect: rect });
     });
 
-    // Build Layer-3 <text> overlay slots (emit 2 slots for wide compound paths like v+i / r+d)
+    // Build Layer-3 <text> overlay slots (1:1 from data-glyph when available; legacy wide fallback otherwise)
     var textSlots = [];
+    var hasExplicitGlyphs =
+      wordmarkItems.length > 0 &&
+      wordmarkItems.every(function (item) {
+        return Boolean(item.glyphChar);
+      });
+
     wordmarkItems.forEach(function (item) {
       var b = item.box;
+      if (hasExplicitGlyphs) {
+        var cxSingle = b.x + b.width * 0.5;
+        var fontSizeSingle = Math.max(24, Math.min(b.height * 0.94, b.width * 1.25));
+        var textElSingle = createSvgEl('text', {
+          class: 'mr-logo__slot',
+          x: cxSingle.toFixed(1),
+          y: (b.y + b.height * 0.54).toFixed(1),
+          'font-size': fontSizeSingle.toFixed(1),
+          'text-anchor': 'middle',
+          'dominant-baseline': 'central',
+        });
+        textLayer.appendChild(textElSingle);
+        textSlots.push({
+          textEl: textElSingle,
+          owner: item.el,
+          fallbackChar: item.glyphChar,
+        });
+        return;
+      }
+
       var isWide = b.width > b.height * 1.15;
       var positions = isWide ? [b.x + b.width * 0.27, b.x + b.width * 0.73] : [b.x + b.width * 0.5];
       var fontSize = isWide
@@ -467,7 +516,7 @@
       });
     });
 
-    if (textSlots.length === BRAND_SLOT_CHARS.length) {
+    if (!hasExplicitGlyphs && textSlots.length === BRAND_SLOT_CHARS.length) {
       textSlots.forEach(function (slot, idx) {
         slot.fallbackChar = BRAND_SLOT_CHARS[idx];
       });

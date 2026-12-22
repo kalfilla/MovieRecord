@@ -1,10 +1,18 @@
 <!doctype html>
-<html lang="es" data-theme="dark" data-density="standard" data-header-size="tall">
+<html
+  lang="es"
+  data-theme="dark"
+  data-bs-theme="dark"
+  data-density="standard"
+  data-header-size="tall"
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>MovieRecord · Starfield Command Center UX Studio</title>
+    <link rel="stylesheet" href="vendor/bootstrap.min.css" />
     <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="bootstrap-starfield.css" />
     <link rel="stylesheet" href="panel.css" />
     <link rel="icon" type="image/svg+xml" href="brand/favicon.svg" />
   </head>
@@ -12,39 +20,9 @@
     <a class="skip-link" id="skip-link" href="#main-content">Saltar al contenido</a>
     <div id="live-region" class="sr-only" aria-live="polite"></div>
 
-    <!-- Collapsible Prototype Studio Bar (not part of production app shell) -->
-    <section class="studio-bar" aria-label="Prototype controls">
-      <div class="studio-bar__toggle-row">
-        <span class="studio-bar__title">
-          <span class="studio-dot" aria-hidden="true"></span>
-          <span id="studio-title">Estudio UX · Starfield × MovieRecord</span>
-        </span>
-        <button
-          type="button"
-          class="studio-btn"
-          id="studio-toggle"
-          aria-expanded="true"
-          aria-controls="studio-controls"
-        >
-          Ocultar controles
-        </button>
-      </div>
-      <div class="studio-bar__controls" id="studio-controls"></div>
-    </section>
-
     <!-- Command Center Header (tall/short configurable, optional scroll-shrink) -->
     <header class="site-header" id="site-header">
       <div class="header-left">
-        <button
-          type="button"
-          class="btn btn--icon mobile-menu-btn"
-          id="mobile-menu-btn"
-          aria-label="Menu"
-          aria-controls="sidebar"
-          aria-expanded="false"
-        >
-          ☰
-        </button>
         <button type="button" class="brand-btn" id="brand-btn" aria-label="MovieRecord">
           <span class="mr-brand-logo" id="brand-logo">
             <img
@@ -74,18 +52,32 @@
             type="button"
             class="avatar-trigger"
             id="avatar-trigger"
-            aria-label="Account menu"
-            aria-haspopup="menu"
+            aria-label="Account command menu"
+            aria-haspopup="true"
             aria-expanded="false"
+            aria-controls="account-menu"
           >
             -1
           </button>
-          <div class="account-menu" id="account-menu" role="menu" hidden></div>
+          <div
+            class="account-menu"
+            id="account-menu"
+            role="dialog"
+            aria-label="Account command menu"
+            hidden
+          ></div>
         </div>
       </div>
     </header>
 
-    <!-- Workspace: Independent collapsible left sidebar + main content -->
+    <!-- Full-width Return Bar (only shown on keycloak-login view) -->
+    <div class="kc-return-bar" id="kc-return-bar" hidden>
+      <button type="button" class="btn btn-sm btn-ghost" id="kc-return-btn">
+        ← Volver al Manager
+      </button>
+    </div>
+
+    <!-- Workspace: Sticky collapsible left sidebar + main content -->
     <div class="workspace" id="workspace">
       <aside class="sidebar" id="sidebar" aria-label="Primary navigation"></aside>
       <main class="main-content" id="main-content" tabindex="-1"></main>
@@ -94,7 +86,7 @@
     <!-- Centered Corporate Footer -->
     <footer class="site-footer" id="footer-copy">© 2026 <strong>MovieRecord</strong></footer>
 
-    <!-- Accessible Modal Dialog Sample -->
+    <!-- Accessible Modal Dialog (User form + Generic Showroom modal) -->
     <dialog class="mr-dialog" id="sample-dialog" aria-labelledby="dialog-title">
       <div class="dialog__header">
         <h2 id="dialog-title">User</h2>
@@ -133,9 +125,53 @@
           <button type="submit" class="btn btn--primary btn--sm" id="dialog-save">Save</button>
         </div>
       </form>
+      <div id="dialog-custom" hidden>
+        <div class="dialog__body" id="dialog-custom-body"></div>
+        <div class="dialog__footer" id="dialog-custom-footer">
+          <button type="button" class="btn btn--primary btn--sm" id="dialog-custom-ok">OK</button>
+        </div>
+      </div>
     </dialog>
 
+    <!-- Bootstrap-styled Offcanvas Slide-over Detail Drawer -->
+    <div
+      class="offcanvas-backdrop mr-offcanvas-backdrop"
+      id="sample-offcanvas-backdrop"
+      hidden
+    ></div>
+    <aside
+      class="offcanvas offcanvas-end mr-offcanvas"
+      id="sample-offcanvas"
+      tabindex="-1"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="sample-offcanvas-title"
+      aria-hidden="true"
+    >
+      <div class="offcanvas-header">
+        <h2 class="offcanvas-title" id="sample-offcanvas-title">Inspector</h2>
+        <button
+          type="button"
+          class="btn-close"
+          id="sample-offcanvas-close"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="offcanvas-body" id="sample-offcanvas-body"></div>
+    </aside>
+
+    <!-- Live Toast Stack Container -->
+    <div
+      class="toast-container position-fixed bottom-0 end-0 p-3 mr-toast-stack"
+      id="mr-toast-stack"
+      aria-live="polite"
+      aria-atomic="false"
+    ></div>
+
     <script src="brand-logo-glitch.js"></script>
+    <script src="ds-showroom.js"></script>
+    <script src="storage-explorer.js"></script>
+    <script src="extra-views.js"></script>
     <script src="panel.js"></script>
   </body>
 </html>

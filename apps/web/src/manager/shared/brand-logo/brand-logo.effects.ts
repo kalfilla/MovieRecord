@@ -325,7 +325,9 @@ export function hydrateBrandLogoSvg(container: HTMLElement, rawSvgText: string):
     rewriteElementRefs(el, idMap);
   }
 
-  const viewBox = sourceSvg.getAttribute('viewBox') || '0 0 600 200';
+  const viewBox = sourceSvg.getAttribute('viewBox') || '0 0 580 124';
+  const vbParts = viewBox.trim().split(/[\s,]+/);
+  const vbWidth = Number.parseFloat(vbParts[2] ?? '') || 580;
   const svg = createSvgEl('svg', {
     viewBox,
     class: 'mr-logo__svg',
@@ -406,30 +408,50 @@ export function hydrateBrandLogoSvg(container: HTMLElement, rawSvgText: string):
     el: SVGElement;
     box: DOMRect;
     role: 'ribbon' | 'glyph' | 'sparkle';
+    glyphChar?: string | null;
   }
+
+  const applyTransformOrigin = (item: DiscoveredItem): void => {
+    const cx = item.box.x + item.box.width * 0.5;
+    const cy = item.box.y + item.box.height * 0.5;
+    item.el.style.transformBox = 'view-box';
+    item.el.style.transformOrigin = `${cx.toFixed(2)}px ${cy.toFixed(2)}px`;
+  };
 
   let ribbonTarget: DiscoveredItem | null = null;
   let sparkleTarget: DiscoveredItem | null = null;
   const wordmarkItems: DiscoveredItem[] = [];
 
   for (const child of Array.from(coreGroup.children)) {
+    const explicitRole = child.getAttribute('data-role');
     const box = safeBBox(child);
     if (!box) continue;
 
-    if (child.localName === 'g' && box.x < 180) {
+    if (
+      explicitRole === 'ribbon' ||
+      (!explicitRole && child.localName === 'g' && box.x < vbWidth * 0.25)
+    ) {
       child.classList.add('mr-logo__target');
       child.setAttribute('data-role', 'ribbon');
       ribbonTarget = { el: child as SVGElement, box, role: 'ribbon' };
-    } else if (child.localName === 'g' && box.x >= 180) {
+    } else if (
+      explicitRole === 'wordmark' ||
+      (!explicitRole && child.localName === 'g' && box.x >= vbWidth * 0.25)
+    ) {
       for (const glyph of Array.from(child.children)) {
         if (glyph.localName !== 'path' && glyph.localName !== 'use') continue;
         const gBox = safeBBox(glyph);
         if (!gBox) continue;
         glyph.classList.add('mr-logo__target');
         glyph.setAttribute('data-role', 'glyph');
-        wordmarkItems.push({ el: glyph as SVGElement, box: gBox, role: 'glyph' });
+        wordmarkItems.push({
+          el: glyph as SVGElement,
+          box: gBox,
+          role: 'glyph',
+          glyphChar: glyph.getAttribute('data-glyph'),
+        });
       }
-    } else if (child.localName === 'path') {
+    } else if (explicitRole === 'sparkle' || (!explicitRole && child.localName === 'path')) {
       child.classList.add('mr-logo__target');
       child.setAttribute('data-role', 'sparkle');
       sparkleTarget = { el: child as SVGElement, box, role: 'sparkle' };
@@ -437,6 +459,11 @@ export function hydrateBrandLogoSvg(container: HTMLElement, rawSvgText: string):
   }
 
   wordmarkItems.sort((a, b) => a.box.x - b.box.x);
+
+  // Anchor every target transform strictly at its live view-box center
+  if (ribbonTarget) applyTransformOrigin(ribbonTarget);
+  for (const item of wordmarkItems) applyTransformOrigin(item);
+  if (sparkleTarget) applyTransformOrigin(sparkleTarget);
 
   const flipTargets: SVGElement[] = wordmarkItems.map((item) => item.el);
   if (sparkleTarget) {
@@ -467,8 +494,31 @@ export function hydrateBrandLogoSvg(container: HTMLElement, rawSvgText: string):
   });
 
   const textSlots: TextSlot[] = [];
+  const hasExplicitGlyphs =
+    wordmarkItems.length > 0 && wordmarkItems.every((item) => Boolean(item.glyphChar));
+
   for (const item of wordmarkItems) {
     const b = item.box;
+    if (hasExplicitGlyphs && item.glyphChar) {
+      const cxSingle = b.x + b.width * 0.5;
+      const fontSizeSingle = Math.max(24, Math.min(b.height * 0.94, b.width * 1.25));
+      const textElSingle = createSvgEl('text', {
+        class: 'mr-logo__slot',
+        x: cxSingle.toFixed(1),
+        y: (b.y + b.height * 0.54).toFixed(1),
+        'font-size': fontSizeSingle.toFixed(1),
+        'text-anchor': 'middle',
+        'dominant-baseline': 'central',
+      });
+      textLayer.appendChild(textElSingle);
+      textSlots.push({
+        textEl: textElSingle,
+        owner: item.el,
+        fallbackChar: item.glyphChar,
+      });
+      continue;
+    }
+
     const isWide = b.width > b.height * 1.15;
     const positions = isWide ? [b.x + b.width * 0.27, b.x + b.width * 0.73] : [b.x + b.width * 0.5];
     const fontSize = isWide
@@ -493,7 +543,7 @@ export function hydrateBrandLogoSvg(container: HTMLElement, rawSvgText: string):
     }
   }
 
-  if (textSlots.length === BRAND_SLOT_CHARS.length) {
+  if (!hasExplicitGlyphs && textSlots.length === BRAND_SLOT_CHARS.length) {
     textSlots.forEach((slot, idx) => {
       slot.fallbackChar = BRAND_SLOT_CHARS[idx] ?? '#';
     });

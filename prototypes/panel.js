@@ -1,4 +1,6 @@
-/* MovieRecord Command Center Prototype & Design System Showroom
+/* MovieRecord Command Center Prototype Shell (Wave 3)
+ * Integrates live-SVG 20-effect Starfield Glitch Logo, Bootstrap 5.3.9 Starfield bridge,
+ * 4-tab Design System Showroom, TreeSize/Baobab Storage Explorer, and Extra Domain Views.
  * Synthetic data only. Zero external requests. Persists studio preferences in localStorage.
  */
 
@@ -26,17 +28,15 @@ const AVATAR_COLORS = {
 const I18N = {
   es: {
     skip: 'Saltar al contenido',
-    studioTitle: 'Estudio UX · Starfield × MovieRecord',
-    studioHide: 'Ocultar controles',
-    studioShow: 'Mostrar controles',
+    accountMenuLabel: 'Menú de mando',
     theme: 'Tema',
     dark: 'Oscuro',
     light: 'Claro',
     system: 'Sistema',
-    scale: 'Escala',
-    standard: 'Standard 1.0',
-    comfy: 'Comfy 0.85',
-    compact: 'Compact 0.70',
+    scale: 'Densidad',
+    standard: 'Standard',
+    comfy: 'Comfy',
+    compact: 'Compact',
     header: 'Header',
     tall: 'Alto',
     short: 'Bajo',
@@ -47,23 +47,28 @@ const I18N = {
     demoBadge: 'DATOS SIMULADOS',
     collapse: 'Contraer menú',
     expand: 'Expandir menú',
-    profile: 'Perfil',
-    logout: 'Cerrar sesión (demo)',
+    profile: 'Mi perfil',
+    logout: 'Cerrar sesión',
+    backToManager: '← Volver al Manager',
     groupOps: 'Operaciones',
-    groupAdmin: 'Administración',
-    groupDesign: 'Sistema',
+    groupAdmin: 'Administración y clientes',
+    groupDesign: 'Sistema de diseño',
     navHome: 'Inicio',
     navJobs: 'Trabajos',
+    navJobDetail: 'Detalle de trabajo',
     navStorage: 'Almacenamiento',
+    navNormalization: 'Normalización',
+    navLibraries: 'Bibliotecas',
     navUsers: 'Usuarios',
-    navProfile: 'Perfil y estilo',
-    navTv: 'Vista Android TV',
+    navProfile: 'Perfil',
+    navTv: 'TV',
+    navKeycloak: 'Login Keycloak',
     navDs: 'Design System',
     homeTitle: 'Centro de mando',
     homeSub: 'Resumen operativo del gestor MovieRecord con datos sintéticos.',
     openSection: 'Abrir sección',
     jobsTitle: 'Centro de trabajos',
-    jobsSub: 'Seguimiento de escaneos, análisis y normalización revisable.',
+    jobsSub: 'Pulsa cualquier fila para abrir el detalle interactivo del trabajo.',
     simulateScan: '+ Simular escaneo',
     searchPlaceholder: 'Buscar trabajo o ubicación…',
     allStates: 'Todos los estados',
@@ -79,18 +84,9 @@ const I18N = {
     stReview: 'Revisar',
     stError: 'Error',
     stDone: 'Finalizado',
-    storageTitle: 'Almacenamiento virtual',
-    storageSub: 'Navegación de solo lectura sobre raíces sintéticas. Ligaduras desactivadas.',
-    roots: 'Raíces',
-    upDir: 'Subir nivel',
-    copyLink: 'Copiar enlace',
-    copied: 'Copiado',
-    colName: 'Nombre',
-    colPath: 'Ruta técnica',
-    colType: 'Tipo',
-    colSize: 'Tamaño',
-    typeDir: 'Carpeta',
-    typeFile: 'Archivo',
+    storageSub: 'Explorador de solo lectura (Tabla, Árbol TreeSizeFree y Mapa de calor Baobab).',
+    normSub: 'Plan Before → After revisable y detección de duplicados.',
+    libSub: 'Constructor tipado, revisiones atómicas y permisos por perfil.',
     usersTitle: 'Usuarios y formularios',
     usersSub: 'Prueba la escala Standard → Comfy → Compact en el formulario multiparámetro.',
     addUser: '+ Nuevo usuario',
@@ -103,7 +99,6 @@ const I18N = {
     active: 'Activo',
     inactive: 'Inactivo',
     edit: 'Editar',
-    view: 'Ver',
     prev: 'Anterior',
     next: 'Siguiente',
     pageOf: (p, t) => `Página ${p} de ${t}`,
@@ -111,6 +106,7 @@ const I18N = {
     save: 'Guardar',
     cancel: 'Cancelar',
     close: 'Cerrar',
+    ok: 'Aceptar',
     profileTitle: 'Perfil y personalización',
     profileSub: 'Preferencias sincronizadas con localStorage (JSONB en usuario en Fase 2).',
     appearanceTitle: 'Apariencia del centro de mando',
@@ -123,38 +119,26 @@ const I18N = {
     kids: 'Infantil',
     fullscreen: 'Pantalla completa',
     tvGuide: 'Usa ← → para navegar y pulsa una ficha para ver el detalle.',
-    dsTitle: 'Showroom de Design System',
-    dsSub: 'Identidad corporativa Starfield × MovieRecord con ratios de contraste en vivo.',
-    dsPalette: 'Paleta semántica y legibilidad de contraste',
-    dsPaletteHint: 'Pulsa cualquier token para copiar su valor hexadecimal actual.',
-    dsGlitchTitle: 'Logo Glitch Starfield · 20 efectos sobre SVG vivo',
-    dsGlitchHint:
-      'Hidrata brand/movierecord.svg en vivo (sin trazados codificados a mano). Pulsa cualquier chip para disparar el efecto.',
-    dsGlitchIdle: 'En espera · Pulsa un efecto para probarlo',
+    dsSub: 'Showroom vivo de 4 pestañas con tokens Starfield × MovieRecord + Bootstrap 5.3.9.',
     glitchFx: 'Glitch FX',
     glitchRandom: 'Aleatorio',
     glitchAuto: 'Auto',
     glitchPlayTitle: 'Lanzar efecto glitch',
-    dsType: 'Jerarquía tipográfica híbrida local',
-    dsLigatures: 'Comparativa de ligaduras en Cascadia Code (rutas, regex e IDs)',
-    dsComponents: 'Componentes estándar y estados',
-    openDialog: 'Abrir diálogo de ejemplo',
+    copied: 'Copiado',
     footerStatus: 'Starfield Command Center · Sintético',
     yearNote: '2026',
   },
   en: {
     skip: 'Skip to content',
-    studioTitle: 'UX Studio · Starfield × MovieRecord',
-    studioHide: 'Hide controls',
-    studioShow: 'Show controls',
+    accountMenuLabel: 'Command menu',
     theme: 'Theme',
     dark: 'Dark',
     light: 'Light',
     system: 'System',
-    scale: 'Scale',
-    standard: 'Standard 1.0',
-    comfy: 'Comfy 0.85',
-    compact: 'Compact 0.70',
+    scale: 'Density',
+    standard: 'Standard',
+    comfy: 'Comfy',
+    compact: 'Compact',
     header: 'Header',
     tall: 'Tall',
     short: 'Short',
@@ -165,23 +149,28 @@ const I18N = {
     demoBadge: 'SYNTHETIC DATA',
     collapse: 'Collapse menu',
     expand: 'Expand menu',
-    profile: 'Profile',
-    logout: 'Sign out (demo)',
+    profile: 'My profile',
+    logout: 'Sign out',
+    backToManager: '← Back to Manager',
     groupOps: 'Operations',
-    groupAdmin: 'Administration',
-    groupDesign: 'System',
+    groupAdmin: 'Administration & clients',
+    groupDesign: 'Design system',
     navHome: 'Home',
     navJobs: 'Jobs',
+    navJobDetail: 'Job detail',
     navStorage: 'Storage',
+    navNormalization: 'Normalization',
+    navLibraries: 'Libraries',
     navUsers: 'Users',
-    navProfile: 'Profile & style',
-    navTv: 'Android TV view',
+    navProfile: 'Profile',
+    navTv: 'TV',
+    navKeycloak: 'Keycloak Login',
     navDs: 'Design System',
     homeTitle: 'Command center',
     homeSub: 'MovieRecord Manager operational summary using synthetic data.',
     openSection: 'Open section',
     jobsTitle: 'Job center',
-    jobsSub: 'Track scans, inspection, and reviewable normalization runs.',
+    jobsSub: 'Click any row to open the interactive job detail view.',
     simulateScan: '+ Simulate scan',
     searchPlaceholder: 'Search job or location…',
     allStates: 'All statuses',
@@ -197,18 +186,9 @@ const I18N = {
     stReview: 'Review',
     stError: 'Error',
     stDone: 'Completed',
-    storageTitle: 'Virtual storage',
-    storageSub: 'Read-only browser over synthetic roots. Font ligatures disabled.',
-    roots: 'Roots',
-    upDir: 'Up directory',
-    copyLink: 'Copy link',
-    copied: 'Copied',
-    colName: 'Name',
-    colPath: 'Technical path',
-    colType: 'Type',
-    colSize: 'Size',
-    typeDir: 'Folder',
-    typeFile: 'File',
+    storageSub: 'Read-only explorer (Table, TreeSizeFree Tree, and Baobab Heatmap).',
+    normSub: 'Reviewable Before → After plan and duplicate detection.',
+    libSub: 'Typed filter builder, atomic revisions, and per-profile grants.',
     usersTitle: 'Users & forms',
     usersSub: 'Test Standard → Comfy → Compact scaling inside the multi-field form grid.',
     addUser: '+ New user',
@@ -221,7 +201,6 @@ const I18N = {
     active: 'Active',
     inactive: 'Inactive',
     edit: 'Edit',
-    view: 'View',
     prev: 'Previous',
     next: 'Next',
     pageOf: (p, t) => `Page ${p} of ${t}`,
@@ -229,6 +208,7 @@ const I18N = {
     save: 'Save',
     cancel: 'Cancel',
     close: 'Close',
+    ok: 'OK',
     profileTitle: 'Profile & customization',
     profileSub: 'Preferences synced with localStorage (user JSONB field in Phase 2).',
     appearanceTitle: 'Command center appearance',
@@ -241,38 +221,26 @@ const I18N = {
     kids: 'Kids',
     fullscreen: 'Fullscreen',
     tvGuide: 'Use ← → to navigate and select a card to preview details.',
-    dsTitle: 'Design System showroom',
-    dsSub: 'Starfield × MovieRecord corporate identity with live contrast readability checks.',
-    dsPalette: 'Semantic palette & contrast readability',
-    dsPaletteHint: 'Click any swatch to copy its computed hex color.',
-    dsGlitchTitle: 'Starfield Glitch Logo · 20 Live-SVG Effects',
-    dsGlitchHint:
-      'Hydrates brand/movierecord.svg live (zero hardcoded paths). Click any chip to trigger the effect.',
-    dsGlitchIdle: 'Idle · Click an effect chip to preview',
+    dsSub: '4-tab living showroom with Starfield × MovieRecord + Bootstrap 5.3.9 tokens.',
     glitchFx: 'Glitch FX',
     glitchRandom: 'Random',
     glitchAuto: 'Auto',
     glitchPlayTitle: 'Launch glitch effect',
-    dsType: 'Hybrid local typography scale',
-    dsLigatures: 'Cascadia Code ligatures check (paths, regex & IDs)',
-    dsComponents: 'Standard components & states',
-    openDialog: 'Open sample dialog',
+    copied: 'Copied',
     footerStatus: 'Starfield Command Center · Synthetic',
     yearNote: '2026',
   },
   ca: {
     skip: 'Salta al contingut',
-    studioTitle: 'Estudi UX · Starfield × MovieRecord',
-    studioHide: 'Amaga controls',
-    studioShow: 'Mostra controls',
+    accountMenuLabel: 'Menú de comandament',
     theme: 'Tema',
     dark: 'Fosc',
     light: 'Clar',
     system: 'Sistema',
-    scale: 'Escala',
-    standard: 'Standard 1.0',
-    comfy: 'Comfy 0.85',
-    compact: 'Compact 0.70',
+    scale: 'Densitat',
+    standard: 'Standard',
+    comfy: 'Comfy',
+    compact: 'Compact',
     header: 'Capçalera',
     tall: 'Alta',
     short: 'Baixa',
@@ -283,23 +251,28 @@ const I18N = {
     demoBadge: 'DADES SIMULADES',
     collapse: 'Contraure menú',
     expand: 'Expandir menú',
-    profile: 'Perfil',
-    logout: 'Tanca sessió (demo)',
+    profile: 'El meu perfil',
+    logout: 'Tanca sessió',
+    backToManager: '← Torna al Manager',
     groupOps: 'Operacions',
-    groupAdmin: 'Administració',
-    groupDesign: 'Sistema',
+    groupAdmin: 'Administració i clients',
+    groupDesign: 'Sistema de disseny',
     navHome: 'Inici',
     navJobs: 'Tasques',
+    navJobDetail: 'Detall de tasca',
     navStorage: 'Emmagatzematge',
+    navNormalization: 'Normalització',
+    navLibraries: 'Biblioteques',
     navUsers: 'Usuaris',
-    navProfile: 'Perfil i estil',
-    navTv: 'Vista Android TV',
+    navProfile: 'Perfil',
+    navTv: 'TV',
+    navKeycloak: 'Login Keycloak',
     navDs: 'Design System',
     homeTitle: 'Centre de comandament',
     homeSub: 'Resum operatiu del gestor MovieRecord amb dades sintètiques.',
     openSection: 'Obre secció',
     jobsTitle: 'Centre de tasques',
-    jobsSub: 'Seguiment d’escanejos, anàlisi i normalització revisable.',
+    jobsSub: 'Prem qualsevol fila per obrir el detall interactiu de la tasca.',
     simulateScan: '+ Simula escaneig',
     searchPlaceholder: 'Cerca tasca o ubicació…',
     allStates: 'Tots els estats',
@@ -315,18 +288,9 @@ const I18N = {
     stReview: 'Revisar',
     stError: 'Error',
     stDone: 'Finalitzat',
-    storageTitle: 'Emmagatzematge virtual',
-    storageSub: 'Navegació de només lectura sobre arrels sintètiques. Lligadures desactivades.',
-    roots: 'Arrels',
-    upDir: 'Puja un nivell',
-    copyLink: 'Copia enllaç',
-    copied: 'Copiat',
-    colName: 'Nom',
-    colPath: 'Ruta tècnica',
-    colType: 'Tipus',
-    colSize: 'Mida',
-    typeDir: 'Carpeta',
-    typeFile: 'Fitxer',
+    storageSub: 'Explorador de només lectura (Taula, Arbre TreeSizeFree i Mapa de calor Baobab).',
+    normSub: 'Pla Before → After revisable i detecció de duplicats.',
+    libSub: 'Constructor tipat, revisions atòmiques i permisos per perfil.',
     usersTitle: 'Usuaris i formularis',
     usersSub: 'Prova l’escala Standard → Comfy → Compact al formulari multiparàmetre.',
     addUser: '+ Nou usuari',
@@ -339,7 +303,6 @@ const I18N = {
     active: 'Actiu',
     inactive: 'Inactiu',
     edit: 'Edita',
-    view: 'Visualitza',
     prev: 'Anterior',
     next: 'Següent',
     pageOf: (p, t) => `Pàgina ${p} de ${t}`,
@@ -347,6 +310,7 @@ const I18N = {
     save: 'Desa',
     cancel: 'Cancel·la',
     close: 'Tanca',
+    ok: 'D’acord',
     profileTitle: 'Perfil i personalització',
     profileSub: 'Preferències sincronitzades amb localStorage (JSONB a l’usuari a la Fase 2).',
     appearanceTitle: 'Aparença del centre de comandament',
@@ -359,22 +323,12 @@ const I18N = {
     kids: 'Infantil',
     fullscreen: 'Pantalla completa',
     tvGuide: 'Fes servir ← → per navegar i selecciona una fitxa.',
-    dsTitle: 'Showroom de Design System',
-    dsSub: 'Identitat corporativa Starfield × MovieRecord amb ràtios de contrast en directe.',
-    dsPalette: 'Paleta semàntica i llegibilitat de contrast',
-    dsPaletteHint: 'Prem qualsevol color per copiar el seu valor hexadecimal.',
-    dsGlitchTitle: 'Logo Glitch Starfield · 20 efectes sobre SVG viu',
-    dsGlitchHint:
-      'Hidrata brand/movierecord.svg en directe (sense traçats codificats a mà). Prem qualsevol xip per llançar l’efecte.',
-    dsGlitchIdle: 'En espera · Prem un efecte per provar-lo',
+    dsSub: 'Showroom viu de 4 pestanyes amb tokens Starfield × MovieRecord + Bootstrap 5.3.9.',
     glitchFx: 'Glitch FX',
     glitchRandom: 'Aleatori',
     glitchAuto: 'Auto',
     glitchPlayTitle: 'Llança efecte glitch',
-    dsType: 'Jerarquia tipogràfica híbrida local',
-    dsLigatures: 'Comparativa de lligadures a Cascadia Code (rutes, regex i IDs)',
-    dsComponents: 'Components estàndard i estats',
-    openDialog: 'Obre diàleg d’exemple',
+    copied: 'Copiat',
     footerStatus: 'Starfield Command Center · Sintètic',
     yearNote: '2026',
   },
@@ -384,113 +338,34 @@ const ICONS = {
   menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>',
   jobs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h4l3-8 4 16 2-8h3"/></svg>',
+  jobDetail:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6M7 17h4"/></svg>',
   storage:
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><path d="M7 7h.01M7 17h.01"/></svg>',
+  normalization:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M14 4l3 3-3 3M20 17H10M10 14l-3 3 3 3"/></svg>',
+  libraries:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h4v14H4zM10 5h4v14h-4zM16 5l4 1-2.5 13-4-1z"/></svg>',
   users:
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c3 .2 6 2 6 5.5"/></svg>',
   profile:
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg>',
   tv: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
   palette:
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/><circle cx="14.5" cy="14.5" r="1.2"/></svg>',
-  folder:
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h6l2 2h10v11H3z"/></svg>',
-  file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg>',
-  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
   logout:
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 17l5-5-5-5M15 12H3M14 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5"/></svg>',
 };
 
 const jobs = [
-  { id: 248, name: 'Incremental scan', loc: 'Películas', status: 'running', pct: 74 },
-  { id: 247, name: 'Audio track audit', loc: 'Anime', status: 'running', pct: 39 },
-  { id: 246, name: 'Duplicate detection', loc: 'Series', status: 'queued', pct: 0 },
-  { id: 245, name: 'Publish library rev-14', loc: 'Familia', status: 'queued', pct: 0 },
-  { id: 244, name: 'Normalize release titles', loc: 'Documentales', status: 'review', pct: 85 },
-  { id: 243, name: 'Read sidecar metadata', loc: 'NAS · Archive', status: 'error', pct: 21 },
-  { id: 242, name: 'Refresh poster cache', loc: 'Anime', status: 'done', pct: 100 },
-];
-
-const storageRoots = [
-  {
-    id: 'root-main',
-    label: 'Synthetic Media Pool A',
-    path: 'vol://media-a',
-    entries: {
-      '': [
-        { name: 'Películas', path: 'Películas', type: 'dir', size: '—' },
-        { name: 'Series', path: 'Series', type: 'dir', size: '—' },
-        { name: 'Anime', path: 'Anime', type: 'dir', size: '—' },
-      ],
-      Películas: [
-        {
-          name: 'Luz Polar (2025) [1080p].mkv',
-          path: 'Películas/Luz Polar (2025) [1080p].mkv',
-          type: 'file',
-          size: '4.2 GB',
-        },
-        {
-          name: 'Marea Azul (2024) [2160p].mkv',
-          path: 'Películas/Marea Azul (2024) [2160p].mkv',
-          type: 'file',
-          size: '11.8 GB',
-        },
-      ],
-      Series: [
-        { name: 'Horizonte Norte', path: 'Series/Horizonte Norte', type: 'dir', size: '—' },
-        { name: 'series-index.nfo', path: 'Series/series-index.nfo', type: 'file', size: '4.1 KB' },
-      ],
-      'Series/Horizonte Norte': [
-        {
-          name: 'S01E01 - Signal.mkv',
-          path: 'Series/Horizonte Norte/S01E01 - Signal.mkv',
-          type: 'file',
-          size: '1.6 GB',
-        },
-        {
-          name: 'S01E02 - Echo.mkv',
-          path: 'Series/Horizonte Norte/S01E02 - Echo.mkv',
-          type: 'file',
-          size: '1.5 GB',
-        },
-      ],
-      Anime: [
-        { name: 'Kimetsu no Yaiba', path: 'Anime/Kimetsu no Yaiba', type: 'dir', size: '—' },
-        { name: 'One Piece', path: 'Anime/One Piece', type: 'dir', size: '—' },
-      ],
-      'Anime/Kimetsu no Yaiba': [
-        {
-          name: 'EP01 [Dual-Subs].mkv',
-          path: 'Anime/Kimetsu no Yaiba/EP01 [Dual-Subs].mkv',
-          type: 'file',
-          size: '940 MB',
-        },
-      ],
-      'Anime/One Piece': [
-        {
-          name: 'EP001 [1080p].mkv',
-          path: 'Anime/One Piece/EP001 [1080p].mkv',
-          type: 'file',
-          size: '820 MB',
-        },
-      ],
-    },
-  },
-  {
-    id: 'root-backup',
-    label: 'Staging Reserve (Mock)',
-    path: 'vol://staging-b',
-    entries: {
-      '': [
-        {
-          name: 'verify-manifest.json',
-          path: 'verify-manifest.json',
-          type: 'file',
-          size: '12.4 KB',
-        },
-      ],
-    },
-  },
+  { id: 2048, name: 'Incremental scan', loc: 'Películas', status: 'running', pct: 74 },
+  { id: 2047, name: 'Audio track audit', loc: 'Anime', status: 'running', pct: 39 },
+  { id: 2046, name: 'Duplicate detection', loc: 'Series', status: 'queued', pct: 0 },
+  { id: 2045, name: 'Publish library rev-14', loc: 'Familia', status: 'queued', pct: 0 },
+  { id: 2044, name: 'Normalize release titles', loc: 'Documentales', status: 'review', pct: 85 },
+  { id: 2043, name: 'Read sidecar metadata', loc: 'NAS · Archive', status: 'error', pct: 21 },
+  { id: 2042, name: 'Refresh poster cache', loc: 'Anime', status: 'done', pct: 100 },
 ];
 
 const usersData = [
@@ -532,29 +407,23 @@ const tvFilms = [
   },
 ];
 
-const TOKEN_SWATCHES = [
-  { token: '--mr-bg', name: 'Canvas / bg', against: '--mr-text' },
-  { token: '--mr-surface', name: 'Surface / panel', against: '--mr-text' },
-  { token: '--mr-surface-raised', name: 'Raised surface', against: '--mr-text' },
-  { token: '--mr-header-bg', name: 'Header bg', against: '--mr-text' },
-  { token: '--mr-sidebar-bg', name: 'Sidebar bg', against: '--mr-text' },
-  { token: '--mr-border', name: 'Border hairline', against: null },
-  { token: '--mr-border-strong', name: 'Border strong', against: null },
-  { token: '--mr-text', name: 'Primary text', against: '--mr-surface' },
-  { token: '--mr-text-muted', name: 'Muted text (AA)', against: '--mr-surface' },
-  { token: '--mr-accent', name: 'Accent primary', against: '--mr-ink' },
-  { token: '--mr-accent-secondary', name: 'Accent cyan', against: '--mr-surface' },
-  { token: '--mr-info', name: 'Info', against: '--mr-surface' },
-  { token: '--mr-warn', name: 'Warning', against: '--mr-surface' },
-  { token: '--mr-error', name: 'Error', against: '--mr-surface' },
-  { token: '--mr-success', name: 'Success', against: '--mr-surface' },
-  { token: '--mr-focus', name: 'Focus ring', against: '--mr-surface' },
-];
-
 const ALLOWED_THEMES = new Set(['dark', 'light', 'system']);
 const ALLOWED_DENSITIES = new Set(['standard', 'comfy', 'compact']);
 const ALLOWED_HEADERS = new Set(['tall', 'short']);
 const ALLOWED_LANGS = new Set(['es', 'en', 'ca']);
+
+const EXTRA_VIEW_IDS = new Set(['job-detail', 'normalization', 'libraries', 'keycloak-login']);
+
+const systemLightMql =
+  typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-color-scheme: light)')
+    : null;
+
+function resolveEffectiveTheme(themePref) {
+  if (themePref === 'light') return 'light';
+  if (themePref === 'dark') return 'dark';
+  return systemLightMql && systemLightMql.matches ? 'light' : 'dark';
+}
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -616,24 +485,24 @@ function loadPrefs() {
 }
 
 function savePrefs() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state.prefs));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.prefs));
+  } catch {
+    // ignore storage quota errors
+  }
 }
 
 const state = {
   prefs: loadPrefs(),
   view: 'home',
-  studioOpen: true,
   menuOpen: false,
-  mobileMenuOpen: false,
   jobQuery: '',
   jobStatus: 'all',
-  storageRootId: null,
-  storagePath: '',
-  usersPage: 0,
+  selectedJobId: 2048,
+  dsTab: 'foundations',
   tvProfile: 'adult',
   tvIndex: 0,
   scrolled: false,
-  copiedMsg: '',
   activeUser: null,
   glitchSelected: 'random',
   glitchAuto: true,
@@ -641,6 +510,7 @@ const state = {
 
 let headerLogoController = null;
 let heroLogoController = null;
+let lastOffcanvasOpener = null;
 
 const $ = (id) => document.getElementById(id);
 const t = () => I18N[state.prefs.language] || I18N.es;
@@ -661,37 +531,10 @@ function statusInfo(status) {
   }
 }
 
-/* ---------- Contrast Ratio Math ---------- */
-function parseHex(color) {
-  const hex = color.trim().replace('#', '');
-  if (/^[0-9a-f]{3}$/i.test(hex)) {
-    return [0, 1, 2].map((i) => parseInt(hex[i] + hex[i], 16));
-  }
-  if (/^[0-9a-f]{6}$/i.test(hex)) {
-    return [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  }
-  const m = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-  return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : [0, 0, 0];
-}
-
-function luminance([r, g, b]) {
-  const toLinear = (c) => {
-    const s = c / 255;
-    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
-}
-
-function contrastRatio(c1, c2) {
-  const l1 = luminance(parseHex(c1));
-  const l2 = luminance(parseHex(c2));
-  const [hi, lo] = l1 > l2 ? [l1, l2] : [l2, l1];
-  return (hi + 0.05) / (lo + 0.05);
-}
-
 function applyPrefs() {
   const root = document.documentElement;
   root.dataset.theme = state.prefs.theme;
+  root.dataset.bsTheme = resolveEffectiveTheme(state.prefs.theme);
   root.dataset.density = state.prefs.density;
   root.dataset.headerSize = state.prefs.headerSize;
   root.lang = state.prefs.language;
@@ -699,113 +542,438 @@ function applyPrefs() {
   const workspace = $('workspace');
   workspace.classList.toggle('sidebar-collapsed', state.prefs.sidebarCollapsed);
 
-  const header = $('site-header');
-  header.classList.toggle(
-    'is-shrunk',
-    state.prefs.headerSize === 'tall' && state.prefs.headerScrollShrink && state.scrolled,
-  );
+  const isShrunk =
+    state.prefs.headerSize === 'tall' && state.prefs.headerScrollShrink && state.scrolled;
+  root.classList.toggle('header-shrunk', isShrunk);
+  $('site-header').classList.toggle('is-shrunk', isShrunk);
+
+  const isAuth = state.view === 'keycloak-login';
+  document.body.classList.toggle('is-auth-view', isAuth);
+  const kcBar = $('kc-return-bar');
+  if (kcBar) kcBar.hidden = !isAuth;
 
   savePrefs();
   updateTelemetry();
 }
 
-function updateTelemetry() {
+function getTelemetryText() {
   const styles = getComputedStyle(document.documentElement);
-  const scale = styles.getPropertyValue('--density-scale').trim();
-  const baseFont = getComputedStyle(document.body).fontSize;
-  const headerH = `${Math.round($('site-header').getBoundingClientRect().height)}px`;
-  const fieldMin = Math.round(parseFloat(styles.getPropertyValue('--mr-field-min-width')) || 0);
-  const ctrlH = Math.round(parseFloat(styles.getPropertyValue('--mr-control-height')) || 0);
-  $('studio-telemetry').textContent =
-    `scale=${scale} · font=${baseFont} · ctrl=${ctrlH}px · field≥${fieldMin}px · hdr=${headerH}`;
+  const scale = styles.getPropertyValue('--density-scale').trim() || '1';
+  const effectiveTheme = resolveEffectiveTheme(state.prefs.theme);
+  const headerMode =
+    state.prefs.headerSize === 'tall' && state.prefs.headerScrollShrink && state.scrolled
+      ? 'tall→shrunk'
+      : state.prefs.headerSize;
+  return `${scale} · ${state.prefs.theme}${state.prefs.theme === 'system' ? `(${effectiveTheme})` : ''} · ${headerMode}`;
+}
+
+function updateTelemetry() {
+  const el = $('menu-telemetry');
+  if (el) {
+    el.textContent = getTelemetryText();
+  }
 }
 
 function setPref(key, value) {
+  if (key === 'theme' && !ALLOWED_THEMES.has(value)) return;
+  if (key === 'density' && !ALLOWED_DENSITIES.has(value)) return;
+  if (key === 'headerSize' && !ALLOWED_HEADERS.has(value)) return;
+  if (key === 'language' && !ALLOWED_LANGS.has(value)) return;
+  if (key === 'avatar' && !Object.hasOwn(AVATAR_COLORS, value)) return;
+
   state.prefs[key] = value;
+  const activeId = document.activeElement?.id || null;
+  const activeMenuBtn = document.activeElement?.closest?.('[data-menu-pref]');
+  const activeMenuKey = activeMenuBtn?.dataset.menuPref || null;
+  const activeMenuVal = activeMenuBtn?.dataset.val || null;
+
   applyPrefs();
   renderAll();
+
+  if (state.menuOpen) {
+    if (activeId && $(activeId)) {
+      $(activeId).focus();
+    } else if (activeMenuKey && activeMenuVal) {
+      $('account-menu')
+        ?.querySelector(`[data-menu-pref="${activeMenuKey}"][data-val="${activeMenuVal}"]`)
+        ?.focus();
+    }
+  }
 }
 
-function renderStudioBar() {
-  const dict = t();
-  $('studio-title').textContent = dict.studioTitle;
-  $('studio-toggle').textContent = state.studioOpen ? dict.studioHide : dict.studioShow;
-  $('studio-toggle').setAttribute('aria-expanded', String(state.studioOpen));
-  $('studio-controls').hidden = !state.studioOpen;
+/* ---------- Reusable Shell Context for Feature Modules ---------- */
+function copyText(text) {
+  const str = String(text ?? '');
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    return navigator.clipboard.writeText(str).catch(() => fallbackCopy(str));
+  }
+  return Promise.resolve(fallbackCopy(str));
+}
 
-  const btn = (key, val, label) =>
-    `<button type="button" class="studio-btn" data-pref="${key}" data-val="${val}" aria-pressed="${state.prefs[key] === val}">${label}</button>`;
+function fallbackCopy(str) {
+  const ta = document.createElement('textarea');
+  ta.value = str;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+  } catch {
+    // ignore
+  }
+  document.body.removeChild(ta);
+}
+
+function showToast(opts) {
+  const stack = $('mr-toast-stack');
+  if (!stack) return;
+  const toneRaw = String((opts && opts.tone) || 'info').toLowerCase();
+  const tone =
+    toneRaw === 'warning'
+      ? 'warn'
+      : toneRaw === 'danger'
+        ? 'error'
+        : ['success', 'info', 'warn', 'error'].includes(toneRaw)
+          ? toneRaw
+          : 'info';
+  const glyphs = { success: '✓', info: 'ℹ', warn: '▲', error: '✕' };
+  const title = (opts && opts.title) || 'MovieRecord';
+  const message = (opts && opts.message) || '';
+  const durationMs = (opts && Number(opts.durationMs)) || 4000;
+
+  // Keep stack compact (max 5 visible toasts)
+  while (stack.children.length >= 5) {
+    stack.firstElementChild.remove();
+  }
+
+  const el = document.createElement('div');
+  el.className = `toast show mr-toast mr-toast--${tone}`;
+  el.setAttribute('role', tone === 'error' ? 'alert' : 'status');
+  el.innerHTML = `
+    <div class="toast-header">
+      <span class="mr-toast__glyph" aria-hidden="true">${glyphs[tone]}</span>
+      <strong class="me-auto">${escapeHtml(title)}</strong>
+      <button type="button" class="btn-close" aria-label="${escapeHtml(t().close)}"></button>
+    </div>
+    ${message ? `<div class="toast-body">${escapeHtml(message)}</div>` : ''}
+  `;
+
+  const removeToast = () => {
+    if (!el.isConnected) return;
+    el.classList.remove('show');
+    el.remove();
+  };
+
+  el.querySelector('.btn-close').addEventListener('click', removeToast);
+  stack.appendChild(el);
+  announce(`${title}: ${message}`);
+  if (durationMs > 0) {
+    setTimeout(removeToast, durationMs);
+  }
+}
+
+function openModal(opts) {
+  const dict = t();
+  const dlg = $('sample-dialog');
+  if (!dlg) return;
+  $('dialog-form').hidden = true;
+  $('dialog-custom').hidden = false;
+  $('dialog-title').textContent = (opts && opts.title) || 'MovieRecord';
+  $('dialog-custom-body').innerHTML = (opts && opts.body) || '';
+  const footer = $('dialog-custom-footer');
+  if (opts && typeof opts.footer === 'string') {
+    footer.innerHTML = opts.footer;
+  } else {
+    footer.innerHTML = `<button type="button" class="btn btn--primary btn--sm" id="dialog-custom-ok">${escapeHtml(dict.ok)}</button>`;
+    $('dialog-custom-ok').onclick = () => dlg.close();
+  }
+  if (!dlg.open) dlg.showModal();
+}
+
+function openDialog(user) {
+  const dict = t();
+  state.activeUser = user;
+  const dlg = $('sample-dialog');
+  if (!dlg) return;
+  $('dialog-custom').hidden = true;
+  $('dialog-form').hidden = false;
+  $('dialog-title').textContent = user ? `${dict.edit}: ${user.name}` : dict.addUser;
+  $('dialog-username').value = user ? user.username : '';
+  $('dialog-name').value = user ? user.name : '';
+  $('dialog-role').value = user ? user.role : 'Member';
+  $('dialog-active').checked = user ? user.active : true;
+  $('dialog-cancel').textContent = dict.cancel;
+  $('dialog-save').textContent = dict.save;
+  if (!dlg.open) dlg.showModal();
+}
+
+function openOffcanvas(opts) {
+  const el = $('sample-offcanvas');
+  const backdrop = $('sample-offcanvas-backdrop');
+  if (!el || !backdrop) return;
+  lastOffcanvasOpener =
+    document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  $('sample-offcanvas-title').textContent = (opts && opts.title) || 'Inspector';
+  $('sample-offcanvas-body').innerHTML = (opts && opts.body) || '';
+  backdrop.hidden = false;
+  el.setAttribute('aria-hidden', 'false');
+  requestAnimationFrame(() => {
+    backdrop.classList.add('show');
+    el.classList.add('show');
+    $('sample-offcanvas-close')?.focus();
+  });
+}
+
+function closeOffcanvas() {
+  const el = $('sample-offcanvas');
+  const backdrop = $('sample-offcanvas-backdrop');
+  if (!el || !backdrop || !el.classList.contains('show')) return;
+  el.classList.remove('show');
+  backdrop.classList.remove('show');
+  el.setAttribute('aria-hidden', 'true');
+  setTimeout(() => {
+    if (!el.classList.contains('show')) backdrop.hidden = true;
+  }, 240);
+  if (lastOffcanvasOpener && lastOffcanvasOpener.isConnected) {
+    lastOffcanvasOpener.focus();
+  }
+  lastOffcanvasOpener = null;
+}
+
+function disposeHeroGlitch() {
+  if (heroLogoController) {
+    if (typeof heroLogoController.destroy === 'function') {
+      heroLogoController.destroy();
+    }
+    heroLogoController = null;
+  }
+}
+
+function mountGlitchHero(containerEl, statusEl) {
+  disposeHeroGlitch();
+  if (!containerEl || !window.MovieRecordLogoGlitch) return null;
+  const fallbackImg = containerEl.querySelector('img');
+  if (fallbackImg) attachImageFallback(fallbackImg, '../brand/movierecord.svg');
+  heroLogoController = window.MovieRecordLogoGlitch.mount(containerEl, {
+    autoPlay: false,
+    onStatusChange: (fx) => {
+      const target = statusEl || $('ds-glitch-readout');
+      if (target) {
+        target.textContent = fx ? `[ ${fx.label} ] · ${fx.family}` : 'Ready';
+      }
+    },
+  });
+  return heroLogoController;
+}
+
+const ctxState = {
+  get theme() {
+    return state.prefs.theme;
+  },
+  get density() {
+    return state.prefs.density;
+  },
+  get headerSize() {
+    return state.prefs.headerSize;
+  },
+  get headerScrollShrink() {
+    return state.prefs.headerScrollShrink;
+  },
+  get sidebarCollapsed() {
+    return state.prefs.sidebarCollapsed;
+  },
+  get language() {
+    return state.prefs.language;
+  },
+  get avatar() {
+    return state.prefs.avatar;
+  },
+  get view() {
+    return state.view;
+  },
+  get dsTab() {
+    return state.dsTab;
+  },
+  set dsTab(value) {
+    state.dsTab = value;
+  },
+  get selectedJobId() {
+    return state.selectedJobId;
+  },
+};
+
+function createCtx() {
+  return {
+    state: ctxState,
+    t,
+    escapeHtml,
+    renderBreadcrumbs,
+    onPrefChange: (key, value) => setPref(key, value),
+    navigate,
+    openModal,
+    openOffcanvas,
+    showToast,
+    copyText,
+    mountGlitchHero,
+  };
+}
+
+/* ---------- Header, Avatar Command Menu & Footer ---------- */
+function renderAccountMenu() {
+  const dict = t();
+  const menu = $('account-menu');
+  if (!menu) return;
+  menu.hidden = !state.menuOpen;
+  menu.setAttribute('aria-label', dict.accountMenuLabel);
+
+  const segBtn = (key, val, label) =>
+    `<button type="button" class="account-menu__seg-btn" data-menu-pref="${key}" data-val="${val}" aria-pressed="${state.prefs[key] === val}">${escapeHtml(label)}</button>`;
 
   const glitchApi = window.MovieRecordLogoGlitch;
   const glitchOptions = glitchApi
     ? [
-        `<option value="random" ${state.glitchSelected === 'random' ? 'selected' : ''}>${dict.glitchRandom}</option>`,
+        `<option value="random"${state.glitchSelected === 'random' ? ' selected' : ''}>${escapeHtml(dict.glitchRandom)}</option>`,
         ...glitchApi.EFFECTS.map(
           (fx) =>
-            `<option value="${fx.id}" ${state.glitchSelected === fx.id ? 'selected' : ''}>${escapeHtml(fx.label)}</option>`,
+            `<option value="${escapeHtml(fx.id)}"${state.glitchSelected === fx.id ? ' selected' : ''}>${escapeHtml(fx.label)}</option>`,
         ),
       ].join('')
     : '';
 
-  $('studio-controls').innerHTML = `
-    <div class="studio-group"><span class="studio-label">${dict.theme}</span>
-      ${btn('theme', 'dark', dict.dark)}
-      ${btn('theme', 'light', dict.light)}
-      ${btn('theme', 'system', dict.system)}
+  menu.innerHTML = `
+    <div class="account-menu__header">
+      <span class="account-menu__identity">
+        <span class="account-menu__dot" aria-hidden="true"></span>
+        <span class="account-menu__name">${escapeHtml(dict.accountMenuLabel)} · ${escapeHtml(state.prefs.avatar)}</span>
+      </span>
     </div>
-    <div class="studio-group"><span class="studio-label">${dict.scale}</span>
-      ${btn('density', 'standard', dict.standard)}
-      ${btn('density', 'comfy', dict.comfy)}
-      ${btn('density', 'compact', dict.compact)}
+
+    <div class="account-menu__section">
+      <span class="account-menu__label">${escapeHtml(dict.theme)}</span>
+      <div class="account-menu__seg" role="group" aria-label="${escapeHtml(dict.theme)}">
+        ${segBtn('theme', 'dark', dict.dark)}
+        ${segBtn('theme', 'light', dict.light)}
+        ${segBtn('theme', 'system', dict.system)}
+      </div>
     </div>
-    <div class="studio-group"><span class="studio-label">${dict.header}</span>
-      ${btn('headerSize', 'tall', dict.tall)}
-      ${btn('headerSize', 'short', dict.short)}
-      <label class="studio-check"><input type="checkbox" id="chk-shrink" ${state.prefs.headerScrollShrink ? 'checked' : ''} /> ${dict.shrink}</label>
+
+    <div class="account-menu__section">
+      <span class="account-menu__label">${escapeHtml(dict.scale)}</span>
+      <div class="account-menu__seg" role="group" aria-label="${escapeHtml(dict.scale)}">
+        ${segBtn('density', 'standard', dict.standard)}
+        ${segBtn('density', 'comfy', dict.comfy)}
+        ${segBtn('density', 'compact', dict.compact)}
+      </div>
     </div>
-    <div class="studio-group"><span class="studio-label">${dict.lang}</span>
-      ${btn('language', 'es', 'ES')}
-      ${btn('language', 'en', 'EN')}
-      ${btn('language', 'ca', 'CA')}
+
+    <div class="account-menu__section">
+      <span class="account-menu__label">${escapeHtml(dict.header)}</span>
+      <div class="account-menu__seg" role="group" aria-label="${escapeHtml(dict.header)}">
+        ${segBtn('headerSize', 'tall', dict.tall)}
+        ${segBtn('headerSize', 'short', dict.short)}
+      </div>
+      <label class="account-menu__check">
+        <input type="checkbox" id="menu-chk-shrink"${state.prefs.headerScrollShrink ? ' checked' : ''} />
+        <span>${escapeHtml(dict.shrink)}</span>
+      </label>
     </div>
+
+    <div class="account-menu__section">
+      <label class="account-menu__label" for="menu-lang-select">${escapeHtml(dict.lang)}</label>
+      <select id="menu-lang-select" class="account-menu__select">
+        <option value="es"${state.prefs.language === 'es' ? ' selected' : ''}>Español (es)</option>
+        <option value="en"${state.prefs.language === 'en' ? ' selected' : ''}>English (en)</option>
+        <option value="ca"${state.prefs.language === 'ca' ? ' selected' : ''}>Català (ca)</option>
+      </select>
+    </div>
+
     ${
       glitchApi
-        ? `<div class="studio-group"><span class="studio-label">${dict.glitchFx}</span>
-            <select id="studio-glitch-select" class="studio-select" aria-label="${dict.glitchFx}">${glitchOptions}</select>
-            <button type="button" class="studio-btn" id="studio-glitch-launch" title="${dict.glitchPlayTitle}" aria-label="${dict.glitchPlayTitle}">▶</button>
-            <label class="studio-check"><input type="checkbox" id="chk-glitch-auto" ${state.glitchAuto ? 'checked' : ''} /> ${dict.glitchAuto}</label>
+        ? `<div class="account-menu__section">
+            <label class="account-menu__label" for="menu-glitch-select">${escapeHtml(dict.glitchFx)}</label>
+            <div class="account-menu__row">
+              <select id="menu-glitch-select" class="account-menu__select">${glitchOptions}</select>
+              <button type="button" class="account-menu__play-btn" id="menu-glitch-launch" title="${escapeHtml(dict.glitchPlayTitle)}" aria-label="${escapeHtml(dict.glitchPlayTitle)}">▶</button>
+            </div>
+            <label class="account-menu__check">
+              <input type="checkbox" id="menu-chk-glitch-auto"${state.glitchAuto ? ' checked' : ''} />
+              <span>${escapeHtml(dict.glitchAuto)}</span>
+            </label>
           </div>`
         : ''
     }
-    <span class="studio-telemetry" id="studio-telemetry"></span>
+
+    <div class="account-menu__telemetry" id="menu-telemetry">${escapeHtml(getTelemetryText())}</div>
+
+    <div class="account-menu__actions">
+      <button type="button" class="account-menu__item" id="menu-profile">
+        ${ICONS.profile.replace('<svg', '<svg width="15" height="15"')}
+        <span>${escapeHtml(dict.profile)}</span>
+      </button>
+      <button type="button" class="account-menu__item" id="menu-ds">
+        ${ICONS.palette.replace('<svg', '<svg width="15" height="15"')}
+        <span>${escapeHtml(dict.navDs)}</span>
+      </button>
+      <button type="button" class="account-menu__item account-menu__item--danger" id="menu-logout">
+        ${ICONS.logout.replace('<svg', '<svg width="15" height="15"')}
+        <span>${escapeHtml(dict.logout)}</span>
+      </button>
+    </div>
   `;
 
-  $('studio-controls')
-    .querySelectorAll('[data-pref]')
-    .forEach((el) => {
-      el.onclick = () => setPref(el.dataset.pref, el.dataset.val);
+  menu.querySelectorAll('[data-menu-pref]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setPref(el.dataset.menuPref, el.dataset.val);
     });
-  $('chk-shrink').onchange = (e) => setPref('headerScrollShrink', e.target.checked);
-  const glitchSelect = $('studio-glitch-select');
-  const glitchLaunch = $('studio-glitch-launch');
-  const glitchAuto = $('chk-glitch-auto');
+  });
+
+  const chkShrink = $('menu-chk-shrink');
+  if (chkShrink) {
+    chkShrink.addEventListener('change', (e) => {
+      e.stopPropagation();
+      setPref('headerScrollShrink', e.target.checked);
+    });
+  }
+
+  const langSelect = $('menu-lang-select');
+  if (langSelect) {
+    langSelect.addEventListener('change', (e) => {
+      e.stopPropagation();
+      setPref('language', e.target.value);
+    });
+  }
+
+  const glitchSelect = $('menu-glitch-select');
   if (glitchSelect) {
-    glitchSelect.onchange = (e) => {
+    glitchSelect.addEventListener('change', (e) => {
+      e.stopPropagation();
       state.glitchSelected = e.target.value;
-    };
+    });
   }
+
+  const glitchLaunch = $('menu-glitch-launch');
   if (glitchLaunch) {
-    glitchLaunch.onclick = () => {
+    glitchLaunch.addEventListener('click', (e) => {
+      e.stopPropagation();
       headerLogoController?.trigger(state.glitchSelected);
-    };
+    });
   }
+
+  const glitchAuto = $('menu-chk-glitch-auto');
   if (glitchAuto) {
-    glitchAuto.onchange = (e) => {
+    glitchAuto.addEventListener('change', (e) => {
+      e.stopPropagation();
       state.glitchAuto = e.target.checked;
       headerLogoController?.setAutoPlay(state.glitchAuto);
-    };
+    });
   }
-  updateTelemetry();
+
+  $('menu-profile').addEventListener('click', () => navigate('profile'));
+  $('menu-ds').addEventListener('click', () => navigate('design-system'));
+  $('menu-logout').addEventListener('click', () => navigate('keycloak-login'));
 }
 
 function renderHeaderAndFooter() {
@@ -817,26 +985,20 @@ function renderHeaderAndFooter() {
   $('avatar-trigger').style.background = AVATAR_COLORS[state.prefs.avatar] || '#006844';
   $('avatar-trigger').style.color = '#ffffff';
   $('avatar-trigger').textContent = state.prefs.avatar.slice(-2);
+  $('avatar-trigger').setAttribute('aria-label', dict.accountMenuLabel);
   $('avatar-trigger').setAttribute('aria-expanded', String(state.menuOpen));
-  $('account-menu').hidden = !state.menuOpen;
-  $('account-menu').innerHTML = `
-    <button type="button" role="menuitem" id="menu-profile">${ICONS.profile.replace('<svg', '<svg width="15" height="15"')} <span>${dict.profile}</span></button>
-    <button type="button" role="menuitem" id="menu-logout">${ICONS.logout.replace('<svg', '<svg width="15" height="15"')} <span>${dict.logout}</span></button>
-  `;
-  $('menu-profile').onclick = () => navigate('profile');
-  $('menu-logout').onclick = () => {
-    state.menuOpen = false;
-    renderHeaderAndFooter();
-  };
+  renderAccountMenu();
+
+  const kcBtn = $('kc-return-btn');
+  if (kcBtn) kcBtn.textContent = dict.backToManager;
+
   $('footer-copy').innerHTML =
-    `© ${dict.yearNote} <strong>MovieRecord</strong> · ${dict.footerStatus}`;
+    `© ${dict.yearNote} <strong>MovieRecord</strong> · ${escapeHtml(dict.footerStatus)}`;
 }
 
 function renderSidebar() {
   const dict = t();
   const sidebar = $('sidebar');
-  sidebar.classList.toggle('mobile-open', state.mobileMenuOpen);
-  $('mobile-menu-btn').setAttribute('aria-expanded', String(state.mobileMenuOpen));
 
   const groups = [
     {
@@ -844,7 +1006,10 @@ function renderSidebar() {
       items: [
         { id: 'home', label: dict.navHome, icon: 'home' },
         { id: 'jobs', label: dict.navJobs, icon: 'jobs' },
+        { id: 'job-detail', label: dict.navJobDetail, icon: 'jobDetail' },
         { id: 'storage', label: dict.navStorage, icon: 'storage' },
+        { id: 'normalization', label: dict.navNormalization, icon: 'normalization' },
+        { id: 'libraries', label: dict.navLibraries, icon: 'libraries' },
       ],
     },
     {
@@ -853,6 +1018,7 @@ function renderSidebar() {
         { id: 'users', label: dict.navUsers, icon: 'users' },
         { id: 'profile', label: dict.navProfile, icon: 'profile' },
         { id: 'tv', label: dict.navTv, icon: 'tv' },
+        { id: 'keycloak-login', label: dict.navKeycloak, icon: 'lock' },
       ],
     },
     {
@@ -862,24 +1028,24 @@ function renderSidebar() {
   ];
 
   sidebar.innerHTML = `
-    <button type="button" class="sidebar-toggle" id="sidebar-collapse-btn" aria-expanded="${!state.prefs.sidebarCollapsed}" title="${state.prefs.sidebarCollapsed ? dict.expand : dict.collapse}">
+    <button type="button" class="sidebar-toggle" id="sidebar-collapse-btn" aria-expanded="${!state.prefs.sidebarCollapsed}" title="${escapeHtml(state.prefs.sidebarCollapsed ? dict.expand : dict.collapse)}">
       <span class="nav-icon">${ICONS.menu}</span>
-      <span class="nav-label">${state.prefs.sidebarCollapsed ? dict.expand : dict.collapse}</span>
+      <span class="nav-label">${escapeHtml(state.prefs.sidebarCollapsed ? dict.expand : dict.collapse)}</span>
     </button>
     ${groups
       .map(
         (g) => `
       <details class="nav-group" open>
-        <summary>${g.title}</summary>
+        <summary>${escapeHtml(g.title)}</summary>
         <div class="nav-list">
           ${g.items
             .map(
               (item) => `
             <button type="button" class="nav-item ${state.view === item.id ? 'active' : ''}"
-              data-nav="${item.id}" title="${state.prefs.sidebarCollapsed ? item.label : ''}"
+              data-nav="${item.id}" title="${escapeHtml(state.prefs.sidebarCollapsed ? item.label : '')}"
               ${state.view === item.id ? 'aria-current="page"' : ''}>
               <span class="nav-icon">${ICONS[item.icon]}</span>
-              <span class="nav-label">${item.label}</span>
+              <span class="nav-label">${escapeHtml(item.label)}</span>
             </button>`,
             )
             .join('')}
@@ -899,42 +1065,51 @@ function renderSidebar() {
 function navigate(view) {
   state.view = view;
   state.menuOpen = false;
-  state.mobileMenuOpen = false;
+  closeOffcanvas();
+  applyPrefs();
   renderAll();
   $('main-content').focus({ preventScroll: true });
 }
 
-function renderBreadcrumbs() {
+function renderBreadcrumbs(customItems) {
   const dict = t();
-  const labels = {
-    home: dict.navHome,
-    jobs: dict.navJobs,
-    storage: dict.navStorage,
-    users: dict.navUsers,
-    profile: dict.navProfile,
-    tv: dict.navTv,
-    'design-system': dict.navDs,
-  };
-  const parts = [{ label: 'MovieRecord', action: () => navigate('home') }];
-  if (state.view === 'home') {
-    parts.push({ label: labels.home, current: true });
+  let parts;
+  if (Array.isArray(customItems) && customItems.length) {
+    parts = [
+      { label: 'MovieRecord', action: () => navigate('home') },
+      ...customItems.map((item, idx) => ({
+        label: typeof item === 'string' ? item : item.label,
+        current: idx === customItems.length - 1,
+      })),
+    ];
   } else {
-    parts.push({
-      label: labels[state.view],
-      current: !state.storageRootId || state.view !== 'storage',
-    });
-    if (state.view === 'storage' && state.storageRootId) {
-      const root = storageRoots.find((r) => r.id === state.storageRootId);
-      if (root) parts.push({ label: root.label, current: !state.storagePath });
-      if (state.storagePath) parts.push({ label: state.storagePath, current: true });
+    const labels = {
+      home: dict.navHome,
+      jobs: dict.navJobs,
+      'job-detail': dict.navJobDetail,
+      storage: dict.navStorage,
+      normalization: dict.navNormalization,
+      libraries: dict.navLibraries,
+      users: dict.navUsers,
+      profile: dict.navProfile,
+      tv: dict.navTv,
+      'keycloak-login': dict.navKeycloak,
+      'design-system': dict.navDs,
+    };
+    parts = [{ label: 'MovieRecord', action: () => navigate('home') }];
+    if (state.view === 'home') {
+      parts.push({ label: labels.home, current: true });
+    } else {
+      parts.push({ label: labels[state.view] || state.view, current: true });
     }
   }
+
   return `<nav class="breadcrumbs" aria-label="Breadcrumb">
     ${parts
       .map((p, i) =>
         p.current
-          ? `<span aria-current="page">${p.label}</span>`
-          : `<button type="button" data-bc="${i}">${p.label}</button><span aria-hidden="true">/</span>`,
+          ? `<span aria-current="page">${escapeHtml(p.label)}</span>`
+          : `<button type="button" data-bc="${i}">${escapeHtml(p.label)}</button><span aria-hidden="true">/</span>`,
       )
       .join('')}
   </nav>`;
@@ -954,35 +1129,35 @@ function viewHome() {
     <div class="page-heading">
       <div class="page-heading__titles">
         <div class="page-heading__row">
-          <h1>${dict.homeTitle}</h1>
-          <span class="badge status--accent">● ${dict.demoBadge}</span>
+          <h1>${escapeHtml(dict.homeTitle)}</h1>
+          <span class="badge status--accent">● ${escapeHtml(dict.demoBadge)}</span>
         </div>
-        <p>${dict.homeSub}</p>
+        <p>${escapeHtml(dict.homeSub)}</p>
       </div>
       <div class="actions-row">
-        <button type="button" class="btn btn--secondary btn--sm" data-goto="design-system">${dict.navDs}</button>
-        <button type="button" class="btn btn--primary btn--sm" data-goto="jobs">${dict.navJobs}</button>
+        <button type="button" class="btn btn--secondary btn--sm" data-goto="design-system">${escapeHtml(dict.navDs)}</button>
+        <button type="button" class="btn btn--primary btn--sm" data-goto="jobs">${escapeHtml(dict.navJobs)}</button>
       </div>
     </div>
     <div class="stack">
       <div class="kpi-grid">
         <article class="kpi-card" style="--kpi-color: var(--mr-accent)">
-          <span class="kpi-card__label">● ${dict.stRunning}</span>
+          <span class="kpi-card__label">● ${escapeHtml(dict.stRunning)}</span>
           <strong class="kpi-card__value">${count('running')}</strong>
           ${sparkline('var(--mr-accent)', 'M0 22L24 19 48 12 72 15 96 7 120 11 150 6')}
         </article>
         <article class="kpi-card" style="--kpi-color: var(--mr-info)">
-          <span class="kpi-card__label">◷ ${dict.stQueued}</span>
+          <span class="kpi-card__label">◷ ${escapeHtml(dict.stQueued)}</span>
           <strong class="kpi-card__value">${count('queued')}</strong>
           ${sparkline('var(--mr-info)', 'M0 20H30V13H65V17H105V9H150')}
         </article>
         <article class="kpi-card" style="--kpi-color: var(--mr-warn)">
-          <span class="kpi-card__label">▲ ${dict.stReview}</span>
+          <span class="kpi-card__label">▲ ${escapeHtml(dict.stReview)}</span>
           <strong class="kpi-card__value">${count('review')}</strong>
           ${sparkline('var(--mr-warn)', 'M0 22L45 22 62 9 78 22 120 22 135 14 150 14')}
         </article>
         <article class="kpi-card" style="--kpi-color: var(--mr-error)">
-          <span class="kpi-card__label">✕ ${dict.stError}</span>
+          <span class="kpi-card__label">✕ ${escapeHtml(dict.stError)}</span>
           <strong class="kpi-card__value">${count('error')}</strong>
           ${sparkline('var(--mr-error)', 'M0 22H85L98 6 112 22H150')}
         </article>
@@ -991,6 +1166,13 @@ function viewHome() {
         ${[
           { view: 'jobs', icon: 'jobs', title: dict.navJobs, desc: dict.jobsSub },
           { view: 'storage', icon: 'storage', title: dict.navStorage, desc: dict.storageSub },
+          {
+            view: 'normalization',
+            icon: 'normalization',
+            title: dict.navNormalization,
+            desc: dict.normSub,
+          },
+          { view: 'libraries', icon: 'libraries', title: dict.navLibraries, desc: dict.libSub },
           { view: 'users', icon: 'users', title: dict.navUsers, desc: dict.usersSub },
           { view: 'design-system', icon: 'palette', title: dict.navDs, desc: dict.dsSub },
         ]
@@ -998,9 +1180,9 @@ function viewHome() {
             (c) => `
           <article class="panel feature-card">
             <div class="feature-card__icon">${ICONS[c.icon]}</div>
-            <h2>${c.title}</h2>
-            <p class="muted">${c.desc}</p>
-            <button type="button" class="btn btn--sm" data-goto="${c.view}">${dict.openSection}</button>
+            <h2>${escapeHtml(c.title)}</h2>
+            <p class="muted">${escapeHtml(c.desc)}</p>
+            <button type="button" class="btn btn--sm" data-goto="${c.view}">${escapeHtml(dict.openSection)}</button>
           </article>`,
           )
           .join('')}
@@ -1021,23 +1203,23 @@ function viewJobs() {
     ${renderBreadcrumbs()}
     <div class="page-heading">
       <div class="page-heading__titles">
-        <h1>${dict.jobsTitle}</h1>
-        <p>${dict.jobsSub}</p>
+        <h1>${escapeHtml(dict.jobsTitle)}</h1>
+        <p>${escapeHtml(dict.jobsSub)}</p>
       </div>
       <div class="actions-row">
-        <button type="button" class="btn btn--primary btn--sm" id="btn-sim-scan">${dict.simulateScan}</button>
+        <button type="button" class="btn btn--primary btn--sm" id="btn-sim-scan">${escapeHtml(dict.simulateScan)}</button>
       </div>
     </div>
     <section class="panel">
       <div class="toolbar">
         <input type="search" id="job-query" value="${escapeHtml(state.jobQuery)}" placeholder="${escapeHtml(dict.searchPlaceholder)}" aria-label="${escapeHtml(dict.searchPlaceholder)}" />
-        <select id="job-status" aria-label="${dict.colStatus}">
-          <option value="all" ${state.jobStatus === 'all' ? 'selected' : ''}>${dict.allStates}</option>
-          <option value="running" ${state.jobStatus === 'running' ? 'selected' : ''}>${dict.stRunning}</option>
-          <option value="queued" ${state.jobStatus === 'queued' ? 'selected' : ''}>${dict.stQueued}</option>
-          <option value="review" ${state.jobStatus === 'review' ? 'selected' : ''}>${dict.stReview}</option>
-          <option value="error" ${state.jobStatus === 'error' ? 'selected' : ''}>${dict.stError}</option>
-          <option value="done" ${state.jobStatus === 'done' ? 'selected' : ''}>${dict.stDone}</option>
+        <select id="job-status" aria-label="${escapeHtml(dict.colStatus)}">
+          <option value="all" ${state.jobStatus === 'all' ? 'selected' : ''}>${escapeHtml(dict.allStates)}</option>
+          <option value="running" ${state.jobStatus === 'running' ? 'selected' : ''}>${escapeHtml(dict.stRunning)}</option>
+          <option value="queued" ${state.jobStatus === 'queued' ? 'selected' : ''}>${escapeHtml(dict.stQueued)}</option>
+          <option value="review" ${state.jobStatus === 'review' ? 'selected' : ''}>${escapeHtml(dict.stReview)}</option>
+          <option value="error" ${state.jobStatus === 'error' ? 'selected' : ''}>${escapeHtml(dict.stError)}</option>
+          <option value="done" ${state.jobStatus === 'done' ? 'selected' : ''}>${escapeHtml(dict.stDone)}</option>
         </select>
       </div>
       <div class="grid-card">
@@ -1045,11 +1227,11 @@ function viewJobs() {
           <table>
             <thead>
               <tr>
-                <th>${dict.colId}</th>
-                <th>${dict.colJob}</th>
-                <th>${dict.colLocation}</th>
-                <th>${dict.colStatus}</th>
-                <th class="num">${dict.colProgress}</th>
+                <th>${escapeHtml(dict.colId)}</th>
+                <th>${escapeHtml(dict.colJob)}</th>
+                <th>${escapeHtml(dict.colLocation)}</th>
+                <th>${escapeHtml(dict.colStatus)}</th>
+                <th class="num">${escapeHtml(dict.colProgress)}</th>
               </tr>
             </thead>
             <tbody>
@@ -1058,7 +1240,7 @@ function viewJobs() {
                   ? filtered
                       .map((j) => {
                         const s = statusInfo(j.status);
-                        return `<tr>
+                        return `<tr class="job-row" data-job-id="${j.id}" tabindex="0" role="link" aria-label="JOB-${j.id} ${escapeHtml(j.name)}">
                           <td class="mr-mono muted">#${escapeHtml(j.id)}</td>
                           <td>${escapeHtml(j.name)}</td>
                           <td class="mr-mono">${escapeHtml(j.loc)}</td>
@@ -1067,97 +1249,17 @@ function viewJobs() {
                         </tr>`;
                       })
                       .join('')
-                  : `<tr><td colspan="5" class="empty-cell">${dict.noResults}</td></tr>`
+                  : `<tr><td colspan="5" class="empty-cell">${escapeHtml(dict.noResults)}</td></tr>`
               }
             </tbody>
           </table>
         </div>
         <div class="paginator">
-          <span>${dict.resultsCount(filtered.length)}</span>
-          <span class="mr-mono">${dict.pageOf(1, 1)}</span>
+          <span>${escapeHtml(dict.resultsCount(filtered.length))}</span>
+          <span class="mr-mono">${escapeHtml(dict.pageOf(1, 1))}</span>
         </div>
       </div>
     </section>
-  `;
-}
-
-function viewStorage() {
-  const dict = t();
-  const root = storageRoots.find((r) => r.id === state.storageRootId);
-  const entries = root ? root.entries[state.storagePath] || [] : [];
-  const parentPath = state.storagePath.includes('/')
-    ? state.storagePath.slice(0, state.storagePath.lastIndexOf('/'))
-    : '';
-  return `
-    ${renderBreadcrumbs()}
-    <div class="page-heading">
-      <div class="page-heading__titles">
-        <div class="page-heading__row">
-          <h1>${dict.storageTitle}</h1>
-          <span class="badge status--warn">▲ ${dict.demoBadge}</span>
-        </div>
-        <p>${dict.storageSub}</p>
-      </div>
-      <div class="actions-row">
-        <button type="button" class="btn btn--sm" id="btn-copy-link">${ICONS.copy} <span>${state.copiedMsg || dict.copyLink}</span></button>
-      </div>
-    </div>
-    ${
-      !root
-        ? `<div class="card-grid">
-            ${storageRoots
-              .map(
-                (r) => `
-              <button type="button" class="panel feature-card" data-open-root="${r.id}" style="text-align:left;cursor:pointer">
-                <div class="feature-card__icon">${ICONS.storage}</div>
-                <h2>${r.label}</h2>
-                <span class="path-pill mr-mono">${r.path}</span>
-              </button>`,
-              )
-              .join('')}
-          </div>`
-        : `<section class="stack-sm">
-            <div class="toolbar">
-              <button type="button" class="btn btn--sm" id="btn-back-roots">← ${dict.roots}</button>
-              ${
-                state.storagePath
-                  ? `<button type="button" class="btn btn--sm" data-open-dir="${parentPath}">↑ ${dict.upDir}</button>`
-                  : ''
-              }
-              <span class="path-pill mr-mono">${root.path}/${state.storagePath}</span>
-            </div>
-            <div class="grid-card">
-              <div class="grid-scroll">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>${dict.colName}</th>
-                      <th>${dict.colPath}</th>
-                      <th>${dict.colType}</th>
-                      <th class="num">${dict.colSize}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${entries
-                      .map(
-                        (e) => `<tr>
-                          <td>${
-                            e.type === 'dir'
-                              ? `<button type="button" class="entry-link" data-open-dir="${e.path}">${ICONS.folder.replace('<svg', '<svg width="15" height="15"')} <span>${e.name}</span></button>`
-                              : `<span class="mr-mono">${ICONS.file.replace('<svg', '<svg width="15" height="15"')} ${e.name}</span>`
-                          }</td>
-                          <td class="mr-mono muted">${e.path}</td>
-                          <td><span class="status-pill">${e.type === 'dir' ? dict.typeDir : dict.typeFile}</span></td>
-                          <td class="num mr-mono">${e.size}</td>
-                        </tr>`,
-                      )
-                      .join('')}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </section>`
-    }
   `;
 }
 
@@ -1167,17 +1269,17 @@ function viewUsers() {
     ${renderBreadcrumbs()}
     <div class="page-heading">
       <div class="page-heading__titles">
-        <h1>${dict.usersTitle}</h1>
-        <p>${dict.usersSub}</p>
+        <h1>${escapeHtml(dict.usersTitle)}</h1>
+        <p>${escapeHtml(dict.usersSub)}</p>
       </div>
       <div class="actions-row">
-        <button type="button" class="btn btn--primary btn--sm" id="btn-add-user">${dict.addUser}</button>
+        <button type="button" class="btn btn--primary btn--sm" id="btn-add-user">${escapeHtml(dict.addUser)}</button>
       </div>
     </div>
     <div class="stack">
       <section class="panel stack-sm">
-        <h2>${dict.formShowcaseTitle}</h2>
-        <p class="muted">${dict.formShowcaseHint}</p>
+        <h2>${escapeHtml(dict.formShowcaseTitle)}</h2>
+        <p class="muted">${escapeHtml(dict.formShowcaseHint)}</p>
         <div class="form-grid">
           <div class="field"><label for="f-user">Username</label><input id="f-user" class="mr-mono" value="operator.es" /></div>
           <div class="field"><label for="f-name">Display name</label><input id="f-name" value="Elena Vidal" /></div>
@@ -1192,23 +1294,23 @@ function viewUsers() {
           <table>
             <thead>
               <tr>
-                <th>${dict.colUsername}</th>
+                <th>${escapeHtml(dict.colUsername)}</th>
                 <th>Name</th>
-                <th>${dict.colRole}</th>
-                <th>${dict.colStatus}</th>
-                <th class="num">${dict.colActions}</th>
+                <th>${escapeHtml(dict.colRole)}</th>
+                <th>${escapeHtml(dict.colStatus)}</th>
+                <th class="num">${escapeHtml(dict.colActions)}</th>
               </tr>
             </thead>
             <tbody>
               ${usersData
                 .map(
                   (u) => `<tr>
-                    <td class="mr-mono">${u.username}</td>
-                    <td>${u.name}</td>
-                    <td class="mr-mono">${u.role}</td>
-                    <td><span class="status-pill ${u.active ? 'status--success' : 'status--warn'}">${u.active ? '✓ ' + dict.active : '▲ ' + dict.inactive}</span></td>
+                    <td class="mr-mono">${escapeHtml(u.username)}</td>
+                    <td>${escapeHtml(u.name)}</td>
+                    <td class="mr-mono">${escapeHtml(u.role)}</td>
+                    <td><span class="status-pill ${u.active ? 'status--success' : 'status--warn'}">${u.active ? '✓ ' + escapeHtml(dict.active) : '▲ ' + escapeHtml(dict.inactive)}</span></td>
                     <td class="num">
-                      <button type="button" class="btn btn--ghost btn--sm" data-edit-user="${u.id}">${dict.edit}</button>
+                      <button type="button" class="btn btn--ghost btn--sm" data-edit-user="${u.id}">${escapeHtml(dict.edit)}</button>
                     </td>
                   </tr>`,
                 )
@@ -1217,11 +1319,11 @@ function viewUsers() {
           </table>
         </div>
         <div class="paginator">
-          <span>${dict.totalItems(usersData.length)}</span>
+          <span>${escapeHtml(dict.totalItems(usersData.length))}</span>
           <div class="actions-row">
-            <span>${dict.pageOf(1, 1)}</span>
-            <button type="button" class="btn btn--sm" disabled>${dict.prev}</button>
-            <button type="button" class="btn btn--sm" disabled>${dict.next}</button>
+            <span>${escapeHtml(dict.pageOf(1, 1))}</span>
+            <button type="button" class="btn btn--sm" disabled>${escapeHtml(dict.prev)}</button>
+            <button type="button" class="btn btn--sm" disabled>${escapeHtml(dict.next)}</button>
           </div>
         </div>
       </div>
@@ -1232,7 +1334,7 @@ function viewUsers() {
 function viewProfile() {
   const dict = t();
   const choice = (key, val, label) =>
-    `<button type="button" class="btn btn--sm ${state.prefs[key] === val ? 'btn--active' : ''}" data-pref-p="${key}" data-val="${val}" aria-pressed="${state.prefs[key] === val}">${label}</button>`;
+    `<button type="button" class="btn btn--sm ${state.prefs[key] === val ? 'btn--active' : ''}" data-pref-p="${key}" data-val="${val}" aria-pressed="${state.prefs[key] === val}">${escapeHtml(label)}</button>`;
   const jsonPayload = JSON.stringify(
     {
       theme: state.prefs.theme,
@@ -1249,15 +1351,15 @@ function viewProfile() {
     ${renderBreadcrumbs()}
     <div class="page-heading">
       <div class="page-heading__titles">
-        <h1>${dict.profileTitle}</h1>
-        <p>${dict.profileSub}</p>
+        <h1>${escapeHtml(dict.profileTitle)}</h1>
+        <p>${escapeHtml(dict.profileSub)}</p>
       </div>
     </div>
     <div class="card-grid" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr))">
       <section class="panel stack">
-        <h2>${dict.appearanceTitle}</h2>
+        <h2>${escapeHtml(dict.appearanceTitle)}</h2>
         <div class="field">
-          <span class="field-label">${dict.theme}</span>
+          <span class="field-label">${escapeHtml(dict.theme)}</span>
           <div class="actions-row">
             ${choice('theme', 'dark', dict.dark)}
             ${choice('theme', 'light', dict.light)}
@@ -1265,26 +1367,26 @@ function viewProfile() {
           </div>
         </div>
         <div class="field">
-          <span class="field-label">${dict.scale}</span>
+          <span class="field-label">${escapeHtml(dict.scale)}</span>
           <div class="actions-row">
-            ${choice('density', 'standard', dict.standard)}
-            ${choice('density', 'comfy', dict.comfy)}
-            ${choice('density', 'compact', dict.compact)}
+            ${choice('density', 'standard', `${dict.standard} 1.0`)}
+            ${choice('density', 'comfy', `${dict.comfy} 0.85`)}
+            ${choice('density', 'compact', `${dict.compact} 0.70`)}
           </div>
         </div>
         <div class="field">
-          <span class="field-label">${dict.header}</span>
+          <span class="field-label">${escapeHtml(dict.header)}</span>
           <div class="actions-row">
             ${choice('headerSize', 'tall', dict.tall)}
             ${choice('headerSize', 'short', dict.short)}
           </div>
           <label class="checkbox-row">
             <input type="checkbox" id="prof-shrink" ${state.prefs.headerScrollShrink ? 'checked' : ''} />
-            <span>${dict.shrink}</span>
+            <span>${escapeHtml(dict.shrink)}</span>
           </label>
         </div>
         <div class="field">
-          <label for="prof-lang">${dict.lang}</label>
+          <label for="prof-lang">${escapeHtml(dict.lang)}</label>
           <select id="prof-lang">
             <option value="es" ${state.prefs.language === 'es' ? 'selected' : ''}>Español</option>
             <option value="en" ${state.prefs.language === 'en' ? 'selected' : ''}>English</option>
@@ -1293,7 +1395,7 @@ function viewProfile() {
         </div>
       </section>
       <section class="panel stack">
-        <h2>${dict.avatarTitle}</h2>
+        <h2>${escapeHtml(dict.avatarTitle)}</h2>
         <div class="avatar-presets">
           ${Object.entries(AVATAR_COLORS)
             .map(
@@ -1320,34 +1422,34 @@ function viewTv() {
     ${renderBreadcrumbs()}
     <div class="page-heading">
       <div class="page-heading__titles">
-        <h1>${dict.tvTitle}</h1>
-        <p>${dict.tvSub}</p>
+        <h1>${escapeHtml(dict.tvTitle)}</h1>
+        <p>${escapeHtml(dict.tvSub)}</p>
       </div>
       <div class="actions-row">
-        <select id="tv-profile" aria-label="${dict.tvProfile}">
-          <option value="adult" ${state.tvProfile === 'adult' ? 'selected' : ''}>${dict.adult}</option>
-          <option value="kids" ${state.tvProfile === 'kids' ? 'selected' : ''}>${dict.kids}</option>
+        <select id="tv-profile" aria-label="${escapeHtml(dict.tvProfile)}">
+          <option value="adult" ${state.tvProfile === 'adult' ? 'selected' : ''}>${escapeHtml(dict.adult)}</option>
+          <option value="kids" ${state.tvProfile === 'kids' ? 'selected' : ''}>${escapeHtml(dict.kids)}</option>
         </select>
-        <button type="button" class="btn btn--sm" id="tv-fullscreen">${dict.fullscreen}</button>
+        <button type="button" class="btn btn--sm" id="tv-fullscreen">${escapeHtml(dict.fullscreen)}</button>
       </div>
     </div>
-    <div class="tv-screen" id="tv-screen" aria-label="${dict.tvTitle}">
+    <div class="tv-screen" id="tv-screen" aria-label="${escapeHtml(dict.tvTitle)}">
       <div class="tv-hero tv-art" style="--pos:${active.pos}"></div>
       <div class="tv-head">
         <img id="tv-brand-logo" alt="MovieRecord" src="brand/movierecord.svg" />
         <span>${escapeHtml(state.tvProfile === 'kids' ? dict.kids : dict.adult)} · ${visible.length}</span>
       </div>
       <div class="tv-film">
-        <b>${active.meta}</b>
-        <h2>${active.title}</h2>
-        <p>${active.desc}</p>
+        <b>${escapeHtml(active.meta)}</b>
+        <h2>${escapeHtml(active.title)}</h2>
+        <p>${escapeHtml(active.desc)}</p>
       </div>
-      <div class="tv-strip-label">${dict.tvGuide}</div>
+      <div class="tv-strip-label">${escapeHtml(dict.tvGuide)}</div>
       <div class="tv-strip">
         ${visible
           .map(
             (f, i) =>
-              `<button type="button" class="tv-art" style="--pos:${f.pos}" data-tv-idx="${i}" aria-pressed="${i === state.tvIndex}"><span>${f.title}</span></button>`,
+              `<button type="button" class="tv-art" style="--pos:${f.pos}" data-tv-idx="${i}" aria-pressed="${i === state.tvIndex}"><span>${escapeHtml(f.title)}</span></button>`,
           )
           .join('')}
       </div>
@@ -1355,145 +1457,11 @@ function viewTv() {
   `;
 }
 
-function viewDesignSystem() {
-  const dict = t();
-  const styles = getComputedStyle(document.documentElement);
-  const swatchHtml = TOKEN_SWATCHES.map((sw) => {
-    const val = styles.getPropertyValue(sw.token).trim();
-    let badge = '';
-    if (sw.against) {
-      const other = styles.getPropertyValue(sw.against).trim();
-      const ratio = contrastRatio(val, other);
-      const grade = ratio >= 7 ? 'AAA' : ratio >= 4.5 ? 'AA' : ratio >= 3 ? 'AA-lg' : 'UI';
-      const cls = ratio >= 4.5 ? 'status--success' : ratio >= 3 ? 'status--warn' : 'status--error';
-      badge = `<span class="status-pill ${cls}" style="padding:2px 6px">${ratio.toFixed(1)}:1 ${grade}</span>`;
-    }
-    return `
-      <button type="button" class="swatch-btn" data-copy-hex="${val}">
-        <span class="swatch-chip" style="background:${val}"></span>
-        <span class="swatch-meta"><strong>${sw.name}</strong>${badge}</span>
-        <span class="swatch-token">${sw.token}: ${val}</span>
-      </button>`;
-  }).join('');
-
-  const glitchApi = window.MovieRecordLogoGlitch;
-  const glitchPlaygroundHtml = glitchApi
-    ? `<section class="panel glitch-playground">
-        <div class="stack-sm">
-          <h2>${dict.dsGlitchTitle}</h2>
-          <p class="muted">${dict.dsGlitchHint}</p>
-        </div>
-        <div class="glitch-stage">
-          <span class="mr-brand-logo mr-brand-logo--hero" id="ds-glitch-hero">
-            <img class="mr-brand-logo__fallback" id="ds-glitch-hero-img" src="brand/movierecord.svg" alt="MovieRecord" />
-          </span>
-          <span class="glitch-stage__status" id="ds-glitch-status" aria-live="polite">${dict.dsGlitchIdle}</span>
-        </div>
-        <div class="glitch-family-grid">
-          ${glitchApi.FAMILIES.map(
-            (family) => `
-            <div class="glitch-family-card">
-              <h3>${escapeHtml(family)}</h3>
-              <div class="glitch-chip-list">
-                ${glitchApi.EFFECTS.filter((fx) => fx.family === family)
-                  .map(
-                    (fx) =>
-                      `<button type="button" class="glitch-chip" data-glitch-fx="${fx.id}">${escapeHtml(fx.label)}</button>`,
-                  )
-                  .join('')}
-              </div>
-            </div>`,
-          ).join('')}
-        </div>
-      </section>`
-    : '';
-
-  return `
-    ${renderBreadcrumbs()}
-    <div class="page-heading">
-      <div class="page-heading__titles">
-        <h1>${dict.dsTitle}</h1>
-        <p>${dict.dsSub}</p>
-      </div>
-      <div class="actions-row">
-        <button type="button" class="btn btn--primary btn--sm" id="btn-open-demo-dialog">${dict.openDialog}</button>
-      </div>
-    </div>
-    <div class="stack">
-      ${glitchPlaygroundHtml}
-      <section class="panel stack-sm">
-        <h2>${dict.dsPalette}</h2>
-        <p class="muted" id="swatch-hint" aria-live="polite">${dict.dsPaletteHint}</p>
-        <div class="swatch-grid">${swatchHtml}</div>
-      </section>
-      <section class="panel stack-sm">
-        <h2>${dict.dsType}</h2>
-        <div class="mr-display" style="font-size:var(--mr-font-h1);color:var(--mr-accent)">ALLERTA STENCIL · COMMAND CENTER</div>
-        <div class="mr-mono" style="font-size:var(--mr-font-md)">Cascadia Code · 0123456789 · /storage/Anime/One Piece</div>
-        <p>System UI sans-serif keeps long forms, descriptions, and localization strings readable across English, Español, and Català.</p>
-        <div class="form-section">
-          <h3>${dict.dsLigatures}</h3>
-          <div class="form-grid">
-            <div class="panel"><span class="muted">Ligatures ON:</span><div class="liga-on">!= === => <= >= -> // /* */</div></div>
-            <div class="panel"><span class="muted">Ligatures OFF (required on paths/IDs):</span><div class="liga-off">!= === => <= >= -> // /* */</div></div>
-          </div>
-        </div>
-      </section>
-      <section class="panel stack-sm">
-        <h2>${dict.dsComponents}</h2>
-        <div class="actions-row">
-          <button type="button" class="btn btn--primary">Primary</button>
-          <button type="button" class="btn btn--secondary">Secondary</button>
-          <button type="button" class="btn">Default</button>
-          <button type="button" class="btn btn--ghost">Ghost</button>
-          <button type="button" class="btn btn--danger">Danger</button>
-          <button type="button" class="btn" disabled>Disabled</button>
-        </div>
-        <div class="actions-row">
-          <span class="status-pill status--accent">● ${dict.stRunning}</span>
-          <span class="status-pill status--info">◷ ${dict.stQueued}</span>
-          <span class="status-pill status--warn">▲ ${dict.stReview}</span>
-          <span class="status-pill status--error">✕ ${dict.stError}</span>
-          <span class="status-pill status--success">✓ ${dict.stDone}</span>
-        </div>
-        <div class="form-grid">
-          <div class="feedback feedback--info"><span>ℹ</span><span>Informational notice with semantic accent bar.</span></div>
-          <div class="feedback feedback--success"><span>✓</span><span>Operation completed and verified.</span></div>
-          <div class="feedback feedback--warn"><span>▲</span><span>Manual review required before moving files.</span></div>
-          <div class="feedback feedback--error"><span>✕</span><span>Recoverable validation failure. Entered values preserved.</span></div>
-        </div>
-        <div class="form-grid">
-          <div class="field">
-            <label for="ds-invalid">Field with error state</label>
-            <input id="ds-invalid" value="invalid::path" aria-invalid="true" aria-describedby="ds-invalid-msg" />
-            <span class="field-error" id="ds-invalid-msg">✕ Reserved characters are not permitted.</span>
-          </div>
-          <div class="field">
-            <span class="field-label">Loading skeleton</span>
-            <div class="skeleton"></div>
-            <div class="skeleton" style="width:68%"></div>
-          </div>
-        </div>
-      </section>
-    </div>
-  `;
-}
-
-function bindViewEvents() {
+function bindShellViewEvents() {
   const main = $('main-content');
   main.querySelectorAll('[data-bc]').forEach((el) => {
     el.onclick = () => {
-      const idx = Number(el.dataset.bc);
-      if (idx === 0) navigate('home');
-      else if (state.view === 'storage') {
-        if (idx === 1) {
-          state.storageRootId = null;
-          state.storagePath = '';
-        } else {
-          state.storagePath = '';
-        }
-        renderMain();
-      }
+      if (Number(el.dataset.bc) === 0) navigate('home');
     };
   });
   main.querySelectorAll('[data-goto]').forEach((el) => {
@@ -1503,7 +1471,7 @@ function bindViewEvents() {
   if (state.view === 'jobs') {
     $('btn-sim-scan').onclick = () => {
       jobs.unshift({
-        id: 249 + jobs.length,
+        id: 2049 + jobs.length,
         name: 'Synthetic quick scan',
         loc: 'Películas',
         status: 'queued',
@@ -1512,7 +1480,11 @@ function bindViewEvents() {
       state.jobQuery = '';
       state.jobStatus = 'all';
       renderMain();
-      announce(`${t().simulateScan} #${jobs[0].id}`);
+      showToast({
+        tone: 'info',
+        title: t().navJobs,
+        message: `${t().simulateScan} #${jobs[0].id}`,
+      });
     };
     $('job-query').oninput = (e) => {
       state.jobQuery = e.target.value;
@@ -1529,47 +1501,19 @@ function bindViewEvents() {
       renderMain();
       $('job-status')?.focus();
     };
-  }
-
-  if (state.view === 'storage') {
-    main.querySelectorAll('[data-open-root]').forEach((el) => {
-      el.onclick = () => {
-        state.storageRootId = el.dataset.openRoot;
-        state.storagePath = '';
-        renderMain();
+    main.querySelectorAll('.job-row').forEach((row) => {
+      const openDetail = () => {
+        state.selectedJobId = Number(row.dataset.jobId) || 2048;
+        navigate('job-detail');
       };
-    });
-    main.querySelectorAll('[data-open-dir]').forEach((el) => {
-      el.onclick = () => {
-        state.storagePath = el.dataset.openDir;
-        renderMain();
-      };
-    });
-    const back = $('btn-back-roots');
-    if (back)
-      back.onclick = () => {
-        state.storageRootId = null;
-        state.storagePath = '';
-        renderMain();
-      };
-    const copy = $('btn-copy-link');
-    if (copy) {
-      copy.onclick = async () => {
-        const url = `${location.origin}${location.pathname}#storage?root=${encodeURIComponent(state.storageRootId || '')}&path=${encodeURIComponent(state.storagePath)}`;
-        try {
-          await navigator.clipboard.writeText(url);
-        } catch {
-          // ignore clipboard denial in non-HTTPS contexts
+      row.addEventListener('click', openDetail);
+      row.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openDetail();
         }
-        state.copiedMsg = t().copied;
-        announce(t().copied);
-        renderMain();
-        setTimeout(() => {
-          state.copiedMsg = '';
-          if (state.view === 'storage') renderMain();
-        }, 1600);
-      };
-    }
+      });
+    });
   }
 
   if (state.view === 'users') {
@@ -1611,91 +1555,89 @@ function bindViewEvents() {
       };
     });
   }
-
-  if (state.view === 'design-system') {
-    $('btn-open-demo-dialog').onclick = () => openDialog(usersData[0]);
-    main.querySelectorAll('[data-copy-hex]').forEach((el) => {
-      el.onclick = async () => {
-        const hex = el.dataset.copyHex;
-        try {
-          await navigator.clipboard.writeText(hex);
-        } catch {
-          // ignore
-        }
-        $('swatch-hint').textContent = `${t().copied}: ${hex}`;
-      };
-    });
-    const heroEl = $('ds-glitch-hero');
-    const heroImg = $('ds-glitch-hero-img');
-    const heroStatus = $('ds-glitch-status');
-    attachImageFallback(heroImg, '../brand/movierecord.svg');
-    if (heroEl && window.MovieRecordLogoGlitch) {
-      heroLogoController = window.MovieRecordLogoGlitch.mount(heroEl, {
-        autoPlay: false,
-        onStatusChange: (fx) => {
-          if (heroStatus) {
-            heroStatus.textContent = fx ? `[ ${fx.label} ] · ${fx.family}` : t().dsGlitchIdle;
-          }
-          main.querySelectorAll('[data-glitch-fx]').forEach((chip) => {
-            chip.classList.toggle('is-active', Boolean(fx && chip.dataset.glitchFx === fx.id));
-          });
-        },
-      });
-      main.querySelectorAll('[data-glitch-fx]').forEach((chip) => {
-        chip.onclick = () => {
-          heroLogoController?.trigger(chip.dataset.glitchFx);
-        };
-      });
-    }
-  }
-}
-
-function openDialog(user) {
-  const dict = t();
-  state.activeUser = user;
-  const dlg = $('sample-dialog');
-  $('dialog-title').textContent = user ? `${dict.edit}: ${user.name}` : dict.addUser;
-  $('dialog-username').value = user ? user.username : '';
-  $('dialog-name').value = user ? user.name : '';
-  $('dialog-role').value = user ? user.role : 'Member';
-  $('dialog-active').checked = user ? user.active : true;
-  $('dialog-cancel').textContent = dict.cancel;
-  $('dialog-save').textContent = dict.save;
-  dlg.showModal();
 }
 
 function renderMain() {
-  if (heroLogoController) {
-    heroLogoController.destroy();
-    heroLogoController = null;
+  const main = $('main-content');
+  const ctx = createCtx();
+
+  disposeHeroGlitch();
+
+  // Ensure any running job timer in extra-views is stopped when leaving job-detail
+  if (
+    state.view !== 'job-detail' &&
+    window.MovieRecordExtraViews &&
+    typeof window.MovieRecordExtraViews.bind === 'function'
+  ) {
+    window.MovieRecordExtraViews.bind(state.view, null, ctx);
   }
-  const views = {
+
+  if (state.view === 'storage' && window.MovieRecordStorageExplorer) {
+    main.innerHTML = window.MovieRecordStorageExplorer.render(ctx);
+    window.MovieRecordStorageExplorer.bind(main, ctx);
+    main.querySelectorAll('[data-bc]').forEach((el) => {
+      el.onclick = () => {
+        if (Number(el.dataset.bc) === 0) navigate('home');
+      };
+    });
+    return;
+  }
+
+  if (state.view === 'design-system' && window.MovieRecordDsShowroom) {
+    main.innerHTML = window.MovieRecordDsShowroom.render(ctx);
+    window.MovieRecordDsShowroom.bind(main, ctx);
+    main.querySelectorAll('[data-bc]').forEach((el) => {
+      el.onclick = () => {
+        if (Number(el.dataset.bc) === 0) navigate('home');
+      };
+    });
+    return;
+  }
+
+  if (EXTRA_VIEW_IDS.has(state.view) && window.MovieRecordExtraViews) {
+    const extra = window.MovieRecordExtraViews;
+    let html = '';
+    if (state.view === 'job-detail') html = extra.renderJobDetail(ctx);
+    else if (state.view === 'normalization') html = extra.renderNormalization(ctx);
+    else if (state.view === 'libraries') html = extra.renderLibraries(ctx);
+    else if (state.view === 'keycloak-login') html = extra.renderKeycloakLogin(ctx);
+
+    main.innerHTML = html;
+    extra.bind(state.view, main, ctx);
+    main.querySelectorAll('[data-bc]').forEach((el) => {
+      el.onclick = () => {
+        if (Number(el.dataset.bc) === 0) navigate('home');
+      };
+    });
+    return;
+  }
+
+  const shellViews = {
     home: viewHome,
     jobs: viewJobs,
-    storage: viewStorage,
     users: viewUsers,
     profile: viewProfile,
     tv: viewTv,
-    'design-system': viewDesignSystem,
   };
-  $('main-content').innerHTML = (views[state.view] || viewHome)();
-  bindViewEvents();
+  main.innerHTML = (shellViews[state.view] || viewHome)();
+  bindShellViewEvents();
 }
 
 function renderAll() {
-  renderStudioBar();
   renderHeaderAndFooter();
   renderSidebar();
   renderMain();
 }
 
 function init() {
-  $('studio-toggle').onclick = () => {
-    state.studioOpen = !state.studioOpen;
-    renderStudioBar();
-  };
   $('brand-btn').onclick = () => navigate('home');
   attachImageFallback($('brand-logo-img'), '../brand/movierecord.svg');
+
+  const kcReturnBtn = $('kc-return-btn');
+  if (kcReturnBtn) {
+    kcReturnBtn.addEventListener('click', () => navigate('home'));
+  }
+
   const brandLogoEl = $('brand-logo');
   const brandStatusEl = $('brand-glitch-status');
   if (brandLogoEl && window.MovieRecordLogoGlitch) {
@@ -1713,34 +1655,45 @@ function init() {
       },
     });
   }
-  $('avatar-trigger').onclick = (e) => {
+
+  $('avatar-trigger').addEventListener('click', (e) => {
     e.stopPropagation();
     state.menuOpen = !state.menuOpen;
     renderHeaderAndFooter();
     if (state.menuOpen) {
-      $('account-menu').querySelector('button')?.focus();
+      $('account-menu').querySelector('button, select, input')?.focus();
     }
-  };
-  $('mobile-menu-btn').onclick = () => {
-    state.mobileMenuOpen = !state.mobileMenuOpen;
-    renderSidebar();
-  };
+  });
+
+  // Prevent clicks inside the Avatar Command Menu from bubbling to document outside-click handler
+  $('account-menu').addEventListener('click', (e) => {
+    e.stopPropagation();
+  });
+
   document.addEventListener('click', (e) => {
     if (state.menuOpen && !e.target.closest('.account')) {
       state.menuOpen = false;
       renderHeaderAndFooter();
     }
   });
+
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && state.menuOpen) {
-      state.menuOpen = false;
-      renderHeaderAndFooter();
-      $('avatar-trigger').focus();
-      return;
+    if (e.key === 'Escape') {
+      if ($('sample-offcanvas')?.classList.contains('show')) {
+        closeOffcanvas();
+        return;
+      }
+      if (state.menuOpen) {
+        state.menuOpen = false;
+        renderHeaderAndFooter();
+        $('avatar-trigger').focus();
+        return;
+      }
     }
     if (
       state.view === 'tv' &&
       !$('sample-dialog').open &&
+      !$('sample-offcanvas')?.classList.contains('show') &&
       !e.altKey &&
       !e.ctrlKey &&
       !e.metaKey &&
@@ -1756,6 +1709,20 @@ function init() {
       }
     }
   });
+
+  if (systemLightMql) {
+    const onSchemeChange = () => {
+      if (state.prefs.theme === 'system') {
+        applyPrefs();
+      }
+    };
+    if (typeof systemLightMql.addEventListener === 'function') {
+      systemLightMql.addEventListener('change', onSchemeChange);
+    } else if (typeof systemLightMql.addListener === 'function') {
+      systemLightMql.addListener(onSchemeChange);
+    }
+  }
+
   window.addEventListener(
     'scroll',
     () => {
@@ -1767,12 +1734,21 @@ function init() {
     },
     { passive: true },
   );
+
   $('dialog-close').onclick = () => $('sample-dialog').close();
   $('dialog-cancel').onclick = () => $('sample-dialog').close();
   $('dialog-form').onsubmit = (e) => {
     e.preventDefault();
     $('sample-dialog').close();
+    showToast({
+      tone: 'success',
+      title: t().navUsers,
+      message: `${$('dialog-username').value || 'user'} (${t().save})`,
+    });
   };
+
+  $('sample-offcanvas-close').addEventListener('click', closeOffcanvas);
+  $('sample-offcanvas-backdrop').addEventListener('click', closeOffcanvas);
 
   applyPrefs();
   renderAll();

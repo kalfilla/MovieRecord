@@ -14,7 +14,7 @@ tags:
 # MovieRecord Design System & UX Specification (v2)
 
 > [!NOTE]
-> **Status:** Active v2 specification — **Phase 1** live in `prototypes/tokens.css`, `prototypes/panel.html`, and `prototypes/brand-logo-glitch.js` at **`http://localhost:4200/prototypes/panel.html`** (directory index: `http://localhost:4200/prototypes/`, brand assets: `http://localhost:4200/prototypes/brand/`). **Phase 2** Angular 22 + `@angular/material` M3 + `@angular/cdk` implementation lives in `apps/web/src/styles.scss` and `apps/web/src/manager/`.
+> **Status:** Active v2 specification — **Phase 1** live in `prototypes/tokens.css`, `prototypes/vendor/bootstrap.min.css` (experimental Bootstrap 5.3.9 showroom, zero `package.json` impact), `prototypes/bootstrap-starfield.css`, `prototypes/panel.html`, `prototypes/ds-showroom.js`, `prototypes/storage-explorer.js`, `prototypes/extra-views.js`, and `prototypes/brand-logo-glitch.js` at **`http://localhost:4200/prototypes/panel.html`** (directory index: `http://localhost:4200/prototypes/`, brand assets: `http://localhost:4200/prototypes/brand/`). **Phase 2** Angular 22 implementation currently stays on `@angular/material` M3 + `@angular/cdk` in `apps/web/src/styles.scss` and `apps/web/src/manager/` until the Bootstrap 5.3 prototype sign-off in `docs/backlog.md`.
 
 Benchmarked against **Material Design 3**, **IBM Carbon**, **GitHub Primer**, **Atlassian Design System**, **Microsoft Fluent 2**, and **Shopify Polaris**, adapted to a focused self-hosted media manager and living-room TV viewer. Every section prioritizes **practical readability, crisp ergonomics, and single-source token parity** over bureaucratic certification ceremony.
 
@@ -32,11 +32,11 @@ Benchmarked against **Material Design 3**, **IBM Carbon**, **GitHub Primer**, **
 
 ### Brand Mark & Chrome Rules
 
-- **Primary wordmark:** [`brand/movierecord.svg`](../brand/movierecord.svg) (ribbon `M` mark + `ovieRecord` silver wordmark + sparkle star, `viewBox="0 0 600 200"`).
-- **Compact mark / favicon:** [`brand/favicon.svg`](../brand/favicon.svg). Exported raster variants live in `apps/web/public/brand/`.
+- **Primary wordmark:** [`brand/movierecord.svg`](../brand/movierecord.svg) (ribbon `M` mark + 10 standalone `data-glyph` paths for `ovieRecord` + symmetric sparkle star, tight `viewBox="0 0 580 124"`, unified `userSpaceOnUse` `#mr-silver` gradient, single `#mr-shadow` filter, zero Inkscape bloat or `<use>` clones).
+- **Compact mark / favicon:** [`brand/favicon.svg`](../brand/favicon.svg) (exact square `viewBox="0 0 192 192"`, optically centered ribbon mark for crisp `16/32/48/64/180` px exports). Exported raster variants live in `apps/web/public/brand/` (regenerate via `bash brand/export.sh` on a host with Inkscape + ImageMagick).
 - **Minimum clearspace:** Keep at least `0.25×` the ribbon height free around the wordmark on all sides.
 - **Background pairing:** Designed for Starfield dark (`#070d0c`–`#0f1517`) and calibrated light surfaces (`#eef4f3`–`#ffffff`) without altering the master SVG. Never stretch, skew, or recolor the master file outside the Live-SVG Glitch Logo engine.
-- **Header account chrome:** Avatar-only circular trigger (`--mr-avatar-size`) with visible focus ring and `aria-label`. Never place the user's display name next to the header avatar.
+- **Header account chrome:** Avatar-only circular trigger (`--mr-avatar-size`) with visible focus ring and `aria-label`. Never place the user's display name next to the header avatar. In the prototype shell, quick appearance/theme/density/header/language/glitch controls live inside the avatar dropdown menu, and the left command block stays strictly left-aligned (`align-items: flex-start; text-align: left;`) so dynamic glitch status text never shifts the title.
 - **Corporate footer:** Centered `© 2026 MovieRecord` (expanding to `© 2026–YYYY MovieRecord` in later years) with subtle environment/version metadata.
 
 ---
@@ -330,7 +330,7 @@ Inspired by `/workspaces/MovieRecord/starfield/files/title-effects.js` and `styl
    - **Layer 3 (in front of `#${uid}-core`):** `<text>` overlay slots derived from `getBBox()`. Wide compound paths (`bbox.width > bbox.height * 1.15`, such as `vi` and `rd`) emit 2 evenly spaced slots.
    - **Layer 4 (ghost clones):** Dual `<use href="#${uid}-core" />` elements tinted via injected `feColorMatrix` filters (`cyan`, `magenta`, `emerald`).
 6. **Auto-cycle & safety:** Fisher-Yates shuffle-bag random queue (`5.5–10s` cadence after initial `1.8–4.3s` delay). Automatically pauses when the tab is hidden or `prefers-reduced-motion: reduce` is active. Manual triggers always run immediately on click.
-7. **Scroll-shrink stability:** `.site-header` uses `overflow-x: clip` and keeps the logo container aspect-locked (`aspect-ratio: 3 / 1`) so header `tall`/`short` transitions never jump or clip horizontally.
+7. **Scroll-shrink stability & exact pivot:** `.site-header` uses `overflow-x: clip` and keeps the logo container aspect-locked (`aspect-ratio: 580 / 124`) so header `tall`/`short` transitions never jump or clip horizontally. Every discovered target anchors `transform-box: view-box` with explicit `transform-origin: <cx>px <cy>px` from live `getBBox()` so flips, mirrors, and degauss rotations stay pinned on every glyph's exact center.
 
 ### Theme-Calibrated Glitch Tokens
 
@@ -387,7 +387,7 @@ Inspired by `/workspaces/MovieRecord/starfield/files/title-effects.js` and `styl
 
 1. `mr-brand-logo` — Live-SVG-hydrated 20-effect Starfield Glitch Logo (`header` / `hero`).
 2. `mr-header` — Sticky Command Center header (`tall`/`short` + optional scroll-shrink).
-3. `mr-sidebar` — Independent collapsible navigation rail with grouped links & mobile drawer.
+3. `mr-sidebar` — Sticky, independent collapsible navigation rail (`position: sticky` below header height so page scroll never scrolls it out of view) with grouped links and its own expand/collapse toggle (no redundant header hamburger icon).
 4. `mr-footer` — Centered corporate footer (`© 2026 MovieRecord`).
 5. `mr-breadcrumbs` — Route-driven hierarchical trail above page heading.
 6. `mr-page-heading` — Display title, optional badge, subtitle, and right-aligned action row.
