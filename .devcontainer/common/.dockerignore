@@ -1,0 +1,6 @@
+*
+!collect-host-cas.sh
+!sync-system-ca.sh
+!initialize-container.sh
+!Dockerfile
+!create-java-truststore.sh

@@ -6,8 +6,8 @@ case "${1:-check}" in
   write) args=(--replace) ;;
   *) echo "Use check or write" >&2; exit 2 ;;
 esac
-version=1.25.2
-hash=25157797a0a972c2290b5bc71530c4f7ad646458025e3484412a6e5a9b8c9aa6
+version=1.35.0
+hash=bfb7f9ead6cd328389bc2da53860443bc0e805dfd08cc889bfdf43b26cb2a6e8
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/movierecord"
 jar="$cache/google-java-format-$version-all-deps.jar"
 verify() { printf '%s  %s\n' "$hash" "$1" | sha256sum --check --status; }

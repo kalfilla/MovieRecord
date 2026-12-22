@@ -14,11 +14,16 @@
       "problemMatcher": []
     },
     {
-      "label": "Web · check formatting",
+      "label": "Workspace · check formatting",
       "type": "shell",
-      "command": "npm run format:check",
+      "command": "pnpm run format:check",
       "problemMatcher": []
     },
-    { "label": "Web · format", "type": "shell", "command": "npm run format", "problemMatcher": [] }
+    {
+      "label": "Workspace · format",
+      "type": "shell",
+      "command": "pnpm run format",
+      "problemMatcher": []
+    }
   ]
 }

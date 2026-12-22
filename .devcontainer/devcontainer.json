@@ -1,0 +1,146 @@
+{
+  "name": "MovieRecord",
+  "dockerComposeFile": "compose.yaml",
+  "service": "movierecord",
+  "runServices": ["movierecord", "nginx"],
+  "workspaceFolder": "/workspaces/MovieRecord",
+  "remoteUser": "vscode",
+  "updateRemoteUserUID": true,
+  "overrideCommand": false,
+  "shutdownAction": "none",
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {
+      "username": "vscode",
+      "upgradePackages": false,
+      "installZsh": false,
+      "installOhMyZsh": false,
+      "installOhMyZshConfig": false
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "25",
+      "jdkDistro": "ms",
+      "installMaven": true,
+      "installGradle": false
+    },
+    "ghcr.io/devcontainers/features/node:2": {
+      "version": "22",
+      "npmVersion": "none"
+    },
+    "ghcr.io/devcontainers/features/docker-outside-of-docker": {
+      "moby": false,
+      "installDockerBuildx": false,
+      "installDockerComposeSwitch": false
+    }
+  },
+  "initializeCommand": ["bash", "${localWorkspaceFolder}/.devcontainer/common/prepare-host.sh"],
+  "postStartCommand": ["bash", "/usr/local/lib/movierecord/initialize-container.sh"],
+  "waitFor": "postStartCommand",
+  "remoteEnv": {
+    "SSL_CERT_FILE": "/etc/ssl/certs/ca-certificates.crt",
+    "NODE_EXTRA_CA_CERTS": "/etc/ssl/certs/ca-certificates.crt",
+    "REQUESTS_CA_BUNDLE": "/etc/ssl/certs/ca-certificates.crt",
+    "CURL_CA_BUNDLE": "/etc/ssl/certs/ca-certificates.crt",
+    "GIT_SSL_CAINFO": "/etc/ssl/certs/ca-certificates.crt",
+    "JAVA_TOOL_OPTIONS": "-Djavax.net.ssl.trustStore=/home/vscode/.local/share/movierecord/java-cacerts -Djavax.net.ssl.trustStorePassword=changeit",
+    "PNPM_CONFIG_HOME": "/home/vscode/.local/share/movierecord-pnpm/config",
+    "PATH": "/home/vscode/.local/bin:${containerEnv:PATH}"
+  },
+  "forwardPorts": [4200, 8080, 5005, "db:5432"],
+  "portsAttributes": {
+    "8080": {
+      "label": "MovieRecord backend",
+      "onAutoForward": "silent",
+      "requireLocalPort": true,
+      "protocol": "http"
+    },
+    "4200": {
+      "label": "MovieRecord Manager and Keycloak",
+      "onAutoForward": "silent",
+      "requireLocalPort": false,
+      "protocol": "http"
+    },
+    "4173": {
+      "label": "MovieRecord TV lab",
+      "onAutoForward": "silent",
+      "requireLocalPort": false,
+      "protocol": "http"
+    },
+    "5005": {
+      "label": "Java debug (optional)",
+      "onAutoForward": "silent",
+      "requireLocalPort": false
+    },
+    "db:5432": {
+      "label": "PostgreSQL development",
+      "onAutoForward": "silent",
+      "requireLocalPort": false
+    }
+  },
+  "otherPortsAttributes": {
+    "onAutoForward": "ignore"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "angular.ng-template",
+        "bierner.markdown-mermaid",
+        "davidanson.vscode-markdownlint",
+        "dbaeumer.vscode-eslint",
+        "editorconfig.editorconfig",
+        "esbenp.prettier-vscode",
+        "humao.rest-client",
+        "mhutchie.git-graph",
+        "ms-azuretools.vscode-containers",
+        "ms-ossdata.vscode-pgsql",
+        "ms-python.debugpy",
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "ms-python.vscode-python-envs",
+        "redhat.java",
+        "vmware.vscode-boot-dev-pack",
+        "redhat.vscode-xml",
+        "redhat.vscode-yaml",
+        "timonwong.shellcheck",
+        "vscjava.vscode-gradle",
+        "vscjava.vscode-java-debug",
+        "vscjava.vscode-java-dependency",
+        "vscjava.vscode-java-pack",
+        "vscjava.vscode-java-test",
+        "vscjava.vscode-maven",
+        "yzhang.markdown-all-in-one"
+      ],
+      "settings": {
+        "remote.restoreForwardedPorts": true,
+        "npm.packageManager": "pnpm",
+        "files.watcherExclude": {
+          "**/.git/objects/**": true,
+          "**/.git/subtree-cache/**": true,
+          "**/node_modules/**": true,
+          "**/.venv/**": true,
+          "**/venv/**": true,
+          "**/target/**": true,
+          "**/build/**": true,
+          "**/dist/**": true,
+          "**/.angular/**": true,
+          "**/coverage/**": true
+        },
+        "search.exclude": {
+          "**/node_modules": true,
+          "**/.venv": true,
+          "**/target": true,
+          "**/build": true,
+          "**/dist": true,
+          "**/.angular": true,
+          "**/coverage": true
+        },
+        "search.followSymlinks": false
+      }
+    }
+  },
+  "postCreateCommand": [
+    "bash",
+    "-c",
+    "mkdir -p \"$HOME/.local/bin\" && corepack enable --install-directory \"$HOME/.local/bin\" pnpm && corepack install --global pnpm@12.29.0"
+  ]
+}

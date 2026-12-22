@@ -1,0 +1,23 @@
+<main id="main-content" class="login-shell">
+  <section class="login-card" aria-labelledby="login-title">
+    <mr-brand-logo size="hero" class="login-logo" />
+    <span class="login-kicker">{{ t().commandTitle }}</span>
+    <h1 id="login-title">{{ t().managerTitle }}</h1>
+    <p class="muted">{{ t().loginPrompt }}</p>
+
+    @if (auth.authError()) {
+    <mr-feedback tone="error">{{ auth.authError() }}</mr-feedback>
+    }
+
+    <button
+      type="button"
+      class="btn btn--primary login-btn"
+      (click)="signIn()"
+      [disabled]="!auth.authReady()"
+    >
+      {{ t().login }}
+    </button>
+  </section>
+</main>
+
+<mr-footer />

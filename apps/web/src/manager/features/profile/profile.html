@@ -1,0 +1,20 @@
+<mr-page-heading [title]="t().profile" [subtitle]="t().profileSummary">
+  <span badge class="badge" [class.badge--accent]="auth.me()?.admin">
+    <mr-icon [name]="auth.me()?.admin ? 'shield' : 'profile'" [size]="14" />
+    <span>{{ auth.me()?.admin ? t().adminBadge : t().memberBadge }}</span>
+  </span>
+</mr-page-heading>
+
+<mat-tab-group animationDuration="120ms">
+  <mat-tab [label]="t().accountTab">
+    <div class="tab-panel">
+      <mr-profile-account />
+    </div>
+  </mat-tab>
+
+  <mat-tab [label]="t().appearanceTab">
+    <div class="tab-panel">
+      <mr-profile-appearance />
+    </div>
+  </mat-tab>
+</mat-tab-group>

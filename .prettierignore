@@ -6,7 +6,9 @@
 **/generated/
 **/coverage/
 **/public/
-package-lock.json
+pnpm-lock.yaml
+brand/**/*.svg
 artifacts/
 media/
 private/
+starfield/

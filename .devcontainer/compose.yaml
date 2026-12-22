@@ -1,0 +1,152 @@
+name: movierecord-dev
+
+services:
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_USER: dev
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: movierecord
+      MOVIERECORD_DB_PASSWORD: movierecord
+      KEYCLOAK_DB_PASSWORD: movierecord
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./services/init-databases.sh:/docker-entrypoint-initdb.d/10-init-databases.sh:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U dev -d postgres']
+      interval: 3s
+      timeout: 4s
+      retries: 20
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4.7
+    ports:
+      - '9080:8080'
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ['start-dev', '--import-realm']
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: movierecord
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HOSTNAME: http://localhost:4200/auth
+      KC_HTTP_ENABLED: 'true'
+      KC_PROXY_HEADERS: xforwarded
+    volumes:
+      - ./services/movierecord-dev-realm.json:/opt/keycloak/data/import/movierecord-dev-realm.json:ro
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - '4200:4200'
+    volumes:
+      - type: bind
+        source: ./nginx
+        target: /etc/nginx/conf.d
+        read_only: true
+        bind:
+          create_host_path: false
+      # - type: bind
+      #   source: ../prototypes
+      #   target: /usr/share/nginx/html/prototypes
+      #   read_only: true
+      #   bind:
+      #     create_host_path: false
+      # - type: bind
+      #   source: ../brand
+      #   target: /usr/share/nginx/html/brand
+      #   read_only: true
+      #   bind:
+      #     create_host_path: false
+      - type: bind
+        source: ../
+        target: /usr/share/nginx/html/movierecord
+        read_only: true
+        bind:
+          create_host_path: false
+    depends_on:
+      keycloak:
+        condition: service_started
+      movierecord:
+        condition: service_started
+
+  movierecord:
+    build:
+      context: ./common
+      additional_contexts:
+        host_ca: &ca-export ${HOME:?Set HOME in WSL}/.cache/movierecord/devcontainer-ca/public
+    user: vscode
+    init: true
+    command: ['sleep', 'infinity']
+    working_dir: /workspaces/MovieRecord
+    depends_on:
+      keycloak:
+        condition: service_started
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      OIDC_HEALTHCHECK_URL: http://keycloak:8080/realms/movierecord-dev/.well-known/openid-configuration
+      PNPM_CONFIG_HOME: /home/vscode/.local/share/movierecord-pnpm/config
+      PNPM_HOME: /home/vscode/.local/share/movierecord-pnpm/data
+      PNPM_CONFIG_STORE_DIR: /home/vscode/.local/share/movierecord-pnpm/store
+      PNPM_CONFIG_CACHE_DIR: /home/vscode/.local/share/movierecord-pnpm/cache
+      PNPM_CONFIG_STATE_DIR: /home/vscode/.local/share/movierecord-pnpm/state
+      COREPACK_HOME: /home/vscode/.local/share/movierecord-pnpm/corepack
+    volumes:
+      - ..:/workspaces/MovieRecord
+      - movierecord-vscode-server:/home/vscode/.vscode-server
+      - movierecord-gemini:/home/vscode/.gemini
+      - type: bind
+        source: *ca-export
+        target: /tmp/host-ca-certificates
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${HOME:?Set HOME in WSL}/.ssh
+        target: /home/vscode/.ssh
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${HOME:?Set HOME in WSL}/.m2
+        target: /home/vscode/.m2
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${HOME:?Set HOME in WSL}/.local/share/movierecord-pnpm
+        target: /home/vscode/.local/share/movierecord-pnpm
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${HOME:?Set HOME in WSL}/.local/share/movierecord-pnpm/npmrc-bind
+        target: /home/vscode/.npmrc
+        read_only: true
+        bind:
+          create_host_path: false
+
+  server:
+    build: ..
+    profiles: [tv]
+    ports:
+      - '4173:8080'
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MR_PUBLIC_URL: ${MR_PUBLIC_URL:-https://localhost:4173}
+      OIDC_ISSUER: ${OIDC_ISSUER:-http://localhost:4200/auth/realms/movierecord-dev}
+      OIDC_JWKS: ${OIDC_JWKS:-http://localhost:4200/auth/realms/movierecord-dev/protocol/openid-connect/certs}
+      OIDC_AUDIENCE: ${OIDC_AUDIENCE:-movierecord}
+      OIDC_CLIENT: ${OIDC_CLIENT:-movierecord}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/movierecord
+      SPRING_DATASOURCE_USERNAME: movierecord
+      SPRING_DATASOURCE_PASSWORD: movierecord
+
+volumes:
+  pgdata:
+  movierecord-vscode-server:
+  movierecord-gemini:

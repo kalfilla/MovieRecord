@@ -1,0 +1,91 @@
+<mr-page-heading [title]="t().users">
+  <div actions class="heading-actions">
+    <button type="button" class="btn btn--sm" (click)="copyPageLink()">
+      <mr-icon [name]="pageCopied() ? 'check' : 'copy'" [size]="15" />
+      <span>{{ pageCopied() ? t().copied : t().copy }}</span>
+    </button>
+    <button type="button" class="btn btn--primary btn--sm" (click)="openCreateUser()">
+      <mr-icon name="plus" [size]="15" />
+      <span>{{ t().add }}</span>
+    </button>
+  </div>
+</mr-page-heading>
+
+@if (usersLoading() && !usersPage()) {
+<p class="muted">{{ t().loading }}</p>
+} @else {
+<mr-data-grid
+  [pageIndex]="usersPage()?.page?.number ?? 0"
+  [totalPages]="usersPage()?.page?.totalPages ?? 0"
+  [totalElements]="usersPage()?.page?.totalElements ?? 0"
+  [disabled]="usersLoading()"
+  [pageLabelTemplate]="t().pageOf"
+  [totalLabelTemplate]="t().totalItems"
+  [previousLabel]="t().previous"
+  [nextLabel]="t().next"
+  (pageChange)="loadUsers($event)"
+>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th scope="col">{{ t().name }}</th>
+        <th scope="col">{{ t().username }}</th>
+        <th scope="col">{{ t().status }}</th>
+        <th scope="col" class="col-actions">{{ t().actions }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (person of usersPage()?.content; track person.id) {
+      <tr>
+        <td>{{ person.name }}</td>
+        <td class="mr-mono">{{ person.username }}</td>
+        <td>
+          <span
+            class="status-pill"
+            [class.status--success]="person.enabled"
+            [class.status--warn]="!person.enabled"
+          >
+            <mr-icon [name]="person.enabled ? 'checkCircle' : 'warning'" [size]="13" />
+            <span>{{ person.enabled ? t().enabled : t().disabled }}</span>
+          </span>
+        </td>
+        <td class="col-actions">
+          <div class="row-actions">
+            <button
+              type="button"
+              class="btn btn--ghost btn--sm"
+              (click)="openUserDialog(person, 'view')"
+            >
+              <mr-icon name="eye" [size]="15" />
+              <span>{{ t().view }}</span>
+            </button>
+            <button
+              type="button"
+              class="btn btn--ghost btn--sm"
+              (click)="openUserDialog(person, 'edit')"
+            >
+              <mr-icon name="edit" [size]="15" />
+              <span>{{ t().edit }}</span>
+            </button>
+          </div>
+        </td>
+      </tr>
+      } @empty {
+      <tr>
+        <td colspan="4" class="empty-cell">{{ t().empty }}</td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</mr-data-grid>
+} @if (dialogMode(); as mode) {
+<mr-user-dialog
+  [mode]="mode"
+  [user]="activeUser()"
+  [busy]="busy()"
+  [formError]="formError()"
+  (close)="closeUserDialog()"
+  (switchToEdit)="switchToEdit()"
+  (save)="saveUser($event)"
+/>
+}

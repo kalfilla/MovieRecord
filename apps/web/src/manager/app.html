@@ -1,0 +1,10 @@
+@if (!auth.authReady()) {
+<div class="boot-screen" role="status" aria-live="polite">
+  <img src="/brand/movierecord.svg" alt="MovieRecord" class="boot-logo" />
+  <p class="mr-mono muted">{{ t().loading }}</p>
+</div>
+} @else if (auth.me()) {
+<mr-shell />
+} @else {
+<mr-login />
+}

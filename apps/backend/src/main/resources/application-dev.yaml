@@ -1,0 +1,25 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://db:5432/movierecord
+    username: movierecord
+    password: movierecord
+movierecord:
+  features:
+    manager:
+      enabled: true
+    tv:
+      enabled: false
+  storage:
+    mock-file: /workspaces/MovieRecord/tests/mockdata-filesystem.json
+  manager:
+    issuer: http://localhost:4200/auth/realms/movierecord-dev
+    client: movierecord
+    base: http://localhost:4200
+    audience: movierecord
+    jwks: http://keycloak:8080/realms/movierecord-dev/protocol/openid-connect/certs
+    development: true
+    admin-url: http://keycloak:8080
+    admin-client: movierecord-manager-service
+    admin-secret: movierecord
+server:
+  address: 0.0.0.0

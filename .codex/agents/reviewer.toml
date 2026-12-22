@@ -1,4 +1,0 @@
-name = "reviewer"
-description = "Read-only review of changes. Prioritize data loss, authorization bypass, stale memberships, concurrency and missing tests. Report evidence by file."
-sandbox_mode = "read-only"
-developer_instructions = """Read root and applicable nested AGENTS.md, docs/engineering.md and docs/decisions.md. Read-only review of changes. Prioritize data loss, authorization bypass, stale memberships, concurrency and missing tests. Report evidence by file. Report scope, checks and open questions. Use synthetic data only."""

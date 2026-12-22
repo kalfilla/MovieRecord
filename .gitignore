@@ -1,6 +1,11 @@
+/evolWars
+/starfield
+
 .env*
 !.env.example
 *.log
+__pycache__/
+*.py[cod]
 node_modules/
 target/
 dist/
@@ -18,3 +23,11 @@ release/
 *.jks
 *.keystore
 local.properties
+.npmrc
+tests/mockdata-filesystem.json
+
+# Local inception source export
+/ChatGPT-MovieRecord-20261217-1302.md
+
+# Local Obsidian vault metadata
+.obsidian/

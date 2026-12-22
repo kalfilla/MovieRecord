@@ -1,13 +1,16 @@
 {
   "name": "movierecord-workspace",
   "private": true,
+  "packageManager": "pnpm@12.29.0",
   "scripts": {
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "node --test examples/*.test.mjs",
-    "demo": "node prototypes/remote/server.mjs"
+    "demo": "node prototypes/remote/server.mjs",
+    "prototypes": "node scripts/serve-prototypes.mjs"
   },
   "devDependencies": {
+    "@prettier/plugin-xml": "3.4.2",
     "prettier": "3.6.2"
   }
 }

@@ -1,0 +1,40 @@
+<aside
+  id="mr-sidebar-nav"
+  class="sidebar"
+  [class.collapsed]="collapsed()"
+  [class.mobile-open]="mobileOpen()"
+  [attr.aria-label]="t().navigation"
+>
+  <button
+    type="button"
+    class="sidebar-toggle"
+    (click)="toggleCollapse()"
+    [attr.aria-expanded]="!collapsed()"
+    [attr.aria-label]="collapsed() ? t().expand : t().collapse"
+    [matTooltip]="collapsed() ? t().expand : t().collapse"
+    [matTooltipDisabled]="!collapsed()"
+    matTooltipPosition="right"
+  >
+    <span class="nav-icon"><mr-icon name="menu" /></span>
+    <span class="nav-label">{{ collapsed() ? t().expand : t().collapse }}</span>
+  </button>
+
+  <nav class="nav-list" [attr.aria-label]="t().navigation">
+    @for (item of navItems(); track item.id) {
+    <a
+      class="nav-item"
+      [routerLink]="item.route"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: item.exact }"
+      ariaCurrentWhenActive="page"
+      [matTooltip]="item.label"
+      [matTooltipDisabled]="!collapsed()"
+      matTooltipPosition="right"
+      (click)="navigateItem.emit()"
+    >
+      <span class="nav-icon"><mr-icon [name]="item.icon" /></span>
+      <span class="nav-label">{{ item.label }}</span>
+    </a>
+    }
+  </nav>
+</aside>

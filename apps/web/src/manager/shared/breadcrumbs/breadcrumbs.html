@@ -1,0 +1,15 @@
+<nav class="mr-breadcrumbs" [attr.aria-label]="ariaLabel()">
+  <ol>
+    @for (item of items(); track item.key; let last = $last) {
+    <li>
+      @if (last || item.current) {
+      <span aria-current="page">{{ item.label }}</span>
+      } @else {
+      <button type="button" (click)="selected.emit(item.key)">{{ item.label }}</button>
+      } @if (!last) {
+      <mr-icon name="chevronRight" [size]="14" />
+      }
+    </li>
+    }
+  </ol>
+</nav>

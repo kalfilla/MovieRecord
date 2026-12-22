@@ -1,0 +1,8 @@
+:root { color-scheme: light; }
+.theme-bar { display: flex; align-items: center; gap: .75rem; padding: .8rem 1.5rem; font: 16px system-ui, sans-serif; background: #e7f2ed; color: #172a26; }
+.theme-bar strong { margin-right: auto; }
+.theme-bar select { font: inherit; padding: .3rem; }
+:root[data-theme='dark'] { color-scheme: dark; background: #111b1b; }
+:root[data-theme='dark'] .theme-bar { background: #172d28; color: #fff; }
+:root[data-theme='dark'] .swagger-ui { filter: invert(.88) hue-rotate(180deg); }
+:root[data-theme='dark'] .swagger-ui img { filter: invert(1) hue-rotate(180deg); }

@@ -1,8 +1,20 @@
 spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:}
+    username: ${SPRING_DATASOURCE_USERNAME:}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
   application:
     name: movierecord
 movierecord:
   features:
+    manager:
+      enabled: false
+    tv:
+      enabled: true
     api:
       enabled: true
     jobsubmission:
@@ -23,6 +35,9 @@ movierecord:
     mode: external
     issuer: ${OIDC_ISSUER:}
     audience: ${OIDC_AUDIENCE:}
+    client: ${OIDC_CLIENT:movierecord}
+    public-url: ${MR_PUBLIC_URL:}
+    jwks: ${OIDC_JWKS:}
   providers:
     analysis:
       primary: ffprobe
@@ -34,8 +49,14 @@ movierecord:
       base-url: ${INFERENCE_BASE_URL:http://ollama:11434}
       model: ${INFERENCE_MODEL:}
 server:
-  address: 127.0.0.1
-  port: 4173
+  address: ${SERVER_ADDRESS:0.0.0.0}
+  port: 8080
   error:
     include-message: never
     include-stacktrace: never
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

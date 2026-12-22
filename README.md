@@ -1,31 +1,46 @@
 # MovieRecord
 
-First runnable TV slice. See [INICIO.txt](INICIO.txt) for Windows and [TV](docs/tv.md) for runtime details. The release ZIP includes an executable Spring Boot JAR with the compiled Angular frontend and a test Android TV APK. A source checkout excludes release binaries.
-
-Run `bash scripts/build-tv.sh` with JDK 21, Maven and Node 22. Start `java -jar release/MovieRecord.jar --mr.local=true` and open http://127.0.0.1:4173. The older Node lab uses the same port. Run only one at a time.
+MovieRecord discovers, catalogs, and helps organize media. Delivery starts with discovery and file management in the Manager, followed by the web viewer and Android TV. Start with the [project documentation](docs/README.md) for product flows, architecture, engineering rules, and current status.
 
 ## Local workspace
 
-Install Docker with Compose and VS Code Dev Containers on the development machine. From the repository root run `docker compose -f compose.dev.yaml config` then `docker compose -f compose.dev.yaml up -d --build`. Open the same root in two VS Code windows and select a different Dev Container configuration in each using Dev Containers: Reopen in Container. Both use the same project and mount. Keep simultaneous edits disjoint. The web service resolves backend by its Compose service name. Browser requests should use relative paths through a development proxy when serving the frontend separately.
-In web run `node --test examples/*.test.mjs`. In backend check `java -version`, `mvn -version`, `ffprobe -version`, `ffmpeg -version` and `mediainfo --Version`. Stop from the host with `docker compose -f compose.dev.yaml down`. The named database volume persists. Credentials are disposable local defaults. Never reuse them in production.
-The images and ports are provisional development choices. The workspace formatter is locked. Production hardening is pending. Java and Node containers are idle shells. Do not mount personal files.
+From WSL, open the repository in VS Code and use **Dev Containers: Reopen in Container**. The **MovieRecord** workspace starts development PostgreSQL and Keycloak. Follow [workspace setup](docs/devcontainers.md) for host setup and local sign-in.
 
-## Codex
+The Dev Container provisions missing development accounts when it starts. Inside the workspace, install dependencies:
 
-Open the root in a trusted workspace. Example request: “Use analyst to specify discovery acceptance tests and architect to review the storage boundary. Keep their edits separate. Ask reviewer to check the resulting diff.” Agent roles are in .codex/agents. Check effective settings in your installed extension. Do not assume a role grants OS permissions.
+```bash
+pnpm install --frozen-lockfile
+```
 
-See [runtime contract](docs/runtime.md) and [TV implementation](docs/tv.md). The root npm tests exercise design examples. Integration tests are separate.
+Start Spring Boot using the Spring Boot Dashboard in VS Code (or `cd apps/backend && mvn spring-boot:run`). In the NPM Scripts panel, run `start` under `apps/web`, or run `pnpm --filter movierecord-web start`. Open [the Manager](http://localhost:4200). New development realms provide `admin` / `admin` and `user` / `user`. Existing accounts are preserved. See [workspace setup](docs/devcontainers.md) for existing Keycloak volumes and troubleshooting.
+
+## Agent harness
+
+Specialist subagent definitions live in `.agents/plugins/movierecord/agents/` as portable Markdown with YAML frontmatter (automatically discovered by Antigravity). See [docs/agents.md](docs/agents.md) for roles, workflow, and ownership rules. Validate the harness structure with:
+
+```bash
+python3 scripts/check-agents.py
+```
 
 ## Brand and design review
 
-See [reference review](docs/reference-review.md). The logo and favicon are in apps/web/public/brand.
+See [docs/design-system.md](docs/design-system.md) for the Starfield × MovieRecord Command Center identity, semantic tokens, proportional 3-level `--density-scale` (`standard`, `comfy`, `compact`), configurable header, and typography (`Allerta Stencil` + `Cascadia Code` + `system-ui`). Brand sources and local OFL fonts live in [brand/](brand/).
 
-Open prototypes/panel.html directly for the Spanish-only layout comparison with simulated data. The alternatives are custom HTML/CSS, independent of framework selection. The local Cascadia Code font includes its OFL license. See docs/paging.md for the Spring Data API proposal.
+Browse the prototypes directory at `http://localhost:4200/prototypes/` (UX Design Studio at `http://localhost:4200/prototypes/panel.html`, served by NGINX or locally via `pnpm run prototypes` on port `4205`) for the trilingual (`en`/`es`/`ca`) interactive prototype, 20-effect Starfield Glitch Logo playground, and Design System showroom using synthetic data.
 
 ## Quality gates
 
-Read [engineering conventions](docs/engineering.md) and [decision register](docs/register.md). In the backend container run `bash scripts/java-format.sh check` or `bash scripts/java-format.sh write`. In the web container run `npm ci --ignore-scripts`, then `npm run format:check` or `npm run format`, and `npm test`. Run from the repository root. The write commands process all supported source files, so review the diff. The two containers share this checkout. GitHub Actions applies both checks without editing files.
+Read [engineering conventions](docs/engineering.md) and [decisions](docs/decisions.md). Run these commands from the repository root in MovieRecord:
 
-The A+C prototype has normal and compact density, collapsible navigation and a read-only TV simulation with fictional profiles. No UI kit has been installed.
+```bash
+pnpm install --frozen-lockfile
+pnpm run format:check
+bash scripts/java-format.sh check
+python3 scripts/check-agents.py
+node --test examples/*.test.mjs
+cd apps/backend && mvn test
+```
 
-See [provider boundary](docs/providers.md). The single Spring configuration is application.yaml. Provider settings are scaffolding until the runtime adapters are implemented.
+Use **Format Document** in VS Code to apply the configured XML formatter. Preview generated workspace paths with `bash scripts/clean-workspace.sh`. Pass `--apply` to remove them. Shared dependencies, caches, and database volumes remain in place.
+
+Spring uses `application.yaml` and the development-specific `application-dev.yaml`. Provider settings are scaffolding until the runtime adapters are implemented; see [docs/architecture.md](docs/architecture.md).

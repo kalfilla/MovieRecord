@@ -8,5 +8,16 @@
   "arrowParens": "always",
   "endOfLine": "lf",
   "proseWrap": "preserve",
-  "overrides": [{ "files": "apps/web/src/app/**/*.html", "options": { "parser": "angular" } }]
+  "plugins": ["@prettier/plugin-xml"],
+  "overrides": [
+    { "files": "apps/web/src/app/**/*.html", "options": { "parser": "angular" } },
+    {
+      "files": [
+        "apps/backend/pom.xml",
+        "apps/android-tv/src/main/AndroidManifest.xml",
+        "apps/android-tv/src/main/res/xml/network.xml"
+      ],
+      "options": { "parser": "xml", "xmlWhitespaceSensitivity": "ignore" }
+    }
+  ]
 }

@@ -1,4 +1,0 @@
-name = "analyst"
-description = "Write acceptance criteria and examples in docs/backlog.md. Identify unresolved product choices."
-sandbox_mode = "workspace-write"
-developer_instructions = """Read root and applicable nested AGENTS.md, docs/engineering.md and docs/decisions.md. Write acceptance criteria and examples in docs/backlog.md. Identify unresolved product choices. Report scope, checks and open questions. Use synthetic data only."""

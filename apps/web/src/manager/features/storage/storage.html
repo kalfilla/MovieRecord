@@ -1,0 +1,119 @@
+<mr-page-heading [title]="t().storage">
+  <span badge class="badge badge--warn">
+    <mr-icon name="warning" [size]="13" />
+    <span>{{ t().simulated }}</span>
+  </span>
+  <div actions class="heading-actions">
+    <button type="button" class="btn btn--sm" (click)="copyPageLink()">
+      <mr-icon [name]="pageCopied() ? 'check' : 'copy'" [size]="15" />
+      <span>{{ pageCopied() ? t().copied : t().copy }}</span>
+    </button>
+    <button type="button" class="btn btn--sm" [disabled]="busy()" (click)="refresh()">
+      <mr-icon name="refresh" [size]="15" />
+      <span>{{ t().refresh }}</span>
+    </button>
+  </div>
+</mr-page-heading>
+
+<div class="banner-slot">
+  <mr-feedback tone="info">{{ t().simulatedNotice }}</mr-feedback>
+</div>
+
+@if (busy() && !loaded()) {
+<p class="muted">{{ t().loading }}</p>
+} @else if (!available()) {
+<mr-feedback tone="warning">
+  <strong>{{ t().unavailable }}</strong>
+  {{ reasonText() }}
+</mr-feedback>
+} @else if (!selectedRoot()) {
+<section class="stack">
+  <h2 class="section-title">{{ t().rootsTitle }}</h2>
+  @if (roots().length === 0) {
+  <mr-feedback tone="info">{{ t().noRoots }}</mr-feedback>
+  } @else {
+  <div class="roots-grid">
+    @for (root of roots(); track root.id) {
+    <button type="button" class="panel root-card" (click)="openRoot(root)">
+      <div class="root-card__head">
+        <mr-icon name="storage" />
+        <span class="root-card__label">{{ root.label }}</span>
+      </div>
+      <span class="mr-mono root-card__id" [title]="root.id">
+        {{ t().rootId }}: {{ root.id.slice(0, 12) }}…
+      </span>
+    </button>
+    }
+  </div>
+  }
+</section>
+} @else {
+<div class="storage-toolbar">
+  <button type="button" class="btn btn--sm" (click)="backToRoots()">
+    <mr-icon name="chevronLeft" [size]="15" />
+    <span>{{ t().rootsTitle }}</span>
+  </button>
+  @if (parentPath() !== null) {
+  <button type="button" class="btn btn--sm" (click)="openDirectory(parentPath()!)">
+    <mr-icon name="arrowUp" [size]="15" />
+    <span>{{ t().upDirectory }}</span>
+  </button>
+  } @if (storagePath()) {
+  <span class="mr-mono path-pill">{{ storagePath() }}</span>
+  }
+</div>
+
+@if (error()) {
+<div class="banner-slot">
+  <mr-feedback tone="error">{{ error() }}</mr-feedback>
+</div>
+}
+
+<div class="grid-card">
+  <div class="grid-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">{{ t().entryName }}</th>
+          <th scope="col">{{ t().entryPath }}</th>
+          <th scope="col">{{ t().entryType }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (busy()) {
+        <tr>
+          <td colspan="3" class="empty-cell">{{ t().loading }}</td>
+        </tr>
+        } @else { @for (entry of entries(); track entry.path) {
+        <tr>
+          <td>
+            @if (entry.type === 'directory') {
+            <button type="button" class="entry-link" (click)="openDirectory(entry.path)">
+              <mr-icon name="folder" [size]="16" />
+              <span>{{ entry.name }}</span>
+            </button>
+            } @else {
+            <span class="entry-file">
+              <mr-icon name="file" [size]="16" />
+              <span>{{ entry.name }}</span>
+            </span>
+            }
+          </td>
+          <td class="mr-mono">{{ entry.path }}</td>
+          <td>
+            <span class="status-pill">
+              <mr-icon [name]="entry.type === 'directory' ? 'folder' : 'file'" [size]="13" />
+              <span>{{ entry.type === 'directory' ? t().folder : t().file }}</span>
+            </span>
+          </td>
+        </tr>
+        } @empty {
+        <tr>
+          <td colspan="3" class="empty-cell">{{ t().emptyFolder }}</td>
+        </tr>
+        } }
+      </tbody>
+    </table>
+  </div>
+</div>
+}

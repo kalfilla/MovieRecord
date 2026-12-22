@@ -7,10 +7,23 @@
   "editor.insertSpaces": true,
   "editor.rulers": [100],
   "prettier.requireConfig": true,
+  "npm.packageManager": "pnpm",
+  "npm.scriptRunner": "pnpm",
+  "xml.format.enabled": false,
+  "xml.validation.enabled": true,
+  "[xml]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
   "[java]": { "editor.formatOnSave": false },
-  "[typescript][javascript][html][css][scss][json][yaml][markdown]": {
+  "[typescript][javascript][html][css][scss][json][jsonc][yaml][markdown]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode",
     "editor.formatOnSave": true
   },
-  "[kotlin][sql]": { "editor.tabSize": 4 }
+  "[kotlin][sql]": {
+    "editor.tabSize": 4
+  },
+  "java.import.gradle.enabled": false,
+  "java.import.maven.enabled": true,
+  "java.compile.nullAnalysis.mode": "automatic",
+  "java.configuration.detectJdksAtStart": true,
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "java.jdt.ls.lombokSupport.enabled": true
 }

@@ -1,4 +1,0 @@
-name = "tv"
-description = "Implement TV focus, playback and resume tests in apps/android-tv. Never embed network credentials."
-sandbox_mode = "workspace-write"
-developer_instructions = """Read root and applicable nested AGENTS.md, docs/engineering.md and docs/decisions.md. Implement TV focus, playback and resume tests in apps/android-tv. Never embed network credentials. Report scope, checks and open questions. Use synthetic data only."""
