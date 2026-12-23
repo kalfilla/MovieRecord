@@ -9,169 +9,20 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>MovieRecord · Starfield Command Center UX Studio</title>
+    <title>MovieRecord · Centro de mando (Prototype v3)</title>
     <link rel="stylesheet" href="vendor/bootstrap.min.css" />
     <link rel="stylesheet" href="tokens.css" />
     <link rel="stylesheet" href="bootstrap-starfield.css" />
-    <link rel="stylesheet" href="panel.css" />
+    <link rel="stylesheet" href="shell.css" />
+    <link rel="stylesheet" href="brand-logo.css" />
+    <link rel="stylesheet" href="pages/dashboard.css" />
     <link rel="icon" type="image/svg+xml" href="brand/favicon.svg" />
   </head>
   <body>
-    <a class="skip-link" id="skip-link" href="#main-content">Saltar al contenido</a>
-    <div id="live-region" class="sr-only" aria-live="polite"></div>
-
-    <!-- Command Center Header (tall/short configurable, optional scroll-shrink) -->
-    <header class="site-header" id="site-header">
-      <div class="header-left">
-        <button type="button" class="brand-btn" id="brand-btn" aria-label="MovieRecord">
-          <span class="mr-brand-logo" id="brand-logo">
-            <img
-              class="brand-logo mr-brand-logo__fallback"
-              id="brand-logo-img"
-              src="brand/movierecord.svg"
-              alt="MovieRecord"
-            />
-          </span>
-          <span class="brand-command">
-            <span class="brand-command__title" id="cmd-title">CENTRO DE MANDO</span>
-            <span class="brand-command__sub-row">
-              <span class="brand-command__sub" id="cmd-sub">GESTOR MULTIMEDIA · V1 PROTO</span>
-              <span class="banner-glitch-status" id="brand-glitch-status" hidden></span>
-            </span>
-          </span>
-        </button>
-      </div>
-
-      <div class="header-right">
-        <span class="telemetry-pill">
-          <span class="telemetry-pill__dot" aria-hidden="true"></span>
-          <span id="demo-badge">DATOS SIMULADOS</span>
-        </span>
-        <div class="account">
-          <button
-            type="button"
-            class="avatar-trigger"
-            id="avatar-trigger"
-            aria-label="Account command menu"
-            aria-haspopup="true"
-            aria-expanded="false"
-            aria-controls="account-menu"
-          >
-            -1
-          </button>
-          <div
-            class="account-menu"
-            id="account-menu"
-            role="dialog"
-            aria-label="Account command menu"
-            hidden
-          ></div>
-        </div>
-      </div>
-    </header>
-
-    <!-- Full-width Return Bar (only shown on keycloak-login view) -->
-    <div class="kc-return-bar" id="kc-return-bar" hidden>
-      <button type="button" class="btn btn-sm btn-ghost" id="kc-return-btn">
-        ← Volver al Manager
-      </button>
-    </div>
-
-    <!-- Workspace: Sticky collapsible left sidebar + main content -->
-    <div class="workspace" id="workspace">
-      <aside class="sidebar" id="sidebar" aria-label="Primary navigation"></aside>
-      <main class="main-content" id="main-content" tabindex="-1"></main>
-    </div>
-
-    <!-- Centered Corporate Footer -->
-    <footer class="site-footer" id="footer-copy">© 2026 <strong>MovieRecord</strong></footer>
-
-    <!-- Accessible Modal Dialog (User form + Generic Showroom modal) -->
-    <dialog class="mr-dialog" id="sample-dialog" aria-labelledby="dialog-title">
-      <div class="dialog__header">
-        <h2 id="dialog-title">User</h2>
-        <button type="button" class="btn btn--ghost btn--icon" id="dialog-close" aria-label="Close">
-          ✕
-        </button>
-      </div>
-      <form id="dialog-form">
-        <div class="dialog__body stack-sm">
-          <div class="form-grid">
-            <div class="field">
-              <label for="dialog-username">Username</label>
-              <input id="dialog-username" class="mr-mono" required maxlength="64" />
-            </div>
-            <div class="field">
-              <label for="dialog-name">Display name</label>
-              <input id="dialog-name" required maxlength="100" />
-            </div>
-            <div class="field">
-              <label for="dialog-role">Role</label>
-              <select id="dialog-role">
-                <option>Admin</option>
-                <option>Curator</option>
-                <option>Member</option>
-                <option>Kids</option>
-              </select>
-            </div>
-          </div>
-          <label class="checkbox-row">
-            <input type="checkbox" id="dialog-active" />
-            <span>Active account</span>
-          </label>
-        </div>
-        <div class="dialog__footer">
-          <button type="button" class="btn btn--sm" id="dialog-cancel">Cancel</button>
-          <button type="submit" class="btn btn--primary btn--sm" id="dialog-save">Save</button>
-        </div>
-      </form>
-      <div id="dialog-custom" hidden>
-        <div class="dialog__body" id="dialog-custom-body"></div>
-        <div class="dialog__footer" id="dialog-custom-footer">
-          <button type="button" class="btn btn--primary btn--sm" id="dialog-custom-ok">OK</button>
-        </div>
-      </div>
-    </dialog>
-
-    <!-- Bootstrap-styled Offcanvas Slide-over Detail Drawer -->
-    <div
-      class="offcanvas-backdrop mr-offcanvas-backdrop"
-      id="sample-offcanvas-backdrop"
-      hidden
-    ></div>
-    <aside
-      class="offcanvas offcanvas-end mr-offcanvas"
-      id="sample-offcanvas"
-      tabindex="-1"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="sample-offcanvas-title"
-      aria-hidden="true"
-    >
-      <div class="offcanvas-header">
-        <h2 class="offcanvas-title" id="sample-offcanvas-title">Inspector</h2>
-        <button
-          type="button"
-          class="btn-close"
-          id="sample-offcanvas-close"
-          aria-label="Close"
-        ></button>
-      </div>
-      <div class="offcanvas-body" id="sample-offcanvas-body"></div>
-    </aside>
-
-    <!-- Live Toast Stack Container -->
-    <div
-      class="toast-container position-fixed bottom-0 end-0 p-3 mr-toast-stack"
-      id="mr-toast-stack"
-      aria-live="polite"
-      aria-atomic="false"
-    ></div>
-
+    <main id="main-content"></main>
     <script src="brand-logo-glitch.js"></script>
-    <script src="ds-showroom.js"></script>
-    <script src="storage-explorer.js"></script>
-    <script src="extra-views.js"></script>
-    <script src="panel.js"></script>
+    <script src="i18n.js"></script>
+    <script src="shell.js"></script>
+    <script src="pages/dashboard.js"></script>
   </body>
 </html>

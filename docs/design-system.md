@@ -14,7 +14,7 @@ tags:
 # MovieRecord Design System & UX Specification (v2)
 
 > [!NOTE]
-> **Status:** Active v2 specification — **Phase 1** live in `prototypes/tokens.css`, `prototypes/vendor/bootstrap.min.css` (experimental Bootstrap 5.3.9 showroom, zero `package.json` impact), `prototypes/bootstrap-starfield.css`, `prototypes/panel.html`, `prototypes/ds-showroom.js`, `prototypes/storage-explorer.js`, `prototypes/extra-views.js`, and `prototypes/brand-logo-glitch.js` at **`http://localhost:4200/prototypes/panel.html`** (directory index: `http://localhost:4200/prototypes/`, brand assets: `http://localhost:4200/prototypes/brand/`). **Phase 2** Angular 22 implementation currently stays on `@angular/material` M3 + `@angular/cdk` in `apps/web/src/styles.scss` and `apps/web/src/manager/` until the Bootstrap 5.3 prototype sign-off in `docs/backlog.md`.
+> **Status:** Active v2 specification — **Prototype Studio v3** live in `prototypes/tokens.css`, `prototypes/vendor/bootstrap.min.css`, `prototypes/bootstrap-starfield.css`, `prototypes/shell.{js,css}`, `prototypes/i18n.js`, `prototypes/capabilities.mock.json`, `prototypes/ds-showroom.js`, `prototypes/brand-logo-glitch.js`, and dedicated pages (`panel.html`, `storage.html`, `jobs.html`, `libraries.html`, `design-system.html`, `keycloak-login.html`, `profile.html`, `users.html` + `prototypes/pages/*.{js,css}`) at **`http://localhost:4200/prototypes/`**. **Phase 2** Angular 22 implementation currently stays on `@angular/material` M3 + `@angular/cdk` in `apps/web/src/styles.scss` and `apps/web/src/manager/` until post-prototype sign-off in `docs/backlog.md`.
 
 Benchmarked against **Material Design 3**, **IBM Carbon**, **GitHub Primer**, **Atlassian Design System**, **Microsoft Fluent 2**, and **Shopify Polaris**, adapted to a focused self-hosted media manager and living-room TV viewer. Every section prioritizes **practical readability, crisp ergonomics, and single-source token parity** over bureaucratic certification ceremony.
 
@@ -171,26 +171,29 @@ All custom fonts are stored locally under `brand/fonts/` (mirrored to `apps/web/
 
 ## 5. Proportional 3-Level Density Scale (`--density-scale`)
 
-MovieRecord ships three harmonized scales. Changing `--density-scale` reduces typography, line-height, spacing, controls, form field min-widths, icons, avatars, and radii together so denser layouts remain balanced.
+MovieRecord ships three harmonized scales. Changing `--density-scale` scales typography, line-height, spacing, controls, form field min-widths, icons, avatars, and radii together so layouts remain balanced.
 
-| Token / Dimension          | `standard` (`1.0`, M3 `0`) | `comfy` (`0.85`, M3 `-1`) | `compact` (`0.70`, M3 `-2`) | Floor / Guard   |
-| -------------------------- | -------------------------- | ------------------------- | --------------------------- | --------------- |
-| `--density-scale`          | `1`                        | `0.85`                    | `0.70`                      | `:root` only    |
-| `--mr-line-height`         | `1.5`                      | `1.4`                     | `1.35`                      | —               |
-| `--mr-font-base`           | `15px`                     | `12.75px`                 | `10.5px`                    | —               |
-| `--mr-font-sm`             | `13.5px`                   | `11.48px`                 | `9.45px`                    | —               |
-| `--mr-font-xs`             | `12px`                     | `10.2px`                  | `8.4px`                     | —               |
-| `--mr-font-h1`             | `28px`                     | `23.8px`                  | `19.6px`                    | —               |
-| `--mr-control-height`      | `40px`                     | `34px`                    | `28px`                      | `max(24px, …)`  |
-| `--mr-control-height-sm`   | `34px`                     | `28.9px`                  | `24px`                      | `max(24px, …)`  |
-| `--mr-field-min-width`     | `240px`                    | `204px`                   | `168px`                     | `min(100%, …)`  |
-| `--mr-icon-size`           | `18px`                     | `15.3px`                  | `14px`                      | `max(14px, …)`  |
-| `--mr-avatar-size`         | `42px`                     | `35.7px`                  | `30px`                      | `max(30px, …)`  |
-| `--mr-header-height-tall`  | `88px`                     | `74.8px`                  | `61.6px`                    | `max(46px, …)`  |
-| `--mr-header-height-short` | `54px`                     | `45.9px`                  | `40px`                      | `max(40px, …)`  |
-| `--mr-header-logo-tall`    | `230px`                    | `195.5px`                 | `161px`                     | `max(135px, …)` |
-| `--mr-header-logo-short`   | `178px`                    | `151.3px`                 | `124.6px`                   | `max(120px, …)` |
-| `--mr-space-4`             | `16px`                     | `13.6px`                  | `11.2px`                    | —               |
+> [!NOTE]
+> **Prototype Studio v3 proposal:** `compact` (`0.75`), `standard` (`1.0`, default), and `spacious` (`1.15`) replace `comfy` (`0.85`), with tolerant read migration `comfy` → `compact`. Material M3 has no `+1` density scale, so `apps/web` and `apps/backend` remain on `standard`/`comfy`/`compact` until the post-prototype sync tracked in [backlog.md](backlog.md).
+
+| Token / Dimension          | `compact` (`0.75`, M3 `-2`) | `standard` (`1.0`, M3 `0`) | `spacious` (`1.15`, custom token) | Floor / Guard   |
+| -------------------------- | --------------------------- | -------------------------- | --------------------------------- | --------------- |
+| `--density-scale`          | `0.75`                      | `1`                        | `1.15`                            | `:root` only    |
+| `--mr-line-height`         | `1.35`                      | `1.5`                      | `1.6`                             | —               |
+| `--mr-font-base`           | `11.25px`                   | `15px`                     | `17.25px`                         | —               |
+| `--mr-font-sm`             | `10.13px`                   | `13.5px`                   | `15.53px`                         | —               |
+| `--mr-font-xs`             | `9px`                       | `12px`                     | `13.8px`                          | —               |
+| `--mr-font-h1`             | `21px`                      | `28px`                     | `32.2px`                          | —               |
+| `--mr-control-height`      | `30px`                      | `40px`                     | `46px`                            | `max(24px, …)`  |
+| `--mr-control-height-sm`   | `25.5px`                    | `34px`                     | `39.1px`                          | `max(24px, …)`  |
+| `--mr-field-min-width`     | `180px`                     | `240px`                    | `276px`                           | `min(100%, …)`  |
+| `--mr-icon-size`           | `14px`                      | `18px`                     | `20.7px`                          | `max(14px, …)`  |
+| `--mr-avatar-size`         | `31.5px`                    | `42px`                     | `48.3px`                          | `max(30px, …)`  |
+| `--mr-header-height-tall`  | `66px`                      | `88px`                     | `101.2px`                         | `max(46px, …)`  |
+| `--mr-header-height-short` | `40.5px`                    | `54px`                     | `62.1px`                          | `max(40px, …)`  |
+| `--mr-header-logo-tall`    | `172.5px`                   | `230px`                    | `264.5px`                         | `max(135px, …)` |
+| `--mr-header-logo-short`   | `133.5px`                   | `178px`                    | `204.7px`                         | `max(120px, …)` |
+| `--mr-space-4`             | `12px`                      | `16px`                     | `18.4px`                          | —               |
 
 ### Non-Scaled Invariants
 
@@ -377,7 +380,7 @@ Inspired by `/workspaces/MovieRecord/starfield/files/title-effects.js` and `styl
 - **Grid & stroke:** `24×24` integer `viewBox`, `1.75px` stroke (`currentColor`), `stroke-linecap="round"`, `stroke-linejoin="round"`, `fill="none"`.
 - **Single registry:** Angular uses `<mr-icon name="..." [size]="..." />` (`apps/web/src/manager/shared/icon/`). Prototypes keep matching inline SVGs inside `ICONS` in `prototypes/panel.js`.
 - **Zero external icon fonts:** Never import Material Icons font, Font Awesome, or remote CDN sprites.
-- **Sizing:** Inherit `--mr-icon-size` (`18px` standard, `15.3px` comfy, `14px` compact floor). Icon-only buttons always carry an `aria-label` and readable title/tooltip.
+- **Sizing:** Inherit `--mr-icon-size` (`14px` compact floor, `18px` standard, `20.7px` spacious). Icon-only buttons always carry an `aria-label` and readable title/tooltip.
 
 ---
 
@@ -401,8 +404,12 @@ Inspired by `/workspaces/MovieRecord/starfield/files/title-effects.js` and `styl
 14. `account-menu` (`MatMenu`) — Avatar-only trigger opening profile & logout actions.
 15. `kpi-card` — Metric numeral (`tabular-nums`), semantic top border, subtle sparkline.
 16. `skeleton` — Subtle shimmer placeholder during async loads.
-17. `progress` — Scaled horizontal bar for job completion.
+17. `mr-meter` / `.progress` — Compact dashboard meter (`.mr-meter` / `.mr-meter__track` / `.mr-meter__fill`, avoiding collision with Bootstrap `.progress` flex bars used for striped/animated/indeterminate job telemetry).
 18. `tv-stage` — Read-only `16:9` living-room preview using `cqw` units.
+
+### Living-Doc Showroom Rule (`Vista previa === Código`)
+
+In the Design System Showroom (`prototypes/design-system.html` + `ds-showroom.js`), **never** maintain hand-written code snippet strings separately from previews. Every card renders its `Vista previa` and `Código` tabs from the exact same HTML source string via pretty-printing and `textContent` (never `innerHTML`), paired with `Copiar` buttons and structured `Uso y notas` (`es`/`en`/`ca`).
 
 ### Universal Interaction State Matrix
 
@@ -466,7 +473,7 @@ Inspired by `/workspaces/MovieRecord/starfield/files/title-effects.js` and `styl
 
 ## 13. Cross-Browser Synced UI Preferences Contract
 
-Phase 2 persists UI preferences in PostgreSQL **`manager_user.preferences` (`JSONB NOT NULL DEFAULT '{}'::jsonb`)** and mirrors them to `localStorage` (`mr.ui.preferences`). The standalone prototype uses isolated key `mr.prototype.preferences`.
+Phase 2 persists UI preferences in PostgreSQL **`manager_user.preferences` (`JSONB NOT NULL DEFAULT '{}'::jsonb`)** and mirrors them to `localStorage` (`mr.ui.preferences`). Prototype Studio v3 uses versioned key `mr.proto.preferences` (with tolerant read migration from legacy `mr.prototype.preferences`, mapping `comfy` → `compact`).
 
 ```json
 {
@@ -480,8 +487,8 @@ Phase 2 persists UI preferences in PostgreSQL **`manager_user.preferences` (`JSO
 ```
 
 - **Allowed enums:**
-  - `theme`: `"dark" | "light" | "system"`
-  - `density`: `"standard" | "comfy" | "compact"`
+  - `theme`: `"dark" | "dark-gray" | "light" | "light-gray" | "system"` (`dark-gray` and `light-gray` provide pure neutral-gray backgrounds preserving semantic contrast accents)
+  - `density`: `"compact" | "standard" | "spacious"` (Prototype Studio v3 proposal; current Phase 2 backend/Angular remain `"standard" | "comfy" | "compact"` with tolerant `comfy` → `compact` migration on read in prototypes)
   - `headerSize`: `"tall" | "short"`
   - `headerScrollShrink`: `boolean`
   - `sidebarCollapsed`: `boolean`
@@ -503,7 +510,7 @@ We focus on real-world usability instead of formal certification checklists:
 - **Motion comfort:** Honor `prefers-reduced-motion: reduce` for ambient auto-cycling glitch effects, header scroll-shrink transitions, and loading shimmers. Explicit manual clicks in the playground still work.
 - **Visual verification checklist** at **`http://localhost:4200/prototypes/panel.html`** (and Angular `apps/web`):
   - Toggle `dark`, `light`, and `system` themes.
-  - Step through `standard` (`1.0`), `comfy` (`0.85`), and `compact` (`0.70`) for clipping, baseline alignment, and form column reflow.
+  - Step through `compact` (`0.75`), `standard` (`1.0`), and `spacious` (`1.15`) for clipping, baseline alignment, and form column reflow.
   - Test `tall` (including scroll-shrink) vs `short` header and expanded vs collapsed sidebar.
   - Switch `es` / `en` / `ca` to spot label overflow or wrapping issues.
   - Test all 20 effects in the **Starfield Glitch Logo Playground** under both `dark` and `light` themes.

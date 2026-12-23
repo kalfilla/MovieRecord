@@ -1,0 +1,313 @@
+<!doctype html>
+<html
+  lang="es"
+  data-theme="dark"
+  data-bs-theme="dark"
+  data-density="standard"
+  data-header-size="tall"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MovieRecord · Keycloak 26 OIDC Login (PROTOTYPE)</title>
+    <link rel="stylesheet" href="vendor/bootstrap.min.css" />
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="bootstrap-starfield.css" />
+    <link rel="stylesheet" href="brand-logo.css" />
+    <link rel="icon" type="image/svg+xml" href="brand/favicon.svg" />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+        background:
+          radial-gradient(ellipse at 20% 10%, rgb(0 229 255 / 10%), transparent 46%),
+          radial-gradient(ellipse at 85% 90%, rgb(255 170 43 / 8%), transparent 45%), var(--mr-bg);
+        color: var(--mr-text);
+        font-family: var(--mr-font-sans);
+        font-size: var(--mr-font-base);
+        line-height: var(--mr-line-height);
+      }
+      .kc-page {
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+      }
+      .kc-topbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--mr-space-3);
+        padding: var(--mr-space-3) var(--mr-space-5);
+        border-bottom: 1px solid var(--mr-border);
+        background: var(--mr-header-bg);
+      }
+      .kc-back {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--mr-space-2);
+        color: var(--mr-text);
+        text-decoration: none;
+        font-family: var(--mr-font-mono);
+        font-size: var(--mr-font-sm);
+        padding: var(--mr-space-1-5) var(--mr-space-3);
+        border: 1px solid var(--mr-border);
+        border-radius: var(--mr-radius-sm);
+        background: var(--mr-surface);
+      }
+      .kc-back:hover {
+        border-color: var(--mr-accent);
+        color: var(--mr-accent);
+      }
+      .kc-topbar-right {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--mr-space-2);
+      }
+      .kc-proto-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--mr-space-1-5);
+        padding: var(--mr-space-1) var(--mr-space-2-5);
+        border: 1px solid var(--mr-warn);
+        border-radius: var(--mr-radius-pill);
+        font-family: var(--mr-font-mono);
+        font-size: var(--mr-font-xs);
+        color: var(--mr-warn);
+        background: var(--mr-surface);
+      }
+      .kc-lang-group {
+        display: inline-flex;
+        border: 1px solid var(--mr-border);
+        border-radius: var(--mr-radius-sm);
+        overflow: hidden;
+      }
+      .kc-lang-btn {
+        border: 0;
+        background: var(--mr-surface);
+        color: var(--mr-text-muted);
+        font-family: var(--mr-font-mono);
+        font-size: var(--mr-font-xs);
+        padding: var(--mr-space-1) var(--mr-space-2-5);
+        cursor: pointer;
+        min-height: var(--mr-minimum-target);
+      }
+      .kc-lang-btn[aria-pressed='true'] {
+        background: var(--mr-accent);
+        color: var(--mr-on-accent);
+        font-weight: 700;
+      }
+      .kc-main {
+        flex: 1;
+        display: grid;
+        place-items: center;
+        padding: var(--mr-space-6) var(--mr-space-4);
+      }
+      .kc-card {
+        width: min(500px, 100%);
+        background: var(--mr-surface);
+        border: 1px solid var(--mr-border-strong);
+        border-top: 3px solid var(--mr-accent);
+        border-radius: var(--mr-radius-lg);
+        padding: var(--mr-space-6);
+        display: grid;
+        gap: var(--mr-space-4);
+        box-shadow: 0 24px 64px rgb(0 0 0 / 35%);
+      }
+      .kc-hero-logo {
+        width: min(320px, 100%);
+        margin: 0 auto;
+        min-height: 54px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .kc-hero-logo img,
+      .kc-hero-logo svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .kc-meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: var(--mr-space-2);
+      }
+      .kc-realm-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--mr-space-1-5);
+        padding: var(--mr-space-1) var(--mr-space-2-5);
+        border: 1px solid var(--mr-border-strong);
+        border-radius: var(--mr-radius-pill);
+        background: var(--mr-surface-sunken);
+        color: var(--mr-accent);
+        font-family: var(--mr-font-mono);
+        font-size: var(--mr-font-xs);
+        font-variant-ligatures: none;
+      }
+      .kc-title {
+        margin: 0;
+        text-align: center;
+        font-family: var(--mr-font-display);
+        font-size: var(--mr-font-lg);
+        letter-spacing: 0.04em;
+      }
+      .kc-sub {
+        margin: 0;
+        text-align: center;
+        font-size: var(--mr-font-sm);
+        color: var(--mr-text-muted);
+      }
+      .kc-alert {
+        padding: var(--mr-space-3);
+        border-radius: var(--mr-radius-sm);
+        border: 1px solid var(--mr-border);
+        background: var(--mr-surface-raised);
+        font-size: var(--mr-font-sm);
+      }
+      .kc-alert--error {
+        border-color: var(--mr-error);
+        color: var(--mr-error);
+      }
+      .kc-alert--warn {
+        border-color: var(--mr-warn);
+        color: var(--mr-warn);
+      }
+      .kc-alert--info {
+        border-color: var(--mr-accent);
+        color: var(--mr-accent);
+      }
+      .kc-form {
+        display: grid;
+        gap: var(--mr-space-3);
+      }
+      .kc-field {
+        display: grid;
+        gap: var(--mr-space-1);
+      }
+      .kc-label {
+        font-family: var(--mr-font-mono);
+        font-size: var(--mr-font-xs);
+        color: var(--mr-text-muted);
+      }
+      .kc-input-wrap {
+        display: flex;
+        align-items: stretch;
+        gap: var(--mr-space-1-5);
+      }
+      .kc-input {
+        width: 100%;
+        min-height: var(--mr-control-height);
+        padding: var(--mr-space-2) var(--mr-space-3);
+        border: 1px solid var(--mr-border-strong);
+        border-radius: var(--mr-radius-sm);
+        background: var(--mr-surface-sunken);
+        color: var(--mr-text);
+        font-family: var(--mr-font-mono);
+        font-size: var(--mr-font-sm);
+        font-variant-ligatures: none;
+      }
+      .kc-input:focus-visible {
+        outline: 2px solid var(--mr-focus);
+        outline-offset: 2px;
+      }
+      .kc-toggle-pw {
+        min-height: var(--mr-control-height);
+        padding: 0 var(--mr-space-3);
+        border: 1px solid var(--mr-border-strong);
+        border-radius: var(--mr-radius-sm);
+        background: var(--mr-surface-raised);
+        color: var(--mr-text);
+        font-family: var(--mr-font-mono);
+        font-size: var(--mr-font-xs);
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .kc-submit {
+        min-height: var(--mr-control-height);
+        border: 1px solid var(--mr-accent);
+        border-radius: var(--mr-radius-sm);
+        background: var(--mr-accent);
+        color: var(--mr-on-accent);
+        font-family: var(--mr-font-mono);
+        font-size: var(--mr-font-sm);
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .kc-submit:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      .kc-sim {
+        border-top: 1px solid var(--mr-border);
+        padding-top: var(--mr-space-3);
+        display: grid;
+        gap: var(--mr-space-2);
+      }
+      .kc-sim-label {
+        font-family: var(--mr-font-mono);
+        font-size: var(--mr-font-xs);
+        color: var(--mr-text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .kc-sim-btns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--mr-space-1-5);
+      }
+      .kc-sim-btn {
+        min-height: var(--mr-minimum-target);
+        padding: var(--mr-space-1) var(--mr-space-2-5);
+        border: 1px solid var(--mr-border);
+        border-radius: var(--mr-radius-pill);
+        background: var(--mr-surface-raised);
+        color: var(--mr-text);
+        font-family: var(--mr-font-mono);
+        font-size: var(--mr-font-xs);
+        cursor: pointer;
+      }
+      .kc-sim-btn[aria-pressed='true'] {
+        border-color: var(--mr-accent);
+        color: var(--mr-accent);
+        font-weight: 700;
+      }
+      .kc-pkce {
+        font-family: var(--mr-font-mono);
+        font-size: var(--mr-font-xs);
+        color: var(--mr-text-muted);
+        font-variant-ligatures: none;
+        background: var(--mr-surface-sunken);
+        border: 1px solid var(--mr-border);
+        border-radius: var(--mr-radius-sm);
+        padding: var(--mr-space-2) var(--mr-space-3);
+        overflow-wrap: anywhere;
+      }
+      .kc-footer {
+        text-align: center;
+        padding: var(--mr-space-3);
+        font-family: var(--mr-font-mono);
+        font-size: var(--mr-font-xs);
+        color: var(--mr-text-muted);
+        border-top: 1px solid var(--mr-border);
+      }
+    </style>
+  </head>
+  <body>
+    <main id="main-content"></main>
+    <script src="brand-logo-glitch.js"></script>
+    <script src="pages/keycloak-login.js"></script>
+  </body>
+</html>

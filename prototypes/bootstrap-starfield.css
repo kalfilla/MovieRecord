@@ -162,6 +162,13 @@
   --bs-btn-active-border-color: var(--mr-accent);
   --bs-btn-disabled-opacity: var(--mr-state-disabled-opacity);
   --bs-btn-border-radius: var(--mr-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mr-space-1-5);
+  margin: 0;
+  line-height: 1;
+  vertical-align: middle;
   min-height: var(--mr-control-height-sm);
   transition:
     background-color var(--mr-dur-instant) var(--mr-ease-standard),
@@ -719,7 +726,72 @@
   --bs-progress-border-radius: var(--mr-radius-xs);
   --bs-progress-bar-bg: var(--mr-accent);
   --bs-progress-bar-color: var(--mr-on-accent);
+  display: flex;
+  width: 100%;
+  overflow: hidden;
   border: 1px solid var(--mr-border);
+}
+
+/* Segments: always set colour with background-color (never the background shorthand,
+   which would wipe the stripe background-image). */
+.progress-bar {
+  background-color: var(--bs-progress-bar-bg);
+  transition: width var(--mr-dur-normal) var(--mr-ease-standard);
+}
+
+.progress-bar-striped {
+  background-image: linear-gradient(
+    45deg,
+    rgb(255 255 255 / 22%) 25%,
+    transparent 25%,
+    transparent 50%,
+    rgb(255 255 255 / 22%) 50%,
+    rgb(255 255 255 / 22%) 75%,
+    transparent 75%,
+    transparent
+  );
+  background-size: var(--bs-progress-height) var(--bs-progress-height);
+}
+
+.progress-bar-animated {
+  animation: mr-progress-stripes 1s linear infinite;
+}
+
+/* Indeterminate: a sliding segment, no known percentage */
+.progress-bar-indeterminate {
+  width: 40% !important;
+  animation: mr-progress-indeterminate 1.4s ease-in-out infinite;
+}
+
+@keyframes mr-progress-stripes {
+  0% {
+    background-position-x: var(--bs-progress-height);
+  }
+  100% {
+    background-position-x: 0;
+  }
+}
+
+@keyframes mr-progress-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+/* Reduced motion: slow the stripes down, do not remove them */
+@media (prefers-reduced-motion: reduce) {
+  .progress-bar-animated {
+    animation: mr-progress-stripes 4s linear infinite;
+  }
+  .progress-bar-indeterminate {
+    animation: mr-progress-indeterminate 4s ease-in-out infinite;
+  }
+  .progress-bar {
+    transition: none;
+  }
 }
 
 /* Close button adaptation */

@@ -17,14 +17,26 @@ if ($outputDirectory -and -not (Test-Path -LiteralPath $outputDirectory -PathTyp
 $files = @(
     foreach ($sourcePath in $sourcePaths) {
         if (Test-Path -LiteralPath $sourcePath -PathType Container) {
-            Get-ChildItem -LiteralPath $sourcePath -File -Recurse |
-                Select-Object -ExpandProperty FullName
+            Write-Host "Scanning (read-only): $sourcePath"
+            Get-ChildItem -LiteralPath $sourcePath -File -Recurse -ErrorAction SilentlyContinue |
+                ForEach-Object {
+                    [PSCustomObject]@{
+                        path         = $_.FullName
+                        size         = [int64]$_.Length
+                        lastWriteUtc = $_.LastWriteTimeUtc.ToString("o")
+                        ext          = $_.Extension.TrimStart('.').ToLowerInvariant()
+                        root         = $sourcePath
+                    }
+                }
+        }
+        else {
+            Write-Warning "Skipping unavailable source: $sourcePath"
         }
     }
 )
 
-$json = ConvertTo-Json -InputObject $files
+$json = ConvertTo-Json -InputObject $files -Depth 4
 $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
 [System.IO.File]::WriteAllText($outputPath, $json + "`n", $utf8NoBom)
 
-Write-Host "Generated $outputPath"
+Write-Host "Generated $outputPath ($($files.Count) entries)"

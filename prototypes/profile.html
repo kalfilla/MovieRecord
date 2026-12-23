@@ -1,0 +1,231 @@
+<!doctype html>
+<html
+  lang="es"
+  data-theme="dark"
+  data-bs-theme="dark"
+  data-density="standard"
+  data-header-size="tall"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MovieRecord · Perfil y apariencia (PROTOTYPE)</title>
+    <link rel="stylesheet" href="vendor/bootstrap.min.css" />
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="bootstrap-starfield.css" />
+    <link rel="stylesheet" href="shell.css" />
+    <link rel="stylesheet" href="brand-logo.css" />
+    <link rel="icon" type="image/svg+xml" href="brand/favicon.svg" />
+    <style>
+      .pf-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr);
+        gap: var(--mr-space-4);
+        align-items: start;
+      }
+      @media (max-width: 960px) {
+        .pf-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .pf-stack {
+        display: grid;
+        gap: var(--mr-space-4);
+      }
+      .pf-card {
+        padding: var(--mr-space-4);
+        border: 1px solid var(--mr-border);
+        border-radius: var(--mr-radius);
+        background: var(--mr-surface);
+        display: grid;
+        gap: var(--mr-space-3);
+      }
+      .pf-card__title {
+        margin: 0;
+        font-family: var(--mr-font-display);
+        font-size: var(--mr-font-md);
+        letter-spacing: 0.03em;
+      }
+      .pf-identity {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--mr-space-4);
+      }
+      .pf-avatar-lg {
+        width: var(--mr-avatar-size-lg);
+        height: var(--mr-avatar-size-lg);
+        border-radius: var(--mr-radius-pill);
+        display: grid;
+        place-items: center;
+        background: var(--mr-surface-raised);
+        border: 2px solid var(--mr-accent);
+        color: var(--mr-accent);
+        font-family: var(--mr-font-display);
+        font-size: var(--mr-font-lg);
+        flex: none;
+      }
+      .pf-identity-meta {
+        display: grid;
+        gap: var(--mr-space-1);
+      }
+      .pf-name {
+        margin: 0;
+        font-size: var(--mr-font-lg);
+        font-weight: 600;
+      }
+      .pf-email {
+        margin: 0;
+        font-family: var(--mr-font-mono);
+        font-size: var(--mr-font-sm);
+        color: var(--mr-text-muted);
+        font-variant-ligatures: none;
+      }
+      .pf-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--mr-space-1-5);
+      }
+      .pf-chip {
+        display: inline-flex;
+        align-items: center;
+        padding: var(--mr-space-1) var(--mr-space-2);
+        border: 1px solid var(--mr-border-strong);
+        border-radius: var(--mr-radius-pill);
+        font-family: var(--mr-font-mono);
+        font-size: var(--mr-font-xs);
+        color: var(--mr-text);
+        background: var(--mr-surface-sunken);
+      }
+      .pf-chip--accent {
+        border-color: var(--mr-accent);
+        color: var(--mr-accent);
+      }
+      .pf-control-group {
+        display: grid;
+        gap: var(--mr-space-1-5);
+        padding-bottom: var(--mr-space-3);
+        border-bottom: 1px solid var(--mr-border);
+      }
+      .pf-control-group:last-of-type {
+        border-bottom: 0;
+        padding-bottom: 0;
+      }
+      .pf-label {
+        font-family: var(--mr-font-mono);
+        font-size: var(--mr-font-xs);
+        color: var(--mr-text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .pf-seg {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--mr-space-1-5);
+      }
+      .pf-seg-btn {
+        min-height: var(--mr-control-height-sm);
+        padding: var(--mr-space-1-5) var(--mr-space-3);
+        border: 1px solid var(--mr-border-strong);
+        border-radius: var(--mr-radius-sm);
+        background: var(--mr-surface-sunken);
+        color: var(--mr-text);
+        font-family: var(--mr-font-mono);
+        font-size: var(--mr-font-xs);
+        cursor: pointer;
+      }
+      .pf-seg-btn[aria-pressed='true'] {
+        border-color: var(--mr-accent);
+        background: var(--mr-accent);
+        color: var(--mr-on-accent);
+        font-weight: 700;
+      }
+      .pf-avatar-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--mr-space-2);
+      }
+      .pf-avatar-pick {
+        min-width: var(--mr-avatar-size);
+        min-height: var(--mr-avatar-size);
+        padding: 0 var(--mr-space-2);
+        border: 1px solid var(--mr-border-strong);
+        border-radius: var(--mr-radius-pill);
+        background: var(--mr-surface-sunken);
+        color: var(--mr-text);
+        font-family: var(--mr-font-mono);
+        font-size: var(--mr-font-xs);
+        cursor: pointer;
+      }
+      .pf-avatar-pick[aria-pressed='true'] {
+        border-color: var(--mr-accent);
+        color: var(--mr-accent);
+        background: var(--mr-surface-raised);
+        font-weight: 700;
+      }
+      .pf-check {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--mr-space-2);
+        font-size: var(--mr-font-sm);
+        cursor: pointer;
+      }
+      .pf-json {
+        margin: 0;
+        padding: var(--mr-space-3);
+        border: 1px solid var(--mr-border);
+        border-radius: var(--mr-radius-sm);
+        background: var(--mr-surface-sunken);
+        color: var(--mr-accent);
+        font-family: var(--mr-font-mono);
+        font-size: var(--mr-font-xs);
+        font-variant-ligatures: none;
+        overflow: auto;
+        white-space: pre;
+      }
+      .pf-btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--mr-space-2);
+      }
+      .pf-reset-btn {
+        min-height: var(--mr-control-height-sm);
+        padding: var(--mr-space-1-5) var(--mr-space-3);
+        border: 1px solid var(--mr-error);
+        border-radius: var(--mr-radius-sm);
+        background: transparent;
+        color: var(--mr-error);
+        font-family: var(--mr-font-mono);
+        font-size: var(--mr-font-xs);
+        cursor: pointer;
+      }
+      .pf-link-btn {
+        min-height: var(--mr-control-height-sm);
+        padding: var(--mr-space-1-5) var(--mr-space-3);
+        border: 1px solid var(--mr-border-strong);
+        border-radius: var(--mr-radius-sm);
+        background: var(--mr-surface-raised);
+        color: var(--mr-text);
+        font-family: var(--mr-font-mono);
+        font-size: var(--mr-font-xs);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+      }
+      .pf-note {
+        margin: 0;
+        font-size: var(--mr-font-xs);
+        color: var(--mr-text-muted);
+      }
+    </style>
+  </head>
+  <body>
+    <main id="main-content"></main>
+    <script src="brand-logo-glitch.js"></script>
+    <script src="i18n.js"></script>
+    <script src="shell.js"></script>
+    <script src="pages/profile.js"></script>
+  </body>
+</html>

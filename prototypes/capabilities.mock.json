@@ -1,0 +1,93 @@
+[
+  {
+    "id": "dashboard",
+    "labelKey": "navHome",
+    "icon": "home",
+    "href": "panel.html",
+    "group": "ops",
+    "order": 10,
+    "moduleState": "active",
+    "component": "DashboardPage"
+  },
+  {
+    "id": "storage",
+    "labelKey": "navStorage",
+    "icon": "storage",
+    "href": "storage.html",
+    "group": "ops",
+    "order": 20,
+    "moduleState": "active",
+    "component": "StoragePage"
+  },
+  {
+    "id": "jobs",
+    "labelKey": "navJobs",
+    "icon": "jobs",
+    "href": "jobs.html",
+    "group": "ops",
+    "order": 30,
+    "moduleState": "active",
+    "component": "JobsPage"
+  },
+  {
+    "id": "libraries",
+    "labelKey": "navLibraries",
+    "icon": "libraries",
+    "href": "libraries.html",
+    "group": "ops",
+    "order": 40,
+    "moduleState": "active",
+    "component": "LibrariesPage"
+  },
+  {
+    "id": "profile",
+    "labelKey": "navProfile",
+    "icon": "profile",
+    "href": "profile.html",
+    "group": "profile",
+    "order": 50,
+    "moduleState": "active",
+    "component": "ProfilePage"
+  },
+  {
+    "id": "viewer-profiles",
+    "labelKey": "navViewerProfiles",
+    "icon": "users",
+    "href": "viewer-profiles.html",
+    "group": "profile",
+    "order": 55,
+    "moduleState": "active",
+    "component": "ViewerProfilesPage"
+  },
+  {
+    "id": "users",
+    "labelKey": "navUsers",
+    "icon": "users",
+    "href": "users.html",
+    "group": "admin",
+    "order": 60,
+    "moduleState": "active",
+    "requiresRole": "admin",
+    "component": "UsersPage"
+  },
+  {
+    "id": "design-system",
+    "labelKey": "navDs",
+    "icon": "palette",
+    "href": "design-system.html",
+    "group": "design",
+    "order": 70,
+    "moduleState": "active",
+    "component": "DesignSystemPage"
+  },
+  {
+    "id": "keycloak-login",
+    "labelKey": "navKeycloak",
+    "icon": "lock",
+    "href": "keycloak-login.html",
+    "group": "hidden",
+    "order": 99,
+    "moduleState": "active",
+    "component": "KeycloakLoginPage"
+  }
+]

@@ -1,0 +1,86 @@
+<!doctype html>
+<html
+  lang="es"
+  data-theme="dark"
+  data-bs-theme="dark"
+  data-density="standard"
+  data-header-size="tall"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MovieRecord · Perfiles de visualización (PROTOTYPE)</title>
+    <link rel="stylesheet" href="vendor/bootstrap.min.css" />
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="bootstrap-starfield.css" />
+    <link rel="stylesheet" href="shell.css" />
+    <link rel="stylesheet" href="brand-logo.css" />
+    <link rel="stylesheet" href="components/data-grid.css" />
+    <link rel="icon" type="image/svg+xml" href="brand/favicon.svg" />
+    <style>
+      .vp-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+        gap: var(--mr-space-3);
+      }
+      .vp-card {
+        display: grid;
+        gap: var(--mr-space-2-5);
+        padding: var(--mr-space-4);
+        border: 1px solid var(--mr-border);
+        border-radius: var(--mr-radius);
+        background: var(--mr-surface);
+      }
+      .vp-card__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--mr-space-2);
+      }
+      .vp-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-family: var(--mr-font-mono);
+        font-weight: 700;
+        border: 2px solid var(--mr-accent);
+        background: var(--mr-surface-raised);
+        color: var(--mr-accent);
+      }
+      .vp-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--mr-space-1);
+      }
+      .vp-chip {
+        padding: 2px 8px;
+        border: 1px solid var(--mr-border-strong);
+        border-radius: var(--mr-radius-pill);
+        background: var(--mr-surface-raised);
+        font-family: var(--mr-font-mono);
+        font-size: 11px;
+        color: var(--mr-text);
+      }
+      .vp-flow {
+        padding: var(--mr-space-3);
+        border: 1px solid var(--mr-border-strong);
+        border-radius: var(--mr-radius);
+        background: var(--mr-surface-sunken);
+        font-family: var(--mr-font-mono);
+        font-size: var(--mr-font-xs);
+        color: var(--mr-accent-secondary);
+        overflow-x: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="main-content"></main>
+    <script src="brand-logo-glitch.js"></script>
+    <script src="i18n.js"></script>
+    <script src="shell.js"></script>
+    <script src="components/data-grid.js"></script>
+    <script src="pages/viewer-profiles.js"></script>
+  </body>
+</html>

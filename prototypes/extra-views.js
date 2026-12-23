@@ -487,7 +487,7 @@
             '%</span></div>' +
             '<div class="progress mb-2"><div class="progress-bar" style="width:' +
             Math.round(src.progress) +
-            '%;background:var(--mr-chart-2);"></div></div>' +
+            '%;background-color:var(--mr-chart-2);"></div></div>' +
             '<div class="small text-secondary mr-mono mr-tabular">' +
             src.files +
             ' files · ' +

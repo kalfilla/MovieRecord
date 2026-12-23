@@ -1,0 +1,180 @@
+/* MovieRecord Prototype Studio v3 — Dashboard Page Styles */
+
+.mr-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: var(--mr-space-3);
+}
+
+.mr-kpi {
+  padding: var(--mr-space-4);
+  border: 1px solid var(--mr-border);
+  border-top: 3px solid var(--mr-accent);
+  border-radius: var(--mr-radius);
+  background: var(--mr-surface);
+  display: grid;
+  gap: var(--mr-space-1);
+}
+.mr-kpi--info {
+  border-top-color: var(--mr-accent-secondary);
+}
+.mr-kpi--warn {
+  border-top-color: var(--mr-warn);
+}
+.mr-kpi--error {
+  border-top-color: var(--mr-error);
+}
+.mr-kpi__label {
+  font-family: var(--mr-font-mono);
+  font-size: var(--mr-font-xs);
+  color: var(--mr-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.mr-kpi__val {
+  font-family: var(--mr-font-display);
+  font-size: var(--mr-font-kpi);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--mr-text);
+}
+.mr-kpi__hint {
+  font-size: var(--mr-font-xs);
+  color: var(--mr-text-muted);
+}
+
+.mr-dash-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
+  gap: var(--mr-space-4);
+}
+@media (max-width: 960px) {
+  .mr-dash-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.mr-card {
+  padding: var(--mr-space-4);
+  border: 1px solid var(--mr-border);
+  border-radius: var(--mr-radius);
+  background: var(--mr-surface);
+  display: grid;
+  gap: var(--mr-space-3);
+}
+.mr-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mr-space-2);
+}
+.mr-card__title {
+  margin: 0;
+  font-size: var(--mr-font-md);
+  font-weight: 600;
+}
+
+.mr-meter {
+  display: flex;
+  align-items: center;
+  gap: var(--mr-space-2);
+  min-width: 110px;
+}
+.mr-meter__track {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--mr-surface-sunken);
+  overflow: hidden;
+}
+.mr-meter__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--mr-accent);
+}
+.mr-meter__fill--warn {
+  background: var(--mr-warn);
+}
+.mr-meter__fill--error {
+  background: var(--mr-error);
+}
+.mr-meter__val {
+  font-family: var(--mr-font-mono);
+  font-size: var(--mr-font-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--mr-text-muted);
+  min-width: 34px;
+  text-align: right;
+}
+
+.mr-quick-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--mr-space-2-5);
+}
+.mr-quick-link {
+  display: grid;
+  gap: 4px;
+  padding: var(--mr-space-3);
+  border: 1px solid var(--mr-border);
+  border-radius: var(--mr-radius-sm);
+  background: var(--mr-surface-raised);
+  color: var(--mr-text);
+  text-decoration: none;
+}
+.mr-quick-link:hover {
+  border-color: var(--mr-accent);
+  color: var(--mr-accent);
+}
+.mr-quick-link__desc {
+  font-size: var(--mr-font-xs);
+  color: var(--mr-text-muted);
+}
+
+.mr-source-list {
+  display: grid;
+  gap: var(--mr-space-2);
+}
+.mr-source-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mr-space-2);
+  padding: var(--mr-space-2) var(--mr-space-2-5);
+  border: 1px solid var(--mr-border);
+  border-radius: var(--mr-radius-sm);
+  background: var(--mr-surface-raised);
+  font-size: var(--mr-font-sm);
+}
+.mr-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--mr-radius-pill);
+  font-family: var(--mr-font-mono);
+  font-size: 11px;
+  border: 1px solid var(--mr-border-strong);
+  color: var(--mr-text);
+  white-space: nowrap;
+}
+.mr-pill--ok {
+  border-color: var(--mr-success);
+  color: var(--mr-success);
+  background: var(--mr-success-soft);
+}
+.mr-pill--info {
+  border-color: var(--mr-info);
+  color: var(--mr-info);
+  background: var(--mr-info-soft);
+}
+.mr-pill--warn {
+  border-color: var(--mr-warn);
+  color: var(--mr-warn);
+  background: var(--mr-warn-soft);
+}
+.mr-pill--error {
+  border-color: var(--mr-error);
+  color: var(--mr-error);
+  background: var(--mr-error-soft);
+}

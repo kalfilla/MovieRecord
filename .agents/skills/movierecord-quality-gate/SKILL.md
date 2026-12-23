@@ -14,14 +14,14 @@ Use this checklist before closing any non-trivial MovieRecord change. See [AGENT
 
 Run the checks matching every area you modified (and both toolchains for shared contracts):
 
-| Changed area                                      | Required checks                                                                                                                                                  |
-| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/backend/**`                                 | `bash scripts/java-format.sh check`, `mvn -f apps/backend/pom.xml test` (includes `ModulithArchitectureTest`), `mvn -f apps/backend/pom.xml package -DskipTests` |
-| `apps/web/**`                                     | `pnpm --filter movierecord-web run build`, `pnpm --filter movierecord-web run build:tv`, Prettier on touched files                                               |
-| `prototypes/**`, `scripts/serve-prototypes.mjs`   | `node --check prototypes/brand-logo-glitch.js && node --check prototypes/panel.js && node --check scripts/serve-prototypes.mjs`, Prettier on touched files       |
-| `.devcontainer/**`, `scripts/check-devcontainer*` | `python3 scripts/check-devcontainer-config.py`, `bash scripts/test-devcontainer-ca.sh` (when CA scripts change)                                                  |
-| `.agents/**`, `docs/**`, `AGENTS.md`              | `python3 scripts/check-agents.py`, Prettier on touched Markdown files                                                                                            |
-| Shared / examples / domain logic                  | `node --test examples/*.test.mjs`                                                                                                                                |
+| Changed area                                      | Required checks                                                                                                                                                                      |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `apps/backend/**`                                 | `bash scripts/java-format.sh check`, `mvn -f apps/backend/pom.xml test` (includes `ModulithArchitectureTest`), `mvn -f apps/backend/pom.xml package -DskipTests`                     |
+| `apps/web/**`                                     | `pnpm --filter movierecord-web run build`, `pnpm --filter movierecord-web run build:tv`, Prettier on touched files                                                                   |
+| `prototypes/**`, `scripts/serve-prototypes.mjs`   | `node --check` on all touched `prototypes/**/*.js` and `scripts/serve-prototypes.mjs`, Prettier on touched files, verify `Vista previa === Código` (`textContent`) on showroom edits |
+| `.devcontainer/**`, `scripts/check-devcontainer*` | `python3 scripts/check-devcontainer-config.py`, `bash scripts/test-devcontainer-ca.sh` (when CA scripts change)                                                                      |
+| `.agents/**`, `docs/**`, `AGENTS.md`              | `python3 scripts/check-agents.py`, Prettier on touched Markdown files                                                                                                                |
+| Shared / examples / domain logic                  | `node --test examples/*.test.mjs`                                                                                                                                                    |
 
 ## Formatting & Repo Hygiene
 

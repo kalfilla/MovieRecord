@@ -1245,7 +1245,7 @@ function viewJobs() {
                           <td>${escapeHtml(j.name)}</td>
                           <td class="mr-mono">${escapeHtml(j.loc)}</td>
                           <td><span class="status-pill ${s.cls}">${s.glyph} ${escapeHtml(s.label)}</span></td>
-                          <td class="num"><div class="progress"><div class="progress__track"><div class="progress__fill" style="width:${Number(j.pct)}%;--bar-color:${s.bar}"></div></div><span class="mr-mono">${Number(j.pct)}%</span></div></td>
+                          <td class="num"><div class="mr-meter"><div class="mr-meter__track"><div class="mr-meter__fill" style="width:${Number(j.pct)}%;--bar-color:${s.bar}"></div></div><span class="mr-mono">${Number(j.pct)}%</span></div></td>
                         </tr>`;
                       })
                       .join('')

@@ -1,0 +1,334 @@
+/* MovieRecord Prototype Studio v4 — Jobs Queue & Live Detail Styles
+ * Uses background-color (never background shorthand) on .progress-bar segments
+ * so Bootstrap striped gradients stay intact.
+ */
+
+.mr-jobs-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mr-space-2);
+}
+
+.mr-jobs-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mr-space-1-5);
+  min-height: var(--mr-control-height-sm);
+  padding: var(--mr-space-1-5) var(--mr-space-3);
+  border: 1px solid var(--mr-border);
+  border-radius: var(--mr-radius-pill);
+  background: var(--mr-surface-raised);
+  color: var(--mr-text-muted);
+  font-family: var(--mr-font-mono);
+  font-size: var(--mr-font-xs);
+  cursor: pointer;
+}
+
+.mr-jobs-filter-pill:hover {
+  border-color: var(--mr-accent);
+  color: var(--mr-text);
+}
+
+.mr-jobs-filter-pill[aria-pressed='true'] {
+  background: var(--mr-accent);
+  border-color: var(--mr-accent);
+  color: var(--mr-on-accent);
+  font-weight: 700;
+}
+
+.mr-jobs-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--mr-space-4);
+  align-items: start;
+}
+
+@media (max-width: 1120px) {
+  .mr-jobs-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.mr-jobs-card {
+  padding: var(--mr-space-4);
+  border: 1px solid var(--mr-border);
+  border-radius: var(--mr-radius);
+  background: var(--mr-surface);
+  display: grid;
+  gap: var(--mr-space-3);
+  min-width: 0;
+}
+
+.mr-jobs-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mr-space-2);
+}
+
+.mr-jobs-card__title {
+  margin: 0;
+  font-size: var(--mr-font-md);
+  font-weight: 600;
+}
+
+.mr-job-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--mr-radius-pill);
+  font-family: var(--mr-font-mono);
+  font-size: 11px;
+  border: 1px solid var(--mr-border-strong);
+  color: var(--mr-text);
+  background: var(--mr-surface-raised);
+  white-space: nowrap;
+}
+
+.mr-job-pill--ok {
+  border-color: var(--mr-success);
+  color: var(--mr-success);
+  background: var(--mr-success-soft);
+}
+
+.mr-job-pill--info {
+  border-color: var(--mr-info);
+  color: var(--mr-info);
+  background: var(--mr-info-soft);
+}
+
+.mr-job-pill--warn {
+  border-color: var(--mr-warn);
+  color: var(--mr-warn);
+  background: var(--mr-warn-soft);
+}
+
+.mr-job-pill--error {
+  border-color: var(--mr-error);
+  color: var(--mr-error);
+  background: var(--mr-error-soft);
+}
+
+/* ---------- 5-Stage Stepper ---------- */
+.mr-stepper {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--mr-space-2);
+}
+
+@media (max-width: 720px) {
+  .mr-stepper {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.mr-step {
+  display: grid;
+  gap: 2px;
+  padding: var(--mr-space-2) var(--mr-space-2-5);
+  border: 1px solid var(--mr-border);
+  border-radius: var(--mr-radius-sm);
+  background: var(--mr-surface-sunken);
+  color: var(--mr-text-muted);
+  font-family: var(--mr-font-mono);
+  font-size: var(--mr-font-xs);
+}
+
+.mr-step__idx {
+  font-size: 10px;
+  opacity: 0.8;
+}
+
+.mr-step.is-done {
+  border-color: var(--mr-success);
+  color: var(--mr-success);
+  background: var(--mr-success-soft);
+}
+
+.mr-step.is-active {
+  border-color: var(--mr-accent);
+  color: var(--mr-accent);
+  background: var(--mr-accent-soft);
+  font-weight: 700;
+}
+
+/* ---------- Type-Specific Detail Panels ---------- */
+.mr-job-special {
+  padding: var(--mr-space-3);
+  border: 1px solid var(--mr-border);
+  border-radius: var(--mr-radius-sm);
+  background: var(--mr-surface-raised);
+  display: grid;
+  gap: var(--mr-space-2-5);
+}
+
+.mr-job-special__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mr-space-2);
+}
+
+.mr-job-special__title {
+  margin: 0;
+  font-family: var(--mr-font-mono);
+  font-size: var(--mr-font-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--mr-accent-secondary);
+}
+
+.mr-job-unit-row {
+  display: grid;
+  gap: 4px;
+}
+
+.mr-job-pipe {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--mr-space-2);
+}
+
+@media (max-width: 600px) {
+  .mr-job-pipe {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.mr-job-pipe__step {
+  padding: var(--mr-space-2);
+  border: 1px solid var(--mr-border);
+  border-radius: var(--mr-radius-sm);
+  background: var(--mr-surface-sunken);
+  display: grid;
+  gap: 2px;
+  font-family: var(--mr-font-mono);
+  font-size: var(--mr-font-xs);
+}
+
+.mr-job-pipe__step.is-done {
+  border-color: var(--mr-success);
+  background: var(--mr-success-soft);
+  color: var(--mr-success);
+}
+
+.mr-job-pipe__step.is-active {
+  border-color: var(--mr-accent);
+  background: var(--mr-accent-soft);
+  color: var(--mr-accent);
+}
+
+.mr-job-rev {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mr-space-2-5);
+  font-family: var(--mr-font-mono);
+  font-size: var(--mr-font-sm);
+}
+
+.mr-job-rev__box {
+  padding: var(--mr-space-1-5) var(--mr-space-3);
+  border: 1px solid var(--mr-border-strong);
+  border-radius: var(--mr-radius-sm);
+  background: var(--mr-surface-sunken);
+}
+
+.mr-job-rev__box--new {
+  border-color: var(--mr-success);
+  background: var(--mr-success-soft);
+  color: var(--mr-success);
+  font-weight: 700;
+}
+
+/* ---------- Progress Bars ---------- */
+.mr-prog-block {
+  display: grid;
+  gap: var(--mr-space-1-5);
+}
+
+.mr-prog-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mr-space-2);
+  font-family: var(--mr-font-mono);
+  font-size: var(--mr-font-xs);
+  color: var(--mr-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.mr-prog-bar--accent {
+  background-color: var(--mr-accent);
+}
+
+.mr-prog-bar--info {
+  background-color: var(--mr-info);
+}
+
+.mr-prog-bar--warn {
+  background-color: var(--mr-warn);
+}
+
+.mr-prog-bar--error {
+  background-color: var(--mr-error);
+}
+
+.mr-prog-bar--success {
+  background-color: var(--mr-success);
+}
+
+/* ---------- Metrics & Lease Strip ---------- */
+.mr-job-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mr-space-2);
+}
+
+.mr-job-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mr-space-2);
+}
+
+/* ---------- Monospace Log Console ---------- */
+.mr-log-console {
+  max-height: 240px;
+  overflow-y: auto;
+  padding: var(--mr-space-3);
+  border: 1px solid var(--mr-border);
+  border-radius: var(--mr-radius-sm);
+  background: var(--mr-surface-sunken);
+  color: var(--mr-text);
+  font-family: var(--mr-font-mono);
+  font-size: var(--mr-font-xs);
+  line-height: 1.55;
+  font-variant-ligatures: none;
+  font-feature-settings:
+    'liga' 0,
+    'calt' 0;
+}
+
+.mr-log-line {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.mr-log-line--warn {
+  color: var(--mr-warn);
+}
+
+.mr-log-line--error {
+  color: var(--mr-error);
+}
+
+.mr-log-line--ok {
+  color: var(--mr-success);
+}

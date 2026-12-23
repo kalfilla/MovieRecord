@@ -1,0 +1,244 @@
+<!doctype html>
+<html
+  lang="es"
+  data-theme="dark"
+  data-bs-theme="dark"
+  data-density="standard"
+  data-header-size="tall"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MovieRecord · Design System Showroom (Prototype v3)</title>
+    <link rel="stylesheet" href="vendor/bootstrap.min.css" />
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="bootstrap-starfield.css" />
+    <link rel="stylesheet" href="panel.css" />
+    <link rel="stylesheet" href="shell.css" />
+    <link rel="stylesheet" href="brand-logo.css" />
+    <link rel="stylesheet" href="components/data-grid.css" />
+    <link rel="icon" type="image/svg+xml" href="brand/favicon.svg" />
+    <style>
+      .mr-ds-dialog {
+        width: min(560px, calc(100vw - 2 * var(--mr-space-4)));
+        max-height: 85vh;
+        margin: auto;
+        padding: 0;
+        border: 1px solid var(--mr-border-strong);
+        border-radius: var(--mr-radius-lg);
+        background: var(--mr-surface-overlay);
+        color: var(--mr-text);
+        box-shadow: var(--mr-shadow-lg, 0 24px 64px rgb(0 0 0 / 55%));
+      }
+      .mr-ds-dialog::backdrop {
+        background: rgb(0 0 0 / 60%);
+        backdrop-filter: blur(2px);
+      }
+      .mr-ds-dialog--offcanvas {
+        margin: 0 0 0 auto;
+        height: 100vh;
+        height: 100dvh;
+        max-height: 100dvh;
+        width: min(440px, 92vw);
+        border-radius: var(--mr-radius-lg) 0 0 var(--mr-radius-lg);
+      }
+      .mr-ds-dialog__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--mr-space-3);
+        padding: var(--mr-space-4);
+        border-bottom: 1px solid var(--mr-border);
+      }
+      .mr-ds-dialog__title {
+        margin: 0;
+        font-family: var(--mr-font-display);
+        font-size: var(--mr-font-lg);
+        color: var(--mr-text);
+      }
+      .mr-ds-dialog__body {
+        padding: var(--mr-space-4);
+        overflow: auto;
+      }
+      .mr-ds-dialog__foot {
+        display: flex;
+        justify-content: flex-end;
+        gap: var(--mr-space-2);
+        padding: var(--mr-space-3) var(--mr-space-4);
+        border-top: 1px solid var(--mr-border);
+      }
+      #ds-showroom-host {
+        min-width: 0;
+        display: grid;
+        gap: var(--mr-space-4);
+      }
+    </style>
+  </head>
+  <body>
+    <main id="main-content"></main>
+    <script src="brand-logo-glitch.js"></script>
+    <script src="i18n.js"></script>
+    <script src="shell.js"></script>
+    <script src="ds-showroom.js"></script>
+    <script>
+      (function () {
+        'use strict';
+
+        function escapeHtml(value) {
+          return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+
+        function ensureDialog(id, titleId, bodyId, extraClass) {
+          let dlg = document.getElementById(id);
+          if (dlg) return dlg;
+          dlg = document.createElement('dialog');
+          dlg.id = id;
+          dlg.className = 'mr-ds-dialog' + (extraClass ? ' ' + extraClass : '');
+          dlg.setAttribute('aria-labelledby', titleId);
+
+          const head = document.createElement('div');
+          head.className = 'mr-ds-dialog__head';
+          const title = document.createElement('h2');
+          title.id = titleId;
+          title.className = 'mr-ds-dialog__title';
+          const closeBtn = document.createElement('button');
+          closeBtn.type = 'button';
+          closeBtn.className = 'btn btn-sm btn-outline-secondary';
+          closeBtn.textContent = '✕';
+          closeBtn.setAttribute('aria-label', 'Close');
+          closeBtn.addEventListener('click', () => dlg.close());
+          head.appendChild(title);
+          head.appendChild(closeBtn);
+
+          const body = document.createElement('div');
+          body.id = bodyId;
+          body.className = 'mr-ds-dialog__body';
+
+          const foot = document.createElement('div');
+          foot.className = 'mr-ds-dialog__foot';
+          const okBtn = document.createElement('button');
+          okBtn.type = 'button';
+          okBtn.className = 'btn btn-sm btn-primary';
+          okBtn.textContent = window.MovieRecordShell
+            ? window.MovieRecordShell.t('close')
+            : 'Close';
+          okBtn.addEventListener('click', () => dlg.close());
+          foot.appendChild(okBtn);
+
+          dlg.appendChild(head);
+          dlg.appendChild(body);
+          dlg.appendChild(foot);
+          dlg.addEventListener('click', (ev) => {
+            if (ev.target === dlg) dlg.close();
+          });
+          document.body.appendChild(dlg);
+          return dlg;
+        }
+
+        async function boot() {
+          const shell = window.MovieRecordShell;
+          const res = await shell.mountShell({ page: 'design-system' });
+          const main = res.main;
+
+          main.textContent = '';
+          const host = document.createElement('div');
+          host.id = 'ds-showroom-host';
+          main.appendChild(host);
+
+          const state = Object.assign({ dsTab: 'foundations' }, shell.prefs.get());
+
+          const ctx = {
+            state,
+            escapeHtml,
+            renderBreadcrumbs(items) {
+              const list = Array.isArray(items) ? items : ['Design System'];
+              return (
+                '<nav class="mr-breadcrumbs" aria-label="Breadcrumb">' +
+                ['MovieRecord'].concat(list).map(escapeHtml).join(' / ') +
+                '</nav>'
+              );
+            },
+            mountGlitchHero(container, opts) {
+              if (
+                window.MovieRecordLogoGlitch &&
+                typeof window.MovieRecordLogoGlitch.mount === 'function'
+              ) {
+                return window.MovieRecordLogoGlitch.mount(container, opts || {});
+              }
+              return null;
+            },
+            onPrefChange(key, value) {
+              const patch = {};
+              patch[key] = value;
+              shell.prefs.set(patch);
+            },
+            openModal(opts) {
+              const dlg = ensureDialog('ds-modal', 'ds-modal-title', 'ds-modal-body', '');
+              const titleEl = dlg.querySelector('#ds-modal-title');
+              const bodyEl = dlg.querySelector('#ds-modal-body');
+              titleEl.textContent = (opts && opts.title) || 'Dialog';
+              // ds-showroom.js passes trusted static showroom markup only
+              bodyEl.innerHTML = (opts && opts.body) || '';
+              dlg.showModal();
+            },
+            openOffcanvas(opts) {
+              const dlg = ensureDialog(
+                'ds-offcanvas',
+                'ds-offcanvas-title',
+                'ds-offcanvas-body',
+                'mr-ds-dialog--offcanvas',
+              );
+              const titleEl = dlg.querySelector('#ds-offcanvas-title');
+              const bodyEl = dlg.querySelector('#ds-offcanvas-body');
+              titleEl.textContent = (opts && opts.title) || 'Inspector';
+              // ds-showroom.js passes trusted static showroom markup only
+              bodyEl.innerHTML = (opts && opts.body) || '';
+              dlg.showModal();
+            },
+            showToast(opts) {
+              const msg = opts
+                ? (opts.title ? opts.title + ': ' : '') + (opts.message || '')
+                : 'Done';
+              const tone = (opts && opts.tone) || '';
+              shell.toast(msg, tone === 'danger' ? 'error' : tone);
+            },
+          };
+
+          function renderShowroom() {
+            const p = shell.prefs.get();
+            Object.assign(state, p);
+            if (
+              window.MovieRecordDsShowroom &&
+              typeof window.MovieRecordDsShowroom.render === 'function'
+            ) {
+              host.innerHTML = window.MovieRecordDsShowroom.render(ctx);
+              window.MovieRecordDsShowroom.bind(host, ctx);
+            } else {
+              host.textContent = 'Design System module failed to load.';
+            }
+          }
+
+          renderShowroom();
+          shell.prefs.subscribe(function (next) {
+            const langChanged = next.language !== state.language;
+            Object.assign(state, next);
+            if (langChanged) {
+              renderShowroom();
+            }
+          });
+        }
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', boot);
+        } else {
+          boot();
+        }
+      })();
+    </script>
+  </body>
+</html>

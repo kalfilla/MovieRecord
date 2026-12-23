@@ -1,0 +1,885 @@
+/* ---------- Live-SVG-Hydrated 20-Effect Starfield Glitch Logo ---------- */
+.mr-brand-logo {
+  position: relative;
+  display: inline-grid;
+  align-items: center;
+  isolation: isolate;
+  width: var(--mr-header-logo-tall);
+  aspect-ratio: 580 / 124;
+  max-height: calc(var(--mr-header-height-tall) - var(--mr-space-2));
+  line-height: 0;
+  transition:
+    width 180ms ease,
+    max-height 180ms ease;
+}
+
+:root[data-header-size='short'] .mr-brand-logo,
+.site-header.is-shrunk .mr-brand-logo {
+  width: var(--mr-header-logo-short);
+  max-height: calc(var(--mr-header-height-short) - var(--mr-space-1-5));
+}
+
+.mr-brand-logo--hero {
+  width: min(440px, 100%);
+  max-height: none;
+}
+
+.mr-brand-logo__fallback,
+.mr-logo__svg {
+  grid-area: 1 / 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.mr-brand-logo--hero .mr-brand-logo__fallback,
+.mr-brand-logo--hero .mr-logo__svg {
+  object-position: center center;
+}
+
+.mr-brand-logo.is-hydrated .mr-brand-logo__fallback {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mr-logo__svg {
+  overflow: visible;
+}
+
+.mr-logo__target {
+  transform-box: view-box;
+}
+
+.mr-logo__target.is-slot-hidden {
+  opacity: 0.08;
+}
+
+.mr-logo__target.is-flipped {
+  transform: rotate(180deg);
+}
+
+.mr-logo__target.is-mirrored {
+  transform: scaleX(-1);
+}
+
+.mr-logo__target.is-dimmed {
+  opacity: 0.14;
+  filter: none;
+}
+
+.mr-logo__target.is-shifted-up {
+  transform: translate(-3px, -9px);
+}
+
+.mr-logo__target.is-shifted-down {
+  transform: translate(3px, 9px);
+}
+
+.mr-logo__target.is-degauss-up {
+  transform: translateY(-6px) rotate(-3deg);
+}
+
+.mr-logo__target.is-degauss-down {
+  transform: translateY(6px) rotate(3deg);
+}
+
+.mr-logo__target.is-neon-dead {
+  opacity: 0.12;
+  filter: saturate(0.15) brightness(0.4);
+}
+
+.mr-logo__target.is-neon-hot {
+  filter: brightness(2.2) drop-shadow(0 0 6px var(--mr-glitch-hot-glow))
+    drop-shadow(0 0 14px var(--mr-glitch-green));
+}
+
+.mr-logo__target.is-pixel-block {
+  filter: brightness(0.25) contrast(1.8);
+}
+
+.mr-logo__pixel-rect {
+  fill: var(--mr-glitch-green);
+  opacity: 0;
+}
+
+.mr-logo__pixel-rect.is-active {
+  opacity: 0.92;
+}
+
+.mr-logo__slot {
+  fill: var(--mr-glitch-cyan);
+  font-family: var(--mr-font-mono);
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mr-logo__slot.is-active {
+  opacity: 1;
+}
+
+.mr-logo__slot.is-scrambling {
+  fill: var(--mr-glitch-cyan);
+  opacity: 0.88;
+}
+
+.mr-logo__slot.is-binary {
+  fill: var(--mr-glitch-green);
+  filter: drop-shadow(0 0 6px var(--mr-glitch-green));
+}
+
+.mr-logo__slot.is-zalgo {
+  fill: var(--mr-glitch-magenta);
+  filter: drop-shadow(-2px 0 0 var(--mr-glitch-cyan));
+}
+
+.mr-logo__ghosts {
+  pointer-events: none;
+}
+
+.mr-logo__ghost {
+  opacity: 0;
+  mix-blend-mode: var(--mr-glitch-blend);
+  pointer-events: none;
+}
+
+.mr-brand-logo::before,
+.mr-brand-logo::after {
+  content: '';
+  position: absolute;
+  inset: -4% -2%;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 3;
+}
+
+/* 1. General jitter / swap / flip reset */
+.mr-brand-logo.is-glitching .mr-logo__svg {
+  animation: mr-logo-jitter 0.16s steps(2, end) 2;
+}
+.mr-brand-logo.is-glitching .mr-logo__ghost--a,
+.mr-brand-logo.is-glitching .mr-logo__ghost--b {
+  opacity: 0.85;
+  animation: mr-logo-slice 0.16s steps(2, end) 2;
+}
+.mr-brand-logo.is-glitching .mr-logo__ghost--b {
+  animation-delay: 0.025s;
+}
+
+@keyframes mr-logo-jitter {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-1.4%, 1.2%) skewX(-2deg);
+  }
+  50% {
+    transform: translate(1.8%, -1.2%) skewX(2deg);
+  }
+  75% {
+    transform: translate(-0.8%, 0);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes mr-logo-slice {
+  0% {
+    transform: translateX(-2%);
+    clip-path: inset(0 0 68% 0);
+  }
+  50% {
+    transform: translateX(2.4%);
+    clip-path: inset(38% 0 34% 0);
+  }
+  100% {
+    transform: translateX(-1%);
+    clip-path: inset(72% 0 0 0);
+  }
+}
+
+/* 5. RGB chromatic split */
+.mr-brand-logo.is-glitch-rgb .mr-logo__svg {
+  animation: mr-logo-jitter 0.19s steps(2, end) 4;
+}
+.mr-brand-logo.is-glitch-rgb .mr-logo__ghost--a {
+  opacity: 0.9;
+  animation: mr-logo-rgb-1 0.38s steps(2, end) 2;
+}
+.mr-brand-logo.is-glitch-rgb .mr-logo__ghost--b {
+  opacity: 0.9;
+  animation: mr-logo-rgb-2 0.38s steps(2, end) 2;
+}
+
+@keyframes mr-logo-rgb-1 {
+  0% {
+    transform: translateX(-12px);
+    clip-path: inset(10% 0 74% 0);
+  }
+  25% {
+    transform: translateX(14px);
+    clip-path: inset(48% 0 22% 0);
+  }
+  50% {
+    transform: translateX(-10px);
+    clip-path: inset(16% 0 54% 0);
+  }
+  75% {
+    transform: translateX(15px);
+    clip-path: inset(68% 0 8% 0);
+  }
+  100% {
+    transform: translateX(-6px);
+    clip-path: inset(32% 0 46% 0);
+  }
+}
+
+@keyframes mr-logo-rgb-2 {
+  0% {
+    transform: translateX(12px);
+    clip-path: inset(68% 0 10% 0);
+  }
+  25% {
+    transform: translateX(-14px);
+    clip-path: inset(12% 0 66% 0);
+  }
+  50% {
+    transform: translateX(11px);
+    clip-path: inset(42% 0 32% 0);
+  }
+  75% {
+    transform: translateX(-13px);
+    clip-path: inset(76% 0 4% 0);
+  }
+  100% {
+    transform: translateX(7px);
+    clip-path: inset(20% 0 56% 0);
+  }
+}
+
+/* 6. VHS tracking skew */
+.mr-brand-logo.is-glitch-vhs .mr-logo__svg {
+  animation: mr-logo-vhs-skew 0.84s steps(1, end) 1;
+}
+.mr-brand-logo.is-glitch-vhs .mr-logo__ghost--a {
+  opacity: 0.85;
+  animation: mr-logo-vhs-band 0.42s linear 2;
+}
+.mr-brand-logo.is-glitch-vhs .mr-logo__ghost--b {
+  opacity: 0.85;
+  animation: mr-logo-vhs-band 0.42s linear reverse 2;
+}
+
+@keyframes mr-logo-vhs-skew {
+  0% {
+    transform: skewX(0deg);
+    filter: none;
+  }
+  12% {
+    transform: skewX(-4deg);
+  }
+  24% {
+    transform: skewX(6deg);
+  }
+  38% {
+    transform: skewX(-12deg) translateX(-1.5%);
+    filter: blur(1px);
+  }
+  56% {
+    transform: skewX(10deg) translateX(1.5%);
+    filter: none;
+  }
+  74% {
+    transform: skewX(-3deg);
+  }
+  100% {
+    transform: skewX(0deg);
+    filter: none;
+  }
+}
+
+@keyframes mr-logo-vhs-band {
+  0% {
+    transform: translateX(-10px);
+    clip-path: inset(0 0 82% 0);
+  }
+  50% {
+    transform: translateX(12px);
+    clip-path: inset(38% 0 42% 0);
+  }
+  100% {
+    transform: translateX(-8px);
+    clip-path: inset(78% 0 0 0);
+  }
+}
+
+/* 7. CRT signal flicker */
+.mr-brand-logo.is-glitch-flicker .mr-logo__svg {
+  animation: mr-logo-crt-flicker 0.76s linear 1;
+}
+
+@keyframes mr-logo-crt-flicker {
+  0% {
+    opacity: 1;
+    filter: brightness(1);
+  }
+  12% {
+    opacity: 0.15;
+    filter: brightness(0.8);
+  }
+  20% {
+    opacity: 0.95;
+    filter: brightness(1.3);
+  }
+  34% {
+    opacity: 0.08;
+    filter: brightness(0.7);
+  }
+  42% {
+    opacity: 1;
+    filter: brightness(1.2);
+  }
+  60% {
+    opacity: 0.22;
+    filter: brightness(0.85);
+  }
+  72% {
+    opacity: 0.92;
+    filter: brightness(1.25);
+  }
+  84% {
+    opacity: 0.12;
+    filter: brightness(0.75);
+  }
+  100% {
+    opacity: 1;
+    filter: brightness(1);
+  }
+}
+
+/* 8. Horizontal slice tear */
+.mr-brand-logo.is-glitch-slice .mr-logo__svg {
+  animation: mr-logo-slice-shake 0.24s steps(2, end) 3;
+}
+.mr-brand-logo.is-glitch-slice .mr-logo__ghost--a,
+.mr-brand-logo.is-glitch-slice .mr-logo__ghost--b {
+  opacity: 0.9;
+  filter: hue-rotate(90deg);
+  animation: mr-logo-power-slice 0.24s steps(3, end) 3;
+}
+.mr-brand-logo.is-glitch-slice .mr-logo__ghost--b {
+  animation-delay: 0.04s;
+  filter: hue-rotate(-90deg);
+}
+
+@keyframes mr-logo-slice-shake {
+  0% {
+    transform: translate(0, 0);
+  }
+  33% {
+    transform: translate(-1.4%, 1.2%);
+  }
+  66% {
+    transform: translate(1.8%, -1.2%);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes mr-logo-power-slice {
+  0% {
+    transform: translateX(-18px);
+    clip-path: inset(8% 0 78% 0);
+  }
+  33% {
+    transform: translateX(20px);
+    clip-path: inset(44% 0 42% 0);
+  }
+  66% {
+    transform: translateX(-14px);
+    clip-path: inset(72% 0 10% 0);
+  }
+  100% {
+    transform: translateX(9px);
+    clip-path: inset(24% 0 60% 0);
+  }
+}
+
+/* 11. CRT scanlines & phosphor */
+.mr-brand-logo.is-glitch-crt-scan .mr-logo__svg {
+  animation: mr-logo-crt-phosphor 0.55s steps(4, end) 5;
+}
+.mr-brand-logo.is-glitch-crt-scan::before {
+  opacity: 1;
+  background:
+    repeating-linear-gradient(to bottom, var(--mr-glitch-scanline) 0 2px, transparent 2px 4px),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--mr-glitch-magenta) 16%, transparent),
+      color-mix(in srgb, var(--mr-glitch-green) 10%, transparent),
+      color-mix(in srgb, var(--mr-glitch-cyan) 16%, transparent)
+    );
+  background-size:
+    100% 4px,
+    3px 100%;
+  animation: mr-logo-scan-scroll 0.25s linear 11;
+}
+.mr-brand-logo.is-glitch-crt-scan::after {
+  opacity: 0.9;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--mr-glitch-green) 28%, transparent) 42%,
+    color-mix(in srgb, var(--mr-glitch-beam-core) 58%, transparent) 50%,
+    color-mix(in srgb, var(--mr-glitch-cyan) 28%, transparent) 58%,
+    transparent 100%
+  );
+  background-size: 100% 34%;
+  background-repeat: no-repeat;
+  animation: mr-logo-beam-sweep 0.55s linear 5;
+}
+
+@keyframes mr-logo-crt-phosphor {
+  0%,
+  100% {
+    transform: translateY(0);
+    filter: drop-shadow(3px 0 0 color-mix(in srgb, var(--mr-glitch-magenta) 55%, transparent))
+      drop-shadow(-3px 0 0 color-mix(in srgb, var(--mr-glitch-cyan) 55%, transparent));
+  }
+  25% {
+    transform: translateY(-1px);
+    filter: drop-shadow(5px 0 0 color-mix(in srgb, var(--mr-glitch-magenta) 72%, transparent))
+      drop-shadow(-4px 0 0 color-mix(in srgb, var(--mr-glitch-cyan) 72%, transparent))
+      drop-shadow(0 0 10px var(--mr-glitch-green));
+  }
+  50% {
+    transform: translateY(1px);
+    filter: drop-shadow(-3px 0 0 color-mix(in srgb, var(--mr-glitch-magenta) 60%, transparent))
+      drop-shadow(3px 0 0 color-mix(in srgb, var(--mr-glitch-cyan) 60%, transparent));
+  }
+  75% {
+    transform: translateY(-1px);
+    filter: drop-shadow(4px 0 0 color-mix(in srgb, var(--mr-glitch-magenta) 70%, transparent))
+      drop-shadow(-3px 0 0 color-mix(in srgb, var(--mr-glitch-cyan) 70%, transparent));
+  }
+}
+
+@keyframes mr-logo-scan-scroll {
+  from {
+    background-position:
+      0 0,
+      0 0;
+  }
+  to {
+    background-position:
+      0 4px,
+      0 0;
+  }
+}
+
+@keyframes mr-logo-beam-sweep {
+  from {
+    background-position: 0 -40%;
+  }
+  to {
+    background-position: 0 140%;
+  }
+}
+
+/* 12. CRT power collapse */
+.mr-brand-logo.is-glitch-crt-turnoff .mr-logo__svg {
+  transform-origin: center center;
+  animation: mr-logo-crt-turnoff 1.5s cubic-bezier(0.23, 1, 0.32, 1) 1;
+}
+.mr-brand-logo.is-glitch-crt-turnoff::after {
+  inset: 28% 8%;
+  border-radius: 50%;
+  background: var(--mr-glitch-beam-core);
+  box-shadow:
+    0 0 18px var(--mr-glitch-green),
+    0 0 36px var(--mr-glitch-cyan);
+  animation: mr-logo-beam-flash 1.5s linear 1;
+}
+
+@keyframes mr-logo-crt-turnoff {
+  0% {
+    transform: scale(1, 1);
+    filter: brightness(1);
+    opacity: 1;
+  }
+  10% {
+    transform: scale(1, 1.16);
+    filter: brightness(1.4);
+    opacity: 1;
+  }
+  26% {
+    transform: scale(1, 0.04);
+    filter: brightness(4) drop-shadow(0 0 8px var(--mr-glitch-green));
+    opacity: 1;
+  }
+  42% {
+    transform: scale(0.03, 0.14);
+    filter: brightness(6) drop-shadow(0 0 12px var(--mr-glitch-beam-core));
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.012, 0.06);
+    opacity: 0.9;
+  }
+  56%,
+  72% {
+    transform: scale(0, 0);
+    opacity: 0;
+  }
+  78% {
+    transform: scale(0.03, 0.12);
+    filter: brightness(5);
+    opacity: 1;
+  }
+  84% {
+    transform: scale(1, 0.04);
+    filter: brightness(3);
+    opacity: 1;
+  }
+  92% {
+    transform: scale(1, 1.14);
+    filter: brightness(1.3);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1, 1);
+    filter: brightness(1);
+    opacity: 1;
+  }
+}
+
+@keyframes mr-logo-beam-flash {
+  0%,
+  20%,
+  56%,
+  72%,
+  88%,
+  100% {
+    opacity: 0;
+    transform: scale(1, 0.04);
+  }
+  26%,
+  50%,
+  78%,
+  84% {
+    opacity: 0.95;
+    transform: scale(0.9, 0.08);
+  }
+}
+
+/* 13. CRT degauss wobble */
+.mr-brand-logo.is-glitch-crt-degauss .mr-logo__svg {
+  animation: mr-logo-crt-degauss 1.05s cubic-bezier(0.25, 1, 0.5, 1) 1;
+}
+.mr-brand-logo.is-glitch-crt-degauss .mr-logo__ghost--a {
+  opacity: 0.85;
+  animation: mr-logo-degauss-a 1.05s ease-out 1;
+}
+.mr-brand-logo.is-glitch-crt-degauss .mr-logo__ghost--b {
+  opacity: 0.85;
+  animation: mr-logo-degauss-b 1.05s ease-out 1;
+}
+
+@keyframes mr-logo-crt-degauss {
+  0% {
+    transform: scale(1, 1) skewX(0deg);
+    filter: blur(0) hue-rotate(0deg);
+  }
+  14% {
+    transform: scale(1.06, 0.9) skewX(9deg);
+    filter: blur(2px) hue-rotate(140deg);
+  }
+  34% {
+    transform: scale(0.95, 1.08) skewX(-7deg);
+    filter: blur(1.2px) hue-rotate(-95deg);
+  }
+  56% {
+    transform: scale(1.03, 0.96) skewX(4deg);
+    filter: blur(0.6px) hue-rotate(45deg);
+  }
+  78% {
+    transform: scale(0.99, 1.02) skewX(-2deg);
+    filter: blur(0) hue-rotate(-18deg);
+  }
+  100% {
+    transform: scale(1, 1) skewX(0deg);
+    filter: blur(0) hue-rotate(0deg);
+  }
+}
+
+@keyframes mr-logo-degauss-a {
+  0% {
+    transform: translate(0, 0);
+  }
+  18% {
+    transform: translate(-18px, 6px);
+  }
+  42% {
+    transform: translate(12px, -4px);
+  }
+  68% {
+    transform: translate(-6px, 2px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes mr-logo-degauss-b {
+  0% {
+    transform: translate(0, 0);
+  }
+  18% {
+    transform: translate(18px, -6px);
+  }
+  42% {
+    transform: translate(-12px, 4px);
+  }
+  68% {
+    transform: translate(6px, -2px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+/* 16. Hologram drift */
+.mr-brand-logo.is-glitch-hologram .mr-logo__svg {
+  filter: hue-rotate(45deg) saturate(1.8)
+    drop-shadow(0 0 8px color-mix(in srgb, var(--mr-glitch-cyan) 70%, transparent));
+  animation: mr-logo-hologram 1.6s linear 1;
+}
+.mr-brand-logo.is-glitch-hologram::after {
+  opacity: 0.72;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 2px,
+    color-mix(in srgb, var(--mr-glitch-cyan) 28%, transparent) 2px 4px
+  );
+  animation: mr-logo-scan-scroll 0.2s linear 8;
+}
+
+@keyframes mr-logo-hologram {
+  0%,
+  100% {
+    opacity: 1;
+    transform: translateY(0) skewX(0deg);
+  }
+  18% {
+    opacity: 0.92;
+    transform: translateY(-2px);
+  }
+  22% {
+    opacity: 0.6;
+    transform: translateY(1px) skewX(-14deg) scaleY(1.03);
+  }
+  26% {
+    opacity: 1;
+    transform: translateY(0) skewX(0deg);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translateY(2px);
+  }
+  54% {
+    opacity: 0.55;
+    transform: translateY(-1px) skewX(10deg) scaleY(0.98);
+  }
+  58% {
+    opacity: 1;
+    transform: translateY(0) skewX(0deg);
+  }
+  80% {
+    opacity: 0.72;
+    transform: translateY(-1px) skewX(-6deg);
+  }
+  86% {
+    opacity: 1;
+    transform: translateY(0) skewX(0deg);
+  }
+}
+
+/* 17. Neon buzz & surge */
+.mr-brand-logo.is-glitch-neon .mr-logo__svg {
+  animation: mr-logo-neon-buzz 1.4s linear 1;
+}
+
+@keyframes mr-logo-neon-buzz {
+  0%,
+  100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 8px var(--mr-glitch-green)) drop-shadow(0 0 18px var(--mr-glitch-cyan));
+  }
+  16% {
+    opacity: 0.42;
+    filter: drop-shadow(0 0 2px var(--mr-glitch-green));
+  }
+  24% {
+    opacity: 1;
+    filter: brightness(1.3) drop-shadow(0 0 12px var(--mr-glitch-green));
+  }
+  44% {
+    opacity: 0.55;
+  }
+  49% {
+    opacity: 0.28;
+    filter: none;
+  }
+  56% {
+    opacity: 1;
+    filter: brightness(1.35) drop-shadow(0 0 16px var(--mr-glitch-cyan));
+  }
+  76% {
+    opacity: 0.48;
+  }
+  84% {
+    opacity: 1;
+    filter: drop-shadow(0 0 10px var(--mr-glitch-green));
+  }
+}
+
+/* 18. Inverted buffer flash */
+.mr-brand-logo.is-glitch-invert {
+  animation: mr-logo-invert-strobe 0.68s steps(1, end) 1;
+}
+
+@keyframes mr-logo-invert-strobe {
+  0%,
+  28%,
+  62%,
+  90%,
+  100% {
+    background: transparent;
+    filter: none;
+    transform: translateX(0);
+  }
+  14% {
+    background: var(--mr-glitch-invert-bg);
+    filter: invert(1) hue-rotate(180deg);
+    transform: translateX(-4px);
+  }
+  48% {
+    background: var(--mr-glitch-invert-bg);
+    filter: invert(1) hue-rotate(180deg);
+    transform: translateX(4px);
+  }
+  78% {
+    background: var(--mr-glitch-invert-bg);
+    filter: invert(1) hue-rotate(180deg);
+    transform: translateX(-2px);
+  }
+}
+
+/* 19. Ghost telemetry echo */
+.mr-brand-logo.is-glitch-echo .mr-logo__ghost--a {
+  opacity: 0.72;
+  animation: mr-logo-echo-a 1.15s ease-out 1;
+}
+.mr-brand-logo.is-glitch-echo .mr-logo__ghost--b {
+  opacity: 0.65;
+  animation: mr-logo-echo-b 1.15s ease-out 1;
+}
+.mr-brand-logo.is-glitch-echo .mr-logo__ghost--c {
+  opacity: 0.5;
+  animation: mr-logo-echo-c 1.15s ease-out 1;
+}
+
+@keyframes mr-logo-echo-a {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  20% {
+    transform: translateX(42px);
+    opacity: 0.72;
+  }
+  60% {
+    transform: translateX(18px);
+    opacity: 0.36;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+}
+
+@keyframes mr-logo-echo-b {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  20% {
+    transform: translateX(-38px);
+    opacity: 0.65;
+  }
+  60% {
+    transform: translateX(-16px);
+    opacity: 0.32;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+}
+
+@keyframes mr-logo-echo-c {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  24% {
+    transform: translateX(24px);
+    opacity: 0.5;
+  }
+  64% {
+    transform: translateX(10px);
+    opacity: 0.25;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+}
+
+/* 20. Pixel block jitter */
+.mr-brand-logo.is-glitch-pixel .mr-logo__svg {
+  animation: mr-logo-pixel-jitter 0.23s steps(3, end) 4;
+}
+
+@keyframes mr-logo-pixel-jitter {
+  0% {
+    filter: drop-shadow(4px 0 0 var(--mr-glitch-magenta))
+      drop-shadow(-4px 0 0 var(--mr-glitch-cyan));
+    transform: translate(0, 0);
+  }
+  33% {
+    filter: drop-shadow(-4px -2px 0 var(--mr-glitch-magenta))
+      drop-shadow(2px 4px 0 var(--mr-glitch-cyan));
+    transform: translate(-2px, 1px);
+  }
+  66% {
+    filter: drop-shadow(2px 2px 0 var(--mr-glitch-magenta))
+      drop-shadow(-2px -2px 0 var(--mr-glitch-cyan));
+    transform: translate(1px, -1px);
+  }
+  100% {
+    filter: drop-shadow(4px 0 0 var(--mr-glitch-magenta))
+      drop-shadow(-4px 0 0 var(--mr-glitch-cyan));
+    transform: translate(0, 0);
+  }
+}
+
+/* Guarantee single SVG-only logo once hydrated (never show fallback <img>/alt alongside SVG) */
+.mr-brand-logo.is-hydrated .mr-brand-logo__fallback,
+.mr-brand-logo:has(.mr-logo__svg) .mr-brand-logo__fallback {
+  display: none !important;
+}

@@ -28,16 +28,19 @@ Follow [docs/design-system.md](../../../docs/design-system.md) and the `movierec
    - Keep `prototypes/tokens.css` in 1:1 parity with `apps/web/src/styles.scss` (`--mr-*` semantic tokens, 5-step surfaces, state layers, `--mr-chart-1..6`, `--mr-z-*`, `--mr-dur-*`, `--mr-ease-*`, and dark/light `--mr-glitch-*`).
    - Consume CSS tokens exclusively in `prototypes/panel.css` (no arbitrary hardcoded colors or scales).
    - Never add external CDN scripts, stylesheets, or font URLs.
+   - **Entry point & shared component CSS:** Keep `prototypes/index.html` redirecting to `panel.html`. Never hide shared component CSS (such as `.mr-brand-logo` / `.mr-logo__*` in `brand-logo.css` or DataGrid styles in `components/data-grid.css`) inside a single page stylesheet (`panel.css`). Always hide `.mr-brand-logo__fallback` when `.is-hydrated` is set so fallback `<img>`/`alt` text never renders beside the hydrated SVG.
 3. **20-Effect Live-SVG Starfield Glitch Logo**:
    - Reuse [prototypes/brand-logo-glitch.js](../../../prototypes/brand-logo-glitch.js) (`window.MovieRecordLogoGlitch`) rather than duplicating SVG paths. It fetches the live `brand/movierecord.svg`, rewrites Inkscape IDs per instance, auto-discovers glyph targets with `getBBox()`, and runs all 20 Starfield effects cleanly on dark and light themes.
 4. **Synthetic Content & Controls**:
    - Use synthetic data only across `en`, `es`, and `ca`.
-   - Test across `dark`/`light`/`system`, `standard`/`comfy`/`compact` (`--density-scale`: `1 / 0.85 / 0.70`), `tall` (with scroll-shrink) / `short` header, and expanded/collapsed sidebar.
+   - **Multi-page Prototype-First workflow:** Keep dedicated pages (`panel.html`, `storage.html`, `jobs.html`, `libraries.html`, `design-system.html`, `keycloak-login.html`, `profile.html`, `users.html`) sharing `shell.js`, `shell.css`, `i18n.js`, and `capabilities.mock.json` (closed allow-list routing, `UI visibility ≠ authorization` banner). Use versioned `mr.proto.*` `localStorage` keys.
+   - **Real Living-Doc Code rule:** In `ds-showroom.js`, never maintain hand-written snippet strings separate from previews. Render `Vista previa` and `Código` from the exact same HTML source via pretty-printing and `textContent` (never `innerHTML`), paired with `Copiar` buttons and 8-section `Uso y notas` (`es`/`en`/`ca`).
+   - Test across `dark`/`light`/`system`, `compact`/`standard`/`spacious` (`--density-scale`: `0.75 / 1.0 / 1.15`, tolerant `comfy` → `compact` migration), `tall` (with scroll-shrink) / `short` header, and expanded/collapsed sticky sidebar.
    - Keep practical readability and keyboard ergonomics without heavy WCAG audit ceremony.
 
 ## Verification Steps
 
-1. `node --check prototypes/brand-logo-glitch.js && node --check prototypes/panel.js && node --check scripts/serve-prototypes.mjs`
+1. `node --check` on every `.js` file under `prototypes/` and `scripts/serve-prototypes.mjs`
 2. `pnpm exec prettier --check prototypes/ scripts/serve-prototypes.mjs` (fix with `--write` if needed).
 3. Run a quick loopback smoke check against `scripts/serve-prototypes.mjs` (with an unused `PORT` env var) confirming `/ -> 301`, `/prototypes/ -> 200`, `/prototypes/panel.html -> 200`, and `/prototypes/brand/movierecord.svg -> 200`.
 4. Clearly state if visual inspection in a real browser was not performed.
