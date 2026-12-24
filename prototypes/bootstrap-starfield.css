@@ -690,6 +690,7 @@
 
 /* Nav tabs & pills */
 .nav-tabs {
+  --bs-nav-tabs-border-radius: var(--mr-radius-sm);
   --bs-nav-tabs-border-color: var(--mr-border);
   --bs-nav-tabs-link-hover-border-color: var(--mr-border-strong);
   --bs-nav-tabs-link-active-color: var(--mr-accent);
@@ -697,6 +698,11 @@
   --bs-nav-tabs-link-active-border-color: var(--mr-border) var(--mr-border) var(--mr-surface);
   font-family: var(--mr-font-mono);
   font-size: var(--mr-font-sm);
+}
+
+.nav-tabs .nav-link,
+[role='tablist'] [role='tab'] {
+  border-radius: var(--mr-radius-sm) var(--mr-radius-sm) 0 0;
 }
 
 .nav-pills {

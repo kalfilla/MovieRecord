@@ -46,7 +46,7 @@
     es: {
       crumb: 'Administración / Usuarios',
       title: 'Administración de usuarios',
-      sub: 'Gestión de cuentas sintéticas, estado de activación y bibliotecas asignadas (PROTOTYPE).',
+      sub: 'Gestión de cuentas, estado de activación y bibliotecas asignadas.',
       sepNote:
         'Área de administración separada del catálogo multimedia. La visibilidad de UI nunca sustituye la autorización del servidor.',
       simLabel: 'Simulador de estado UI',
@@ -93,11 +93,10 @@
       offlineTitle: 'Sin conexión',
       offlineDesc: 'Modo offline simulado. Los cambios locales no se envían al servidor.',
       retry: 'Volver a Normal',
-      toastSaved: 'Usuario guardado (simulación local).',
-      toastToggled: 'Estado actualizado (simulación local).',
+      toastSaved: 'Usuario guardado.',
+      toastToggled: 'Estado actualizado.',
       adminOnlyTitle: 'Administración solo disponible para el rol admin',
-      adminOnlyDesc:
-        'Tu rol simulado actual no es admin. Ocultar o bloquear pantallas en la UI nunca sustituye la autorización del servidor.',
+      adminOnlyDesc: 'Tu rol actual no tiene permisos de administración.',
       switchToAdmin: 'Cambiar rol simulado a admin',
       rowsPerPage: 'Filas:',
       prev: 'Anterior',
@@ -113,7 +112,7 @@
     en: {
       crumb: 'Administration / Users',
       title: 'User Administration',
-      sub: 'Manage synthetic accounts, activation status, and assigned libraries (PROTOTYPE).',
+      sub: 'Manage accounts, activation status, and assigned libraries.',
       sepNote:
         'Administration area separate from the media catalog. UI visibility never replaces server authorization.',
       simLabel: 'UI State Simulator',
@@ -159,11 +158,10 @@
       offlineTitle: 'Offline',
       offlineDesc: 'Simulated offline mode. Local changes are not sent to the server.',
       retry: 'Back to Normal',
-      toastSaved: 'User saved (local simulation).',
-      toastToggled: 'Status updated (local simulation).',
+      toastSaved: 'User saved.',
+      toastToggled: 'Status updated.',
       adminOnlyTitle: 'Administration is only available for the admin role',
-      adminOnlyDesc:
-        'Your current simulated role is not admin. Hiding or gating views in the UI never replaces server-side authorization.',
+      adminOnlyDesc: 'Your current role does not have administration permissions.',
       switchToAdmin: 'Switch simulated role to admin',
       rowsPerPage: 'Rows:',
       prev: 'Prev',
@@ -179,7 +177,7 @@
     ca: {
       crumb: 'Administració / Usuaris',
       title: 'Administració d’usuaris',
-      sub: 'Gestió de comptes sintètics, estat d’activació i biblioteques assignades (PROTOTYPE).',
+      sub: 'Gestió de comptes, estat d’activació i biblioteques assignades.',
       sepNote:
         'Àrea d’administració separada del catàleg multimèdia. La visibilitat de la UI mai substitueix l’autorització del servidor.',
       simLabel: 'Simulador d’estat UI',
@@ -225,11 +223,10 @@
       offlineTitle: 'Sense connexió',
       offlineDesc: 'Mode offline simulat. Els canvis locals no s’envien al servidor.',
       retry: 'Torna a Normal',
-      toastSaved: 'Usuari desat (simulació local).',
-      toastToggled: 'Estat actualitzat (simulació local).',
+      toastSaved: 'Usuari desat.',
+      toastToggled: 'Estat actualitzat.',
       adminOnlyTitle: 'Administració només disponible per al rol admin',
-      adminOnlyDesc:
-        'El teu rol simulat actual no és admin. Ocultar o bloquejar pantalles a la UI mai substitueix l’autorització del servidor.',
+      adminOnlyDesc: 'El teu rol actual no té permisos d’administració.',
       switchToAdmin: 'Canvia el rol simulat a admin',
       rowsPerPage: 'Files:',
       prev: 'Anterior',
@@ -521,11 +518,6 @@
     const stack = document.createElement('div');
     stack.className = 'usr-stack';
 
-    const sepNote = document.createElement('div');
-    sepNote.className = 'usr-sep-note';
-    sepNote.textContent = l.sepNote;
-    stack.appendChild(sepNote);
-
     // UI State Simulator bar
     const simBar = document.createElement('div');
     simBar.className = 'usr-sim-bar';
@@ -735,24 +727,27 @@
             label: l.colActions,
             sortable: false,
             render: (user) => {
+              const icons = window.MovieRecordIcons;
               const acts = document.createElement('div');
               acts.className = 'usr-actions';
-              const editBtn = document.createElement('button');
-              editBtn.type = 'button';
-              editBtn.className = 'usr-btn';
-              editBtn.textContent = l.edit;
-              editBtn.addEventListener('click', () => {
-                lastTriggerEl = editBtn;
-                openUserDialog(user);
+              const editBtn = icons.button({
+                icon: 'edit',
+                label: l.edit,
+                variant: 'btn-outline-secondary',
+                onClick: () => {
+                  lastTriggerEl = editBtn;
+                  openUserDialog(user);
+                },
               });
-              const toggleBtn = document.createElement('button');
-              toggleBtn.type = 'button';
-              toggleBtn.className = 'usr-btn' + (user.active ? ' usr-btn--danger' : '');
-              toggleBtn.textContent = user.active ? l.deactivate : l.reactivate;
-              toggleBtn.addEventListener('click', () => {
-                user.active = !user.active;
-                shell.toast(l.toastToggled);
-                renderTableOnly(card, l);
+              const toggleBtn = icons.button({
+                icon: user.active ? 'ban' : 'check',
+                label: user.active ? l.deactivate : l.reactivate,
+                variant: user.active ? 'btn-outline-danger' : 'btn-outline-success',
+                onClick: () => {
+                  user.active = !user.active;
+                  shell.toast(l.toastToggled);
+                  renderTableOnly(card, l);
+                },
               });
               acts.appendChild(editBtn);
               acts.appendChild(toggleBtn);
@@ -817,24 +812,27 @@
       tdLibs.appendChild(libsWrap);
 
       const tdActions = document.createElement('td');
+      const icons = window.MovieRecordIcons;
       const acts = document.createElement('div');
       acts.className = 'usr-actions';
-      const editBtn = document.createElement('button');
-      editBtn.type = 'button';
-      editBtn.className = 'usr-btn';
-      editBtn.textContent = l.edit;
-      editBtn.addEventListener('click', () => {
-        lastTriggerEl = editBtn;
-        openUserDialog(user);
+      const editBtn = icons.button({
+        icon: 'edit',
+        label: l.edit,
+        variant: 'btn-outline-secondary',
+        onClick: () => {
+          lastTriggerEl = editBtn;
+          openUserDialog(user);
+        },
       });
-      const toggleBtn = document.createElement('button');
-      toggleBtn.type = 'button';
-      toggleBtn.className = 'usr-btn' + (user.active ? ' usr-btn--danger' : '');
-      toggleBtn.textContent = user.active ? l.deactivate : l.reactivate;
-      toggleBtn.addEventListener('click', () => {
-        user.active = !user.active;
-        shell.toast(l.toastToggled);
-        renderTableOnly(card, l);
+      const toggleBtn = icons.button({
+        icon: user.active ? 'ban' : 'check',
+        label: user.active ? l.deactivate : l.reactivate,
+        variant: user.active ? 'btn-outline-danger' : 'btn-outline-success',
+        onClick: () => {
+          user.active = !user.active;
+          shell.toast(l.toastToggled);
+          renderTableOnly(card, l);
+        },
       });
       acts.appendChild(editBtn);
       acts.appendChild(toggleBtn);

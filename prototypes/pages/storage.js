@@ -1,67 +1,78 @@
-/* MovieRecord Prototype Studio v4 — Storage Hub (5-Step Guided Pipeline)
- * Tab 1: Units / Drives (mr.proto.units + Register unit modal)
- * Tab 2: Scan & CRON Scheduler (multi-unit parallel scan, ffprobe/mediainfo, Audio, CRON builder)
- * Tab 3: Explorer (DataGrid table w/ drawer, inline-expandable recursive TreeSize, Baobab Heatmap)
- * Tab 4: Normalization & Duplicates (rules incl. audio template, duplicates, resolution queue)
- * Tab 5: Plan & Storage Jobs (Before -> After diff + launch STORAGE_NORMALIZE + embedded jobs list)
+/* MovieRecord Prototype Studio V6 — Decoupled Storage Hub + 4-Step Guided Wizard
+ * View modes:
+ *   - hub (default): open horizontal role="tablist" (zero locks) with 3 tabs:
+ *       1. units        — KPI ribbon + Drives/USB/UNC CRUD + Launch wizard CTA
+ *       2. explorer     — Explorer strictly from MovieRecordCatalogStore (Table / TreeSize / Baobab)
+ *       3. jobs         — Filtered STORAGE_* queue linking to jobs.html?type=storage
+ *     Header actions open dedicated modal dialogs:
+ *       - Reglas generales (mr.proto.globalRules + stackable mr.proto.ruleChain)
+ *       - Detección de duplicados (mr.proto.dupConfig)
+ *   - wizard (focused): MovieRecordStepper with 4 steps:
+ *       1. scan         — Selection, multi-select FolderTreePicker & CRON scheduler (queues STORAGE_SCAN)
+ *       2. rules        — Per-run Inherited / Override rules + stackable mr.proto.ruleChain
+ *       3. suggestions  — Server / Untrusted AI suggestions inbox & Duplicates/Collisions
+ *       4. plan         — Before -> After reviewable plan & Launch (queues STORAGE_NORMALIZE)
  *
- * Privacy invariant: NEVER inline mockdata-filesystem.json. At browser runtime only, attempt
- * fetch('/movierecord/tests/mockdata-filesystem.json'), offer local <input type="file" accept=".json">
- * triggered by a real <button type="button">, and fall back to a synthetic tree offline.
+ * Privacy invariant: NEVER read, copy, inline, or log tests/mockdata-filesystem.json from disk.
+ * Calls MovieRecordCatalogStore.ensureRuntimeLoaded() at browser runtime and offers a real
+ * <button type="button"> local JSON loader calling fileInput.click().
  */
 (function () {
   'use strict';
 
   const UNITS_KEY = 'mr.proto.units';
+  const GLOBAL_RULES_KEY = 'mr.proto.globalRules';
+  const DUP_CONFIG_KEY = 'mr.proto.dupConfig';
+  const RULE_CHAIN_KEY = 'mr.proto.ruleChain';
+  const MASTERS_KEY = 'mr.proto.masters';
+  const FLOW_KEY = 'mr.proto.storageFlow.v5';
+  const HUB_TABS = ['units', 'explorer', 'jobs'];
+  const WIZARD_STEP_IDS = ['scan', 'rules', 'suggestions', 'plan'];
+  const MEDIA_TYPES = new Set(['movie', 'series', 'anime', 'doc', 'audio']);
+  const CRON_DOW = ['1', '2', '3', '4', '5', '6', '0'];
+  const RULE_CHAIN_TYPES = [
+    'EXCLUSION_SIDECAR',
+    'NAME_STANDARDIZATION',
+    'FOLDER_LAYOUT',
+    'DUPLICATE_DETECTION',
+    'METADATA_ENRICHMENT',
+  ];
 
-  const DEFAULT_UNITS = [
+  const DEFAULT_RULE_CHAIN = [
     {
-      id: 'NAS-MEDIA',
-      name: 'NAS-MEDIA',
-      kind: 'local/SMB',
-      path: '//nas-local/media (synthetic placeholder)',
-      access: 'ro',
-      usedGiB: 6420,
-      totalGiB: 10240,
-      mediaFocus: 'mixed',
-      status: 'online',
-      lastScan: '2026-12-22 00:40',
+      id: 'rc-1',
+      type: 'EXCLUSION_SIDECAR',
+      label: 'Sidecars & exclusions',
+      enabled: true,
+      params: '/sample, *.tmp, @eaDir · move .srt/.nfo/.ass',
     },
     {
-      id: 'USB-BACKUP',
-      name: 'USB-BACKUP',
-      kind: 'usb',
-      path: '/mnt/usb-backup (synthetic placeholder)',
-      access: 'ro',
-      usedGiB: 2180,
-      totalGiB: 4096,
-      mediaFocus: 'mixed',
-      status: 'online',
-      lastScan: '2026-12-21 22:15',
+      id: 'rc-2',
+      type: 'NAME_STANDARDIZATION',
+      label: 'Canonical naming',
+      enabled: true,
+      params: 'esTitles=true · keepTech=true',
     },
     {
-      id: 'AUDIO-FLAC',
-      name: 'AUDIO-FLAC',
-      kind: 'local',
-      path: '/mnt/audio-flac (synthetic placeholder)',
-      access: 'ro',
-      usedGiB: 412,
-      totalGiB: 1024,
-      mediaFocus: 'audio',
-      status: 'online',
-      lastScan: '2026-12-21 18:05',
+      id: 'rc-3',
+      type: 'FOLDER_LAYOUT',
+      label: 'Work-based folders',
+      enabled: true,
+      params: 'layout=work',
     },
     {
-      id: 'DISCO-OFFLINE',
-      name: 'DISCO-OFFLINE',
-      kind: 'usb',
-      path: 'E:/anime (synthetic placeholder)',
-      access: 'ro',
-      usedGiB: 1850,
-      totalGiB: 2048,
-      mediaFocus: 'video',
-      status: 'offline',
-      lastScan: '2026-12-21 15:30',
+      id: 'rc-4',
+      type: 'DUPLICATE_DETECTION',
+      label: 'Hash + fuzzy dedup',
+      enabled: true,
+      params: 'sha256 + fuzzy>=85% · never auto-delete',
+    },
+    {
+      id: 'rc-5',
+      type: 'METADATA_ENRICHMENT',
+      label: 'Optional metadata hints',
+      enabled: false,
+      params: 'untrusted-ai · review required',
     },
   ];
 
@@ -70,25 +81,156 @@
     en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
     ca: ['Dl', 'Dt', 'Dc', 'Dj', 'Dv', 'Ds', 'Dg'],
   };
-  const CRON_DOW = ['1', '2', '3', '4', '5', '6', '0'];
+
+  const DEFAULT_GLOBAL_RULES = {
+    layout: 'work', // 'work' | 'flat'
+    esTitles: true,
+    keepTech: true,
+    audioTemplate: '{artist}/{album} ({year})/{track:02d} - {title}.{ext}',
+    sidecarPolicy: 'move', // 'move' | 'review' | 'leave'
+    pinnedAliases: ['One Piece', 'Kimetsu no Yaiba'],
+    exclusions: ['/sample', '*.tmp', '@eaDir'],
+  };
+
+  const DEFAULT_DUP_CONFIG = {
+    exactHash: true,
+    partialHash: true,
+    fuzzyTitlePct: 85,
+    durationToleranceSec: 15,
+    keepVariants: true,
+    ignoreSidecars: true,
+    quarantinePath: '/_quarantine/duplicates',
+  };
+
+  const DEFAULT_DUPLICATES = [
+    {
+      id: 'dup-1',
+      kind: 'exact',
+      label: 'SHA-256 · identical payload',
+      files: [
+        'E:\\peliculas\\Clasicos\\El Padrino (1972)\\El.Padrino.1972.1080p.mkv',
+        '//nas-media/archivo/El.Padrino.1972.1080p.copy.mkv',
+      ],
+      size: '13.89 GiB',
+      resolution: 'pending', // 'pending' | 'keepBoth' | 'quarantine' | 'resolved'
+    },
+    {
+      id: 'dup-2',
+      kind: 'probable',
+      label: 'Duration + title match (4K vs 1080p)',
+      files: [
+        'E:\\peliculas\\Ciencia Ficcion\\Dune Parte Dos (2024)\\Dune.Parte.Dos.2024.2160p.HDR.mkv',
+        '//nas-media/peliculas/Dune.Parte.Dos.2024.1080p.WEB-DL.mkv',
+      ],
+      size: '24.03 GiB / 8.12 GiB',
+      resolution: 'pending',
+    },
+    {
+      id: 'dup-3',
+      kind: 'collision',
+      label: 'Filename collision (target already exists)',
+      files: [
+        'J:\\peliculas\\Anime\\Kimetsu no Yaiba\\Mugen Train (2020)\\Kimetsu.no.Yaiba.Mugen.2160p.mkv',
+        '//nas-media/anime/Kimetsu no Yaiba/Mugen Train (2020).mkv',
+      ],
+      size: '18.49 GiB',
+      resolution: 'pending',
+    },
+  ];
+
+  const DEFAULT_SUGGESTIONS = [
+    {
+      id: 'sug-1',
+      source: 'server',
+      title: 'Canonical alias protection · One Piece',
+      from: 'J:\\peliculas\\Anime\\One Piece\\Season 20\\One.Piece.S20E1015.1080p.mkv',
+      to: 'Anime/One Piece/Season 20/One Piece - S20E1015 [1080p].mkv',
+      status: 'pending', // 'pending' | 'approved' | 'rejected' | 'deferred'
+      note: 'Deterministic pinned alias rule',
+    },
+    {
+      id: 'sug-2',
+      source: 'server',
+      title: 'Sidecar pairing · Dune Parte Dos',
+      from: 'E:\\peliculas\\Ciencia Ficcion\\Dune Parte Dos (2024)\\Dune.Parte.Dos.2024.es.srt',
+      to: 'Peliculas/Dune Parte Dos (2024)/Dune Parte Dos (2024).es.srt',
+      status: 'pending',
+      note: 'Sidecar policy: move alongside main video',
+    },
+    {
+      id: 'sug-3',
+      source: 'ai',
+      title: 'Unmatched OVA naming proposal',
+      from: 'J:\\peliculas\\Anime\\El viaje de Chihiro (2001)\\Chihiro.2001.1080p.x265.mkv',
+      to: 'Peliculas/El viaje de Chihiro (2001)/El viaje de Chihiro (2001) [1080p].mkv',
+      status: 'pending',
+      note: 'Model confidence 0.78 — verify release title manually',
+    },
+    {
+      id: 'sug-4',
+      source: 'ai',
+      title: 'Orphan audio folder suggestion',
+      from: 'G:\\Audio\\BSO\\Interstellar OST\\02.Cornfield.Chase.flac',
+      to: 'Audio/Hans Zimmer/Interstellar OST (2014)/02 - Cornfield Chase.flac',
+      status: 'pending',
+      note: 'Artist inferred from OST metadata — verify manually',
+    },
+  ];
 
   const TXT = {
     es: {
       crumbHome: 'Inicio',
       crumb: 'Almacenamiento',
       title: 'Almacenamiento y normalización',
-      sub: 'Pipeline guiado de 5 pasos: unidades, escaneo programado, explorador, reglas/duplicados y plan revisable.',
+      sub: 'Panel abierto de unidades, explorador, reglas generales y duplicados, con asistente guiado independiente de 4 pasos.',
       simBadge: 'SIMULATION · browser-only',
-      tabUnits: 'Unidades',
-      tabScan: 'Escaneo',
+      // Quick actions & hub tabs
+      qaAddUnit: '+ Añadir unidad',
+      qaGlobalRules: 'Reglas generales',
+      qaDupConfig: 'Detección de duplicados',
+      qaLaunchWizard: '✨ Lanzar asistente guiado',
+      tabUnits: 'Unidades y Resumen',
       tabExplorer: 'Explorador',
-      tabNormalize: 'Normalización',
-      tabPlan: 'Plan y trabajos',
+      tabGlobalRules: 'Reglas generales',
+      tabDupConfig: 'Detección de duplicados',
+      tabJobs: 'Trabajos',
+      close: 'Cerrar',
+      adminOnlyTitle: 'Sección solo para administradores (UI visibility ≠ server authorization)',
+      adminOnlyDesc:
+        'Tu rol simulado actual no es admin. En producción el servidor exige autorización explícita independientemente de lo visible en pantalla.',
+      switchAdminBtn: 'Cambiar rol simulado a admin',
+      // KPI ribbon
+      kpiUnits: 'Unidades',
+      kpiOnlineOffline: 'En línea / Offline',
+      kpiCapacity: 'Capacidad total',
+      kpiPending: 'Pendiente revisión',
+      kpiUnknownHint: (n) => n + ' sin cuota',
+      kpiPendingHint: (s, d) => s + ' sugerencias · ' + d + ' duplicados',
+      // Post-add banner
+      postAddPrompt: (name) => '¿Escanear y organizar "' + name + '" ahora?',
+      postAddCta: 'Abrir asistente guiado →',
+      dismiss: 'Descartar',
+      // Wizard chrome
+      wizardBack: '← Volver al panel de almacenamiento',
+      wizardUnitsLbl: 'Unidades seleccionadas:',
+      wizardNoUnits: 'Ninguna unidad en línea seleccionada',
+      demoUnlock: 'Demo: desbloquear pasos',
+      prevStep: '← Anterior',
+      nextStep: 'Siguiente →',
+      stepScan: 'Selección y Escaneo',
+      stepRules: 'Reglas de ejecución',
+      stepSuggestions: 'Sugerencias y Duplicados',
+      stepPlan: 'Plan Before → After',
       // Units
-      unitsTitle: 'Unidades y discos sintéticos',
-      unitsSub:
-        'Persisted en localStorage (mr.proto.units). Rutas son marcadores de posición nunca ejecutados.',
-      registerUnit: '+ Registrar unidad',
+      unitsTitle: 'Unidades, discos y rutas UNC/SMB',
+      unitsSub: 'Gestión de discos locales, unidades USB y rutas UNC/SMB.',
+      addUnit: '+ Añadir unidad',
+      launchWizardShort: 'Lanzar asistente',
+      editUnit: 'Editar',
+      deleteUnit: 'Eliminar',
+      testConn: 'Probar conexión',
+      connOk: (ms) => 'Conexión OK (' + ms + ' ms)',
+      connFail: 'Error de conexión (offline / timeout)',
       accessRo: 'Solo lectura',
       accessRw: 'Escritura autorizada',
       focusVideo: 'Video',
@@ -96,24 +238,34 @@
       focusMixed: 'Mixto',
       statusOnline: 'En línea',
       statusOffline: 'Desconectado',
-      lastScanLbl: 'Último escaneo:',
-      modalTitle: 'Registrar unidad sintética',
-      fName: 'Nombre de unidad',
-      fKind: 'Tipo',
-      fPath: 'Ruta (marcador de posición)',
+      unknownQuota: 'Cuota desconocida',
+      unknownQuotaWarn: 'Advertencia: la cuota total no está informada.',
+      typeLocal: 'Local',
+      typeUsb: 'USB',
+      typeUnc: 'UNC / SMB',
+      filesLbl: 'archivos',
+      modalAddTitle: 'Registrar unidad',
+      modalEditTitle: 'Editar unidad',
+      fName: 'Nombre',
+      fType: 'Tipo',
+      fPath: 'Ruta (Local, USB o UNC/SMB)',
       fAccess: 'Modo de acceso',
-      fFocus: 'Enfoque multimedia',
-      fTotal: 'Capacidad total (GiB)',
+      fStatus: 'Estado',
+      fTotal: 'Capacidad total (GiB, vacío = desconocida)',
+      fUsed: 'Espacio usado (GiB)',
       cancel: 'Cancelar',
-      saveUnit: 'Guardar unidad',
-      unitAdded: 'Unidad registrada: ',
-      unitInvalid: 'Introduce un nombre válido para la unidad.',
+      save: 'Guardar',
+      unitSaved: 'Unidad guardada: ',
+      unitDeleted: 'Unidad eliminada: ',
+      unitInvalid: 'Introduce nombre y ruta válidos.',
+      confirmDelete: (n) => '¿Eliminar la unidad "' + n + '"?',
       // Scan
       scanTitle: 'Escaneo paralelo y planificador CRON',
-      scanSub: 'Selecciona una o varias unidades, opciones de inspección profunda y programación.',
+      scanSub:
+        'Selecciona unidades activas (offline deshabilitadas), alcance, inspección profunda y programación.',
       targetUnits: 'Unidades destino (paralelo)',
-      scopeTitle: 'Alcance del escaneo',
-      scopeFull: 'Completo (Full)',
+      scopeTitle: 'Alcance',
+      scopeFull: 'Full (completo)',
       scopePartial: 'Parcial (metadatos cambiados)',
       scopeNew: 'Solo nuevos',
       scopeSubpath: 'Subruta específica',
@@ -126,8 +278,33 @@
       ctSeries: 'Series',
       ctAnime: 'Anime',
       ctDocs: 'Documentales',
-      ctAudio: 'Audio (FLAC/MP3/M4A)',
-      schedTitle: 'Planificador visual / CRON',
+      ctAudio: 'Audio (FLAC / MP3 / M4A)',
+      ctGames: 'Juegos (SNES/NES/GBA/N64)',
+      folderTreeLbl: 'Árbol de carpetas (multi-selección)',
+      folderTreeHint: 'Marca una o varias carpetas en cualquier raíz registrada.',
+      folderTreeSelected: (n) =>
+        n + (n === 1 ? ' carpeta seleccionada' : ' carpetas seleccionadas'),
+      folderTreeUnavailable: 'Selector de árbol no disponible en esta vista.',
+      ruleChainTitle: 'Cadena de reglas apilables (mr.proto.ruleChain)',
+      ruleChainSub:
+        'Se ejecutan en orden de arriba a abajo. La generación de sugerencias es determinista en servidor.',
+      ruleChainAdd: '+ Añadir regla',
+      ruleChainMoveUp: 'Subir',
+      ruleChainMoveDown: 'Bajar',
+      ruleChainDelete: 'Eliminar',
+      ruleChainEmpty: 'No hay reglas en la cadena.',
+      ruleChainDetNote: 'Determinista en servidor (sin borrado automático).',
+      ruleChainUntrustedBadge: 'Untrusted AI',
+      ruleChainLabelPh: 'Nombre de la regla',
+      ruleChainParamsPh: 'Parámetros (opcional)',
+      ruleChainTypes: {
+        EXCLUSION_SIDECAR: 'Exclusiones y sidecars',
+        NAME_STANDARDIZATION: 'Estandarización de nombres',
+        FOLDER_LAYOUT: 'Estructura de carpetas',
+        DUPLICATE_DETECTION: 'Detección de duplicados',
+        METADATA_ENRICHMENT: 'Enriquecimiento metadatos',
+      },
+      schedTitle: 'Planificador visual CRON',
       freqManual: 'Manual',
       freqDaily: 'Diario',
       freqWeekly: 'Semanal',
@@ -140,18 +317,28 @@
       summaryDaily: (hh, mm) => 'Todos los días a las ' + hh + ':' + mm,
       summaryWeekly: (days, hh, mm) => 'Cada ' + days + ' a las ' + hh + ':' + mm,
       summaryMonthly: (dom, hh, mm) => 'El día ' + dom + ' de cada mes a las ' + hh + ':' + mm,
-      launchScan: 'Lanzar escaneo',
-      selectOneUnit: 'Selecciona al menos una unidad para escanear.',
-      scanCreated: 'Trabajo de escaneo creado: ',
+      runScan: 'Ejecutar escaneo →',
+      selectOneUnit: 'Selecciona al menos una unidad en línea para escanear.',
+      scanCreated: 'Escaneo en cola: ',
+      jumpToJob: 'Ver trabajo en vivo →',
       // Explorer
+      explorerTitle: 'Explorador de catálogo',
+      explorerSub: 'Navega carpetas, previsualiza detalles y excluye rutas del inventario.',
+      srcLabel: 'Fuente:',
+      entriesLbl: 'entradas',
+      estimatedNote: ' (~ estimado)',
       loadJson: 'Cargar JSON local',
       retryFetch: 'Reintentar fetch',
-      srcFallback: 'Fuente: árbol sintético integrado (offline)',
-      srcFetch: 'Fuente: /movierecord/tests/mockdata-filesystem.json (runtime)',
-      srcLocal: 'Fuente: JSON local cargado por el usuario',
+      jsonLoaded: 'JSON cargado en memoria: ',
+      jsonErr: 'JSON inválido: no se pudo leer el catálogo.',
       viewTable: 'Tabla',
       viewTree: 'Árbol TreeSize',
       viewHeatmap: 'Mapa de calor Baobab',
+      allUnits: 'Unidades',
+      goUp: '↑ Subir',
+      expandAll: 'Expandir todo',
+      collapseAll: 'Contraer todo',
+      searchPlaceholder: 'Filtrar archivos o carpetas…',
       colName: 'Nombre',
       colType: 'Tipo',
       colSize: 'Tamaño',
@@ -160,106 +347,184 @@
       colActions: 'Acciones',
       dir: 'Carpeta',
       file: 'Archivo',
-      enterDir: 'Entrar',
-      root: 'Raíz',
-      goUp: '↑ Subir',
-      quickQueue: 'Marcar para plan',
-      quickExclude: 'Excluir',
-      excludedToast: 'Añadido a exclusiones: ',
-      rulesAddedToast: 'Añadido al plan revisable: ',
-      emptyDir: 'Carpeta vacía.',
-      jsonErr: 'JSON inválido: no se pudo leer el árbol de archivos.',
-      searchPlaceholder: 'Filtrar archivos o carpetas…',
-      expandAll: 'Expandir todo',
-      collapseAll: 'Contraer todo',
-      // Detail drawer labels
+      openDir: 'Entrar',
+      viewInViewer: 'Ver en visor',
+      previewItem: 'Vista rápida',
+      excludeItem: 'Excluir ruta',
+      excludedToast: 'Ruta añadida a exclusiones: ',
+      jumpToFolder: 'Árbol de carpetas de la unidad',
+      emptyFolder: 'Sin elementos en esta carpeta.',
+      // Drawer
       drPath: 'Ruta',
       drType: 'Tipo',
       drSize: 'Tamaño',
       drFiles: 'Archivos',
-      drCodec: 'Códec',
-      drSpec: 'Resolución / Bitrate',
+      drCodec: 'Vídeo / Audio',
+      drRes: 'Resolución',
       drDuration: 'Duración',
-      drKind: 'Categoría',
-      drTip: 'Consejo',
-      // Normalize
-      normRulesHead: 'Reglas deterministas de normalización',
-      normDupesHead: 'Duplicados detectados (exactos y probables)',
-      normQueueHead: 'Cola de conflictos y resolución humana',
-      rulesLayoutTitle: 'Estructura de salida',
-      layoutByWork: 'Por obra (recomendado)',
+      drSubs: 'Subtítulos',
+      drEst: 'Estimado',
+      yes: 'Sí',
+      no: 'No',
+      // Global Rules tab & Wizard Rules step
+      globalRulesTitle: 'Reglas generales por defecto',
+      globalRulesSub:
+        'Las ejecuciones del asistente heredan estos valores salvo override explícito.',
+      overridesActiveBadge: (n) => n + (n === 1 ? ' override activo' : ' overrides activos'),
+      noOverridesBadge: '0 overrides activos',
+      resetAllOverrides: 'Restablecer overrides de ejecución',
+      resetDefaults: 'Restaurar predeterminados',
+      savedNotice: 'Preferencias guardadas.',
+      rulesTitle: 'Reglas de ejecución (Heredada / Override)',
+      rulesSub:
+        'Heredan de mr.proto.globalRules. Cualquier cambio aquí crea un override exclusivo para esta ejecución.',
+      editGlobalLink: 'Editar reglas generales →',
+      inheritedBadge: 'Heredada',
+      overrideBadge: 'Override',
+      resetToGlobal: 'Restablecer a global',
+      layoutLbl: 'Estructura de salida',
+      layoutWork: 'Por obra (recomendado)',
       layoutFlat: 'Plano (un nivel)',
-      rulesMetaTitle: 'Títulos, audio y metadatos',
-      esTitles: 'Usar títulos de estreno en español cuando existan',
-      keepTech: 'Conservar etiquetas técnicas ([2160p], [HEVC], [HDR10], [Dual])',
+      esTitlesLbl: 'Usar títulos de estreno en español cuando existan',
+      keepTechLbl: 'Conservar etiquetas técnicas ([2160p], [HEVC], [HDR10])',
       audioTplLbl: 'Plantilla de carpeta para audio',
       sidecarLbl: 'Gestión de sidecars (.srt, .nfo, .ass)',
       sidecarMove: 'Mover junto al vídeo principal',
-      sidecarReview: 'Enviar huérfanos a cola de resolución',
+      sidecarReview: 'Enviar huérfanos a revisión',
       sidecarLeave: 'Dejar en origen (solo lectura)',
       pinnedTitle: 'Alias fijados (protegidos)',
-      pinnedNote:
-        'Estas series conservan su nombre canónico acordado independientemente de la fuente.',
       exclTitle: 'Exclusiones',
-      exclPlaceholder: 'Ej: /sample, *.tmp, @eaDir',
       add: 'Añadir',
-      dupesBanner:
-        'Seguridad: MovieRecord NUNCA borra archivos automáticamente. Todas las acciones son reversibles o envían a cuarentena.',
-      exact: 'Exacto (SHA-256)',
-      probable: 'Probable (duración + título)',
-      keepBoth: 'Conservar ambos (4K + 1080p)',
-      quarantine: 'Cuarentena',
-      resetAction: 'Restablecer',
-      statusPending: 'Pendiente',
-      statusKeepBoth: 'Conservar ambos',
-      statusQuarantine: 'Cuarentena',
-      queueBanner:
-        'Revisión humana obligatoria para ambigüedades, colisiones, sidecars huérfanos y OVAs/especiales.',
-      untrustedAi: 'Untrusted AI',
-      aiHint: 'Sugerencia no confiable (verificar manualmente):',
-      acceptHint: 'Aprobar sugerencia',
-      keepManual: 'Mantener nombre actual',
-      skipItem: 'Posponer',
-      statusApproved: 'Aprobado',
-      statusManual: 'Manual',
-      statusDeferred: 'Pospuesto',
-      // Plan & Jobs
-      planTitle: 'Plan revisable (Before → After)',
+      aliasPh: 'Ej: Attack on Titan',
+      exclPh: 'Ej: /extras, *.part',
+      // Duplicate Detection config tab
+      dupCfgTitle: 'Configuración de detección de duplicados',
+      dupCfgSub:
+        'Persistida en mr.proto.dupConfig. Define cómo el escáner agrupa copias exactas, probables y variantes.',
+      dupLockedTitle: 'Regla de seguridad bloqueada: nunca borrar automáticamente',
+      dupLockedDesc:
+        'MovieRecord jamás elimina archivos sin revisión humana explícita. Solo conserva ambos o envía a cuarentena.',
+      dupLockedCheck: 'Never auto-delete (obligatorio)',
+      dupHashingTitle: 'Huellas y comparación',
+      dupExactLbl: 'Hash exacto (SHA-256)',
+      dupExactDesc: 'Comparación byte a byte del payload completo.',
+      dupPartialLbl: 'Hash parcial (huella cabecera/cola)',
+      dupPartialDesc: 'Pre-filtro rápido leyendo bloques inicial y final.',
+      dupMatchingTitle: 'Coincidencia difusa y variantes',
+      dupFuzzyLbl: 'Similitud difusa de título (50–100%)',
+      dupDurationLbl: 'Tolerancia de duración (± segundos)',
+      dupKeepVariantsLbl: 'Preservar variantes (4K + 1080p / HDR + SDR)',
+      dupIgnoreSidecarsLbl: 'Ignorar sidecars (.srt, .nfo, .ass) al agrupar',
+      dupQuarantineTitle: 'Cuarentena',
+      dupQuarantineLbl: 'Ruta de cuarentena',
+      // Suggestions & Duplicates step
+      sugDupTitle: 'Sugerencias (Servidor / Untrusted AI) y Duplicados',
+      sugDupSub:
+        'Revisa propuestas automáticas y resuelve duplicados o colisiones antes de generar el plan final.',
+      inboxTitle: 'Bandeja de sugerencias (Servidor vs Untrusted AI)',
+      dupsSectionTitle: 'Duplicados y colisiones detectados',
+      serverBadge: 'Regla del servidor',
+      aiBadge: 'Untrusted AI',
+      bulkApproveDet: 'Aprobar deterministas',
+      bulkDeferAi: 'Posponer IA',
+      approve: 'Aprobar',
+      reject: 'Rechazar',
+      edit: 'Editar',
+      defer: 'Posponer',
+      saveEdit: 'Guardar destino',
+      stPending: 'Pendiente',
+      stApproved: 'Aprobada',
+      stRejected: 'Rechazada',
+      stDeferred: 'Pospuesta',
+      bulkDone: 'Acción masiva aplicada.',
+      // Plan
+      planTitle: 'Plan Before → After y lanzamiento',
       planSub:
-        'Las reglas aplicadas, exclusiones y bloqueos de seguridad se reflejan antes de lanzar el trabajo.',
-      launchJob: 'Crear y lanzar trabajo',
+        'MovieRecord NUNCA borra archivos automáticamente. Verifica cada operación antes de crear el trabajo.',
+      safetyBanner:
+        'Seguridad: sin borrado automático. Las resoluciones conservan ambos archivos o mueven a cuarentena.',
+      exactBadge: 'Exacto (SHA-256)',
+      probableBadge: 'Probable',
+      collisionBadge: 'Colisión',
+      keepBoth: 'Conservar ambos',
+      quarantine: 'Cuarentena',
+      resolve: 'Resolver',
+      reset: 'Restablecer',
+      diffTitle: 'Plan Before → After',
       colBefore: 'Antes (Origen)',
       colAfter: 'Después (Destino propuesto)',
-      colRule: 'Regla / Origen',
-      colSafety: 'Estado de seguridad',
+      colOrigin: 'Origen de regla',
+      colSafety: 'Seguridad',
       safeReady: 'Listo',
       safeBlocked: 'Bloqueado (revisión)',
       safeExcluded: 'Excluido',
       safeQuarantine: 'Cuarentena',
-      planOps: 'Operaciones:',
-      planReady: 'Listas:',
-      planBlocked: 'Bloqueadas:',
-      planExcluded: 'Excluidas:',
-      jobCreated: 'Trabajo simulado creado: ',
-      embeddedJobsTitle: 'Trabajos recientes de almacenamiento',
-      viewAllJobs: 'Ver todos en Trabajos →',
+      originGlobal: 'Global',
+      originRun: 'Run',
+      originAi: 'AI-approved',
+      originServer: 'Servidor',
+      opsLbl: 'Operaciones:',
+      readyLbl: 'Listas:',
+      blockedLbl: 'Bloqueadas:',
+      excludedLbl: 'Excluidas:',
+      quarLbl: 'Cuarentena:',
+      launchNormalize: 'Aprobar y lanzar normalización →',
+      normCreated: 'Normalización en cola: ',
+      // Jobs tab
+      jobsStepTitle: 'Trabajos de almacenamiento',
+      jobsStepSub:
+        'Cola filtrada STORAGE_*. Consulta leases, progreso por unidad y consola de logs en la vista completa.',
+      openJobsConsole: 'Abrir cola completa de Trabajos →',
       noStorageJobs: 'No hay trabajos de almacenamiento todavía.',
     },
     en: {
       crumbHome: 'Dashboard',
       crumb: 'Storage',
       title: 'Storage & normalization',
-      sub: '5-step guided pipeline: units, scheduled scan, explorer, rules/duplicates, and reviewable plan.',
+      sub: 'Open hub for units, explorer, global rules, and duplicate config, with a decoupled 4-step guided wizard.',
       simBadge: 'SIMULATION · browser-only',
-      tabUnits: 'Units',
-      tabScan: 'Scan',
+      qaAddUnit: '+ Add unit',
+      qaGlobalRules: 'Global rules',
+      qaDupConfig: 'Duplicate detection',
+      qaLaunchWizard: '✨ Launch guided wizard',
+      tabUnits: 'Units & Summary',
       tabExplorer: 'Explorer',
-      tabNormalize: 'Normalize',
-      tabPlan: 'Plan & jobs',
-      unitsTitle: 'Synthetic units & drives',
-      unitsSub:
-        'Persisted in localStorage (mr.proto.units). Paths are placeholders and never executed.',
-      registerUnit: '+ Register unit',
+      tabGlobalRules: 'Global rules',
+      tabDupConfig: 'Duplicate detection',
+      tabJobs: 'Jobs',
+      close: 'Close',
+      adminOnlyTitle: 'Admin-only section (UI visibility ≠ server authorization)',
+      adminOnlyDesc:
+        'Your current simulated role is not admin. In production, the server enforces authorization regardless of UI visibility.',
+      switchAdminBtn: 'Switch simulated role to admin',
+      kpiUnits: 'Units',
+      kpiOnlineOffline: 'Online / Offline',
+      kpiCapacity: 'Total capacity',
+      kpiPending: 'Pending review',
+      kpiUnknownHint: (n) => n + ' unknown quota',
+      kpiPendingHint: (s, d) => s + ' suggestions · ' + d + ' duplicates',
+      postAddPrompt: (name) => 'Scan and organize "' + name + '" now?',
+      postAddCta: 'Open guided wizard →',
+      dismiss: 'Dismiss',
+      wizardBack: '← Back to storage hub',
+      wizardUnitsLbl: 'Selected units:',
+      wizardNoUnits: 'No online units selected',
+      demoUnlock: 'Demo: unlock steps',
+      prevStep: '← Previous',
+      nextStep: 'Next →',
+      stepScan: 'Selection & Scan',
+      stepRules: 'Run Rules',
+      stepSuggestions: 'Suggestions & Duplicates',
+      stepPlan: 'Before → After Plan',
+      unitsTitle: 'Units, drives & UNC/SMB paths',
+      unitsSub: 'Manage local drives, USB volumes, and UNC/SMB shares.',
+      addUnit: '+ Add unit',
+      launchWizardShort: 'Launch wizard',
+      editUnit: 'Edit',
+      deleteUnit: 'Delete',
+      testConn: 'Test connection',
+      connOk: (ms) => 'Connection OK (' + ms + ' ms)',
+      connFail: 'Connection failed (offline / timeout)',
       accessRo: 'Read-only',
       accessRw: 'Write authorized',
       focusVideo: 'Video',
@@ -267,22 +532,32 @@
       focusMixed: 'Mixed',
       statusOnline: 'Online',
       statusOffline: 'Offline',
-      lastScanLbl: 'Last scan:',
-      modalTitle: 'Register synthetic unit',
-      fName: 'Unit name',
-      fKind: 'Type',
-      fPath: 'Path (placeholder)',
+      unknownQuota: 'Unknown quota',
+      unknownQuotaWarn: 'Warning: total quota is not reported.',
+      typeLocal: 'Local',
+      typeUsb: 'USB',
+      typeUnc: 'UNC / SMB',
+      filesLbl: 'files',
+      modalAddTitle: 'Register unit',
+      modalEditTitle: 'Edit unit',
+      fName: 'Name',
+      fType: 'Type',
+      fPath: 'Path (Local, USB or UNC/SMB)',
       fAccess: 'Access mode',
       fFocus: 'Media focus',
-      fTotal: 'Total capacity (GiB)',
+      fStatus: 'Status',
+      fTotal: 'Total capacity (GiB, blank = unknown)',
+      fUsed: 'Used space (GiB)',
       cancel: 'Cancel',
-      saveUnit: 'Save unit',
-      unitAdded: 'Unit registered: ',
-      unitInvalid: 'Enter a valid unit name.',
+      save: 'Save',
+      unitSaved: 'Unit saved: ',
+      unitDeleted: 'Unit deleted: ',
+      unitInvalid: 'Enter a valid name and path.',
+      confirmDelete: (n) => 'Delete unit "' + n + '"?',
       scanTitle: 'Parallel scan & CRON scheduler',
-      scanSub: 'Pick one or more units, deep inspection options, and schedule.',
+      scanSub: 'Pick active units (offline disabled), scope, deep inspection, and schedule.',
       targetUnits: 'Target units (parallel)',
-      scopeTitle: 'Scan scope',
+      scopeTitle: 'Scope',
       scopeFull: 'Full',
       scopePartial: 'Partial (changed metadata)',
       scopeNew: 'New files only',
@@ -296,8 +571,32 @@
       ctSeries: 'Series',
       ctAnime: 'Anime',
       ctDocs: 'Documentaries',
-      ctAudio: 'Audio (FLAC/MP3/M4A)',
-      schedTitle: 'Visual scheduler / CRON',
+      ctAudio: 'Audio (FLAC / MP3 / M4A)',
+      ctGames: 'Games (SNES/NES/GBA/N64)',
+      folderTreeLbl: 'Folder tree (multi-select)',
+      folderTreeHint: 'Check one or more folders across any registered root.',
+      folderTreeSelected: (n) => n + (n === 1 ? ' folder selected' : ' folders selected'),
+      folderTreeUnavailable: 'Folder tree picker is unavailable in this view.',
+      ruleChainTitle: 'Stackable rules chain (mr.proto.ruleChain)',
+      ruleChainSub:
+        'Executed in order from top to bottom. Suggestion generation is deterministic server-side.',
+      ruleChainAdd: '+ Add rule',
+      ruleChainMoveUp: 'Move up',
+      ruleChainMoveDown: 'Move down',
+      ruleChainDelete: 'Delete',
+      ruleChainEmpty: 'No rules in the chain.',
+      ruleChainDetNote: 'Deterministic server-side (never auto-deletes).',
+      ruleChainUntrustedBadge: 'Untrusted AI',
+      ruleChainLabelPh: 'Rule label',
+      ruleChainParamsPh: 'Parameters (optional)',
+      ruleChainTypes: {
+        EXCLUSION_SIDECAR: 'Exclusions & sidecars',
+        NAME_STANDARDIZATION: 'Name standardization',
+        FOLDER_LAYOUT: 'Folder layout',
+        DUPLICATE_DETECTION: 'Duplicate detection',
+        METADATA_ENRICHMENT: 'Metadata enrichment',
+      },
+      schedTitle: 'Visual CRON scheduler',
       freqManual: 'Manual',
       freqDaily: 'Daily',
       freqWeekly: 'Weekly',
@@ -310,17 +609,27 @@
       summaryDaily: (hh, mm) => 'Every day at ' + hh + ':' + mm,
       summaryWeekly: (days, hh, mm) => 'Every ' + days + ' at ' + hh + ':' + mm,
       summaryMonthly: (dom, hh, mm) => 'Day ' + dom + ' of each month at ' + hh + ':' + mm,
-      launchScan: 'Launch scan',
-      selectOneUnit: 'Select at least one unit to scan.',
-      scanCreated: 'Scan job created: ',
+      runScan: 'Run scan →',
+      selectOneUnit: 'Select at least one online unit to scan.',
+      scanCreated: 'Scan queued: ',
+      jumpToJob: 'View live job →',
+      explorerTitle: 'Catalog explorer',
+      explorerSub: 'Browse folders, preview media details, and exclude paths from indexing.',
+      srcLabel: 'Source:',
+      entriesLbl: 'entries',
+      estimatedNote: ' (~ estimated)',
       loadJson: 'Load local JSON',
       retryFetch: 'Retry fetch',
-      srcFallback: 'Source: built-in synthetic tree (offline)',
-      srcFetch: 'Source: /movierecord/tests/mockdata-filesystem.json (runtime)',
-      srcLocal: 'Source: user-loaded local JSON',
+      jsonLoaded: 'JSON loaded in memory: ',
+      jsonErr: 'Invalid JSON: could not parse catalog.',
       viewTable: 'Table',
       viewTree: 'TreeSize Tree',
       viewHeatmap: 'Baobab Heatmap',
+      allUnits: 'Units',
+      goUp: '↑ Up',
+      expandAll: 'Expand all',
+      collapseAll: 'Collapse all',
+      searchPlaceholder: 'Filter files or folders…',
       colName: 'Name',
       colType: 'Type',
       colSize: 'Size',
@@ -329,101 +638,177 @@
       colActions: 'Actions',
       dir: 'Folder',
       file: 'File',
-      enterDir: 'Open',
-      root: 'Root',
-      goUp: '↑ Up',
-      quickQueue: 'Send to plan',
-      quickExclude: 'Exclude',
-      excludedToast: 'Added to exclusions: ',
-      rulesAddedToast: 'Queued for reviewable plan: ',
-      emptyDir: 'Empty folder.',
-      jsonErr: 'Invalid JSON: could not parse filesystem tree.',
-      searchPlaceholder: 'Filter files or folders…',
-      expandAll: 'Expand all',
-      collapseAll: 'Collapse all',
+      openDir: 'Open',
+      viewInViewer: 'View in viewer',
+      previewItem: 'Quick preview',
+      excludeItem: 'Exclude path',
+      excludedToast: 'Path added to exclusions: ',
+      jumpToFolder: 'Unit folder tree',
+      emptyFolder: 'No items in this folder.',
       drPath: 'Path',
       drType: 'Type',
       drSize: 'Size',
       drFiles: 'Files',
-      drCodec: 'Codec',
-      drSpec: 'Resolution / Bitrate',
+      drCodec: 'Video / Audio',
+      drRes: 'Resolution',
       drDuration: 'Duration',
-      drKind: 'Category',
-      drTip: 'Tip',
-      normRulesHead: 'Deterministic normalization rules',
-      normDupesHead: 'Detected duplicates (exact & probable)',
-      normQueueHead: 'Conflict & human resolution queue',
-      rulesLayoutTitle: 'Output layout',
-      layoutByWork: 'By work (recommended)',
+      drSubs: 'Subtitles',
+      drEst: 'Estimated',
+      yes: 'Yes',
+      no: 'No',
+      globalRulesTitle: 'Global default rules',
+      globalRulesSub: 'Wizard runs inherit these defaults unless explicitly overridden.',
+      overridesActiveBadge: (n) => n + (n === 1 ? ' active override' : ' active overrides'),
+      noOverridesBadge: '0 active overrides',
+      resetAllOverrides: 'Reset run overrides',
+      resetDefaults: 'Restore defaults',
+      savedNotice: 'Preferences saved.',
+      rulesTitle: 'Run rules (Inherited / Override)',
+      rulesSub:
+        'Inherited from mr.proto.globalRules. Changes here create an override scoped to this wizard run.',
+      editGlobalLink: 'Edit global rules →',
+      inheritedBadge: 'Inherited',
+      overrideBadge: 'Override',
+      resetToGlobal: 'Reset to global',
+      layoutLbl: 'Output layout',
+      layoutWork: 'By work (recommended)',
       layoutFlat: 'Flat (single level)',
-      rulesMetaTitle: 'Titles, audio & metadata',
-      esTitles: 'Use Spanish release titles when available',
-      keepTech: 'Keep technical tags ([2160p], [HEVC], [HDR10], [Dual])',
+      esTitlesLbl: 'Use Spanish release titles when available',
+      keepTechLbl: 'Keep technical tags ([2160p], [HEVC], [HDR10])',
       audioTplLbl: 'Audio folder template',
       sidecarLbl: 'Sidecar handling (.srt, .nfo, .ass)',
       sidecarMove: 'Move alongside main video',
-      sidecarReview: 'Send orphans to resolution queue',
+      sidecarReview: 'Send orphans to review',
       sidecarLeave: 'Leave in source (read-only)',
       pinnedTitle: 'Pinned aliases (protected)',
-      pinnedNote: 'These series always preserve their canonical alias regardless of source naming.',
       exclTitle: 'Exclusions',
-      exclPlaceholder: 'e.g. /sample, *.tmp, @eaDir',
       add: 'Add',
-      dupesBanner:
-        'Safety: MovieRecord NEVER auto-deletes files. All actions are reversible or move items to quarantine.',
-      exact: 'Exact (SHA-256)',
-      probable: 'Probable (duration + title)',
-      keepBoth: 'Keep both (4K + 1080p)',
+      aliasPh: 'e.g. Attack on Titan',
+      exclPh: 'e.g. /extras, *.part',
+      dupCfgTitle: 'Duplicate detection configuration',
+      dupCfgSub:
+        'Persisted in mr.proto.dupConfig. Controls how the scanner groups exact, probable, and variant matches.',
+      dupLockedTitle: 'Locked safety rule: never auto-delete',
+      dupLockedDesc:
+        'MovieRecord never deletes files without explicit human review. Conflicts either keep both or move to quarantine.',
+      dupLockedCheck: 'Never auto-delete (enforced)',
+      dupHashingTitle: 'Hashing & fingerprints',
+      dupExactLbl: 'Exact hash (SHA-256)',
+      dupExactDesc: 'Byte-for-byte full payload comparison.',
+      dupPartialLbl: 'Partial hash (head/tail fingerprint)',
+      dupPartialDesc: 'Fast pre-filter reading start and end chunks.',
+      dupMatchingTitle: 'Fuzzy matching & variants',
+      dupFuzzyLbl: 'Fuzzy title similarity (50–100%)',
+      dupDurationLbl: 'Duration tolerance (± seconds)',
+      dupKeepVariantsLbl: 'Preserve variants (4K + 1080p / HDR + SDR)',
+      dupIgnoreSidecarsLbl: 'Ignore sidecars (.srt, .nfo, .ass) when grouping',
+      dupQuarantineTitle: 'Quarantine',
+      dupQuarantineLbl: 'Quarantine path',
+      sugDupTitle: 'Suggestions (Server / Untrusted AI) & Duplicates',
+      sugDupSub:
+        'Review automated proposals and resolve duplicates or collisions before building the final plan.',
+      inboxTitle: 'Suggestions inbox (Server vs Untrusted AI)',
+      dupsSectionTitle: 'Detected duplicates & collisions',
+      serverBadge: 'Server rule',
+      aiBadge: 'Untrusted AI',
+      bulkApproveDet: 'Approve deterministic',
+      bulkDeferAi: 'Defer AI',
+      approve: 'Approve',
+      reject: 'Reject',
+      edit: 'Edit',
+      defer: 'Defer',
+      saveEdit: 'Save target',
+      stPending: 'Pending',
+      stApproved: 'Approved',
+      stRejected: 'Rejected',
+      stDeferred: 'Deferred',
+      bulkDone: 'Bulk action applied.',
+      planTitle: 'Before → After plan & launch',
+      planSub:
+        'MovieRecord NEVER auto-deletes files. Review each operation before creating the job.',
+      safetyBanner:
+        'Safety: zero auto-delete. Resolutions keep both files or move items to quarantine.',
+      exactBadge: 'Exact (SHA-256)',
+      probableBadge: 'Probable',
+      collisionBadge: 'Collision',
+      keepBoth: 'Keep both',
       quarantine: 'Quarantine',
-      resetAction: 'Reset',
-      statusPending: 'Pending',
-      statusKeepBoth: 'Keep both',
-      statusQuarantine: 'Quarantine',
-      queueBanner:
-        'Human review required for ambiguous titles, collisions, orphan sidecars, and OVAs/specials.',
-      untrustedAi: 'Untrusted AI',
-      aiHint: 'Untrusted suggestion (verify manually):',
-      acceptHint: 'Approve suggestion',
-      keepManual: 'Keep current name',
-      skipItem: 'Defer',
-      statusApproved: 'Approved',
-      statusManual: 'Manual',
-      statusDeferred: 'Deferred',
-      planTitle: 'Reviewable plan (Before → After)',
-      planSub: 'Applied rules, exclusions, and safety blocks are visible before launching the job.',
-      launchJob: 'Create & launch job',
+      resolve: 'Resolve',
+      reset: 'Reset',
+      diffTitle: 'Before → After plan',
       colBefore: 'Before (Source)',
       colAfter: 'After (Proposed target)',
-      colRule: 'Rule / Source',
-      colSafety: 'Safety status',
+      colOrigin: 'Rule origin',
+      colSafety: 'Safety',
       safeReady: 'Ready',
       safeBlocked: 'Blocked (review)',
       safeExcluded: 'Excluded',
       safeQuarantine: 'Quarantine',
-      planOps: 'Operations:',
-      planReady: 'Ready:',
-      planBlocked: 'Blocked:',
-      planExcluded: 'Excluded:',
-      jobCreated: 'Simulated job created: ',
-      embeddedJobsTitle: 'Recent storage jobs',
-      viewAllJobs: 'View all in Jobs →',
+      originGlobal: 'Global',
+      originRun: 'Run',
+      originAi: 'AI-approved',
+      originServer: 'Server',
+      opsLbl: 'Operations:',
+      readyLbl: 'Ready:',
+      blockedLbl: 'Blocked:',
+      excludedLbl: 'Excluded:',
+      quarLbl: 'Quarantine:',
+      launchNormalize: 'Approve & launch normalization →',
+      normCreated: 'Normalization queued: ',
+      jobsStepTitle: 'Storage jobs',
+      jobsStepSub:
+        'Filtered STORAGE_* queue. Inspect detailed leases, per-unit progress, and logs in the full Jobs view.',
+      openJobsConsole: 'Open full Jobs queue →',
       noStorageJobs: 'No storage jobs yet.',
     },
     ca: {
       crumbHome: 'Inici',
       crumb: 'Emmagatzematge',
       title: 'Emmagatzematge i normalització',
-      sub: 'Pipeline guiat de 5 passos: unitats, escaneig programat, explorador, regles/duplicats i pla revisable.',
+      sub: 'Panell obert d’unitats, explorador, regles generals i duplicats, amb assistent guiat independent de 4 passos.',
       simBadge: 'SIMULATION · browser-only',
-      tabUnits: 'Unitats',
-      tabScan: 'Escaneig',
+      qaAddUnit: '+ Afegeix unitat',
+      qaGlobalRules: 'Regles generals',
+      qaDupConfig: 'Detecció de duplicats',
+      qaLaunchWizard: '✨ Llança assistent guiat',
+      tabUnits: 'Unitats i Resum',
       tabExplorer: 'Explorador',
-      tabNormalize: 'Normalització',
-      tabPlan: 'Pla i treballs',
-      unitsTitle: 'Unitats i discs sintètics',
-      unitsSub:
-        'Desat a localStorage (mr.proto.units). Les rutes són marcadors de posició mai executats.',
-      registerUnit: '+ Registra unitat',
+      tabGlobalRules: 'Regles generals',
+      tabDupConfig: 'Detecció de duplicats',
+      tabJobs: 'Treballs',
+      close: 'Tanca',
+      adminOnlyTitle: 'Secció només per a administradors (UI visibility ≠ server authorization)',
+      adminOnlyDesc:
+        'El rol simulat actual no és admin. A producció el servidor exigeix autorització explícita independentment de la UI.',
+      switchAdminBtn: 'Canvia rol simulat a admin',
+      kpiUnits: 'Unitats',
+      kpiOnlineOffline: 'En línia / Offline',
+      kpiCapacity: 'Capacitat total',
+      kpiPending: 'Pendent revisió',
+      kpiUnknownHint: (n) => n + ' sense quota',
+      kpiPendingHint: (s, d) => s + ' suggeriments · ' + d + ' duplicats',
+      postAddPrompt: (name) => 'Escanejar i organitzar "' + name + '" ara?',
+      postAddCta: 'Obre assistent guiat →',
+      dismiss: 'Descarta',
+      wizardBack: '← Torna al panell d’emmagatzematge',
+      wizardUnitsLbl: 'Unitats seleccionades:',
+      wizardNoUnits: 'Cap unitat en línia seleccionada',
+      demoUnlock: 'Demo: desbloqueja passos',
+      prevStep: '← Anterior',
+      nextStep: 'Següent →',
+      stepScan: 'Selecció i Escaneig',
+      stepRules: 'Regles d’execució',
+      stepSuggestions: 'Suggeriments i Duplicats',
+      stepPlan: 'Pla Before → After',
+      unitsTitle: 'Unitats, discs i rutes UNC/SMB',
+      unitsSub: 'Gestió de discs locals, unitats USB i rutes UNC/SMB.',
+      addUnit: '+ Afegeix unitat',
+      launchWizardShort: 'Llança assistent',
+      editUnit: 'Edita',
+      deleteUnit: 'Elimina',
+      testConn: 'Prova connexió',
+      connOk: (ms) => 'Connexió OK (' + ms + ' ms)',
+      connFail: 'Error de connexió (offline / timeout)',
       accessRo: 'Només lectura',
       accessRw: 'Escriptura autoritzada',
       focusVideo: 'Vídeo',
@@ -431,23 +816,33 @@
       focusMixed: 'Mixt',
       statusOnline: 'En línia',
       statusOffline: 'Desconnectat',
-      lastScanLbl: 'Últim escaneig:',
-      modalTitle: 'Registra unitat sintètica',
-      fName: 'Nom d’unitat',
-      fKind: 'Tipus',
-      fPath: 'Ruta (marcador de posició)',
+      unknownQuota: 'Quota desconeguda',
+      unknownQuotaWarn: 'Avís: la quota total no està informada.',
+      typeLocal: 'Local',
+      typeUsb: 'USB',
+      typeUnc: 'UNC / SMB',
+      filesLbl: 'fitxers',
+      modalAddTitle: 'Registra unitat',
+      modalEditTitle: 'Edita unitat',
+      fName: 'Nom',
+      fType: 'Tipus',
+      fPath: 'Ruta (Local, USB o UNC/SMB)',
       fAccess: 'Mode d’accés',
       fFocus: 'Enfocament multimèdia',
-      fTotal: 'Capacitat total (GiB)',
+      fStatus: 'Estat',
+      fTotal: 'Capacitat total (GiB, buit = desconeguda)',
+      fUsed: 'Espai usat (GiB)',
       cancel: 'Cancel·la',
-      saveUnit: 'Desa unitat',
-      unitAdded: 'Unitat registrada: ',
-      unitInvalid: 'Introdueix un nom vàlid per a la unitat.',
+      save: 'Desa',
+      unitSaved: 'Unitat desada: ',
+      unitDeleted: 'Unitat eliminada: ',
+      unitInvalid: 'Introdueix nom i ruta vàlids.',
+      confirmDelete: (n) => 'Eliminar la unitat "' + n + '"?',
       scanTitle: 'Escaneig paral·lel i planificador CRON',
-      scanSub: 'Tria una o més unitats, opcions d’inspecció profunda i programació.',
+      scanSub: 'Tria unitats actives (offline deshabilitades), abast, inspecció i programació.',
       targetUnits: 'Unitats destí (paral·lel)',
-      scopeTitle: 'Abast de l’escaneig',
-      scopeFull: 'Complet (Full)',
+      scopeTitle: 'Abast',
+      scopeFull: 'Full (complet)',
       scopePartial: 'Parcial (metadades canviades)',
       scopeNew: 'Només nous',
       scopeSubpath: 'Subruta específica',
@@ -460,8 +855,33 @@
       ctSeries: 'Sèries',
       ctAnime: 'Anime',
       ctDocs: 'Documentals',
-      ctAudio: 'Àudio (FLAC/MP3/M4A)',
-      schedTitle: 'Planificador visual / CRON',
+      ctAudio: 'Àudio (FLAC / MP3 / M4A)',
+      ctGames: 'Jocs (SNES/NES/GBA/N64)',
+      folderTreeLbl: 'Arbre de carpetes (multi-selecció)',
+      folderTreeHint: 'Marca una o més carpetes a qualsevol arrel registrada.',
+      folderTreeSelected: (n) =>
+        n + (n === 1 ? ' carpeta seleccionada' : ' carpetes seleccionades'),
+      folderTreeUnavailable: 'Selector d’arbre no disponible en aquesta vista.',
+      ruleChainTitle: 'Cadena de regles apilables (mr.proto.ruleChain)',
+      ruleChainSub:
+        'S’executen en ordre de dalt a baix. La generació de suggeriments és determinista al servidor.',
+      ruleChainAdd: '+ Afegeix regla',
+      ruleChainMoveUp: 'Puja',
+      ruleChainMoveDown: 'Baixa',
+      ruleChainDelete: 'Elimina',
+      ruleChainEmpty: 'No hi ha regles a la cadena.',
+      ruleChainDetNote: 'Determinista al servidor (sense esborrat automàtic).',
+      ruleChainUntrustedBadge: 'Untrusted AI',
+      ruleChainLabelPh: 'Nom de la regla',
+      ruleChainParamsPh: 'Paràmetres (opcional)',
+      ruleChainTypes: {
+        EXCLUSION_SIDECAR: 'Exclusions i sidecars',
+        NAME_STANDARDIZATION: 'Estandarització de noms',
+        FOLDER_LAYOUT: 'Estructura de carpetes',
+        DUPLICATE_DETECTION: 'Detecció de duplicats',
+        METADATA_ENRICHMENT: 'Enriquiment metadades',
+      },
+      schedTitle: 'Planificador visual CRON',
       freqManual: 'Manual',
       freqDaily: 'Diari',
       freqWeekly: 'Setmanal',
@@ -474,17 +894,27 @@
       summaryDaily: (hh, mm) => 'Cada dia a les ' + hh + ':' + mm,
       summaryWeekly: (days, hh, mm) => 'Cada ' + days + ' a les ' + hh + ':' + mm,
       summaryMonthly: (dom, hh, mm) => 'El dia ' + dom + ' de cada mes a les ' + hh + ':' + mm,
-      launchScan: 'Llança escaneig',
-      selectOneUnit: 'Selecciona almenys una unitat per escanejar.',
-      scanCreated: 'Treball d’escaneig creat: ',
+      runScan: 'Executa escaneig →',
+      selectOneUnit: 'Selecciona almenys una unitat en línia per escanejar.',
+      scanCreated: 'Escaneig en cua: ',
+      jumpToJob: 'Veure treball en viu →',
+      explorerTitle: 'Explorador de catàleg',
+      explorerSub: 'Navega carpetes, previsualitza detalls i exclou rutes de l’inventari.',
+      srcLabel: 'Font:',
+      entriesLbl: 'entrades',
+      estimatedNote: ' (~ estimat)',
       loadJson: 'Carrega JSON local',
       retryFetch: 'Reintenta fetch',
-      srcFallback: 'Font: arbre sintètic integrat (offline)',
-      srcFetch: 'Font: /movierecord/tests/mockdata-filesystem.json (runtime)',
-      srcLocal: 'Font: JSON local carregat per l’usuari',
+      jsonLoaded: 'JSON carregat en memòria: ',
+      jsonErr: 'JSON invàlid: no s’ha pogut llegir el catàleg.',
       viewTable: 'Taula',
       viewTree: 'Arbre TreeSize',
       viewHeatmap: 'Mapa de calor Baobab',
+      allUnits: 'Unitats',
+      goUp: '↑ Puja',
+      expandAll: 'Expandeix tot',
+      collapseAll: 'Replega tot',
+      searchPlaceholder: 'Filtra fitxers o carpetes…',
       colName: 'Nom',
       colType: 'Tipus',
       colSize: 'Mida',
@@ -493,2452 +923,3885 @@
       colActions: 'Accions',
       dir: 'Carpeta',
       file: 'Fitxer',
-      enterDir: 'Obre',
-      root: 'Arrel',
-      goUp: '↑ Puja',
-      quickQueue: 'Marca per al pla',
-      quickExclude: 'Exclou',
-      excludedToast: 'Afegit a exclusions: ',
-      rulesAddedToast: 'Afegit al pla revisable: ',
-      emptyDir: 'Carpeta buida.',
-      jsonErr: 'JSON invàlid: no s’ha pogut llegir l’arbre de fitxers.',
-      searchPlaceholder: 'Filtra fitxers o carpetes…',
-      expandAll: 'Expandeix tot',
-      collapseAll: 'Replega tot',
+      openDir: 'Obre',
+      viewInViewer: 'Veure al visor',
+      previewItem: 'Vista ràpida',
+      excludeItem: 'Exclou ruta',
+      excludedToast: 'Ruta afegida a exclusions: ',
+      jumpToFolder: 'Arbre de carpetes de la unitat',
+      emptyFolder: 'Sense elements en aquesta carpeta.',
       drPath: 'Ruta',
       drType: 'Tipus',
       drSize: 'Mida',
       drFiles: 'Fitxers',
-      drCodec: 'Còdec',
-      drSpec: 'Resolució / Bitrate',
+      drCodec: 'Vídeo / Àudio',
+      drRes: 'Resolució',
       drDuration: 'Durada',
-      drKind: 'Categoria',
-      drTip: 'Consell',
-      normRulesHead: 'Regles deterministes de normalització',
-      normDupesHead: 'Duplicats detectats (exactes i probables)',
-      normQueueHead: 'Cua de conflictes i resolució humana',
-      rulesLayoutTitle: 'Estructura de sortida',
-      layoutByWork: 'Per obra (recomanat)',
+      drSubs: 'Subtítols',
+      drEst: 'Estimat',
+      yes: 'Sí',
+      no: 'No',
+      globalRulesTitle: 'Regles generals per defecte',
+      globalRulesSub:
+        'Les execucions de l’assistent hereten aquests valors tret d’override explícit.',
+      overridesActiveBadge: (n) => n + (n === 1 ? ' override actiu' : ' overrides actius'),
+      noOverridesBadge: '0 overrides actius',
+      resetAllOverrides: 'Restableix overrides d’execució',
+      resetDefaults: 'Restaura valors per defecte',
+      savedNotice: 'Preferències desades.',
+      rulesTitle: 'Regles d’execució (Heretada / Override)',
+      rulesSub:
+        'Hereten de mr.proto.globalRules. Qualsevol canvi aquí crea un override exclusiu per a aquesta execució.',
+      editGlobalLink: 'Edita regles generals →',
+      inheritedBadge: 'Heretada',
+      overrideBadge: 'Override',
+      resetToGlobal: 'Restableix a global',
+      layoutLbl: 'Estructura de sortida',
+      layoutWork: 'Per obra (recomanat)',
       layoutFlat: 'Pla (un nivell)',
-      rulesMetaTitle: 'Títols, àudio i metadades',
-      esTitles: 'Fes servir títols d’estrena en espanyol quan existeixin',
-      keepTech: 'Conserva etiquetes tècniques ([2160p], [HEVC], [HDR10], [Dual])',
+      esTitlesLbl: 'Fes servir títols d’estrena en espanyol quan existeixin',
+      keepTechLbl: 'Conserva etiquetes tècniques ([2160p], [HEVC], [HDR10])',
       audioTplLbl: 'Plantilla de carpeta per a àudio',
       sidecarLbl: 'Gestió de sidecars (.srt, .nfo, .ass)',
       sidecarMove: 'Mou junt amb el vídeo principal',
-      sidecarReview: 'Envia orfes a la cua de resolució',
+      sidecarReview: 'Envia orfes a revisió',
       sidecarLeave: 'Deixa a l’origen (només lectura)',
       pinnedTitle: 'Àlies fixats (protegits)',
-      pinnedNote:
-        'Aquestes sèries conserven el seu nom canònic acordat independentment de la font.',
       exclTitle: 'Exclusions',
-      exclPlaceholder: 'Ex: /sample, *.tmp, @eaDir',
       add: 'Afegeix',
-      dupesBanner:
-        'Seguretat: MovieRecord MAI esborra fitxers automàticament. Totes les accions són reversibles o envien a quarantena.',
-      exact: 'Exacte (SHA-256)',
-      probable: 'Probable (durada + títol)',
-      keepBoth: 'Conserva tots dos (4K + 1080p)',
-      quarantine: 'Quarantena',
-      resetAction: 'Restableix',
-      statusPending: 'Pendent',
-      statusKeepBoth: 'Conserva tots dos',
-      statusQuarantine: 'Quarantena',
-      queueBanner:
-        'Revisió humana obligatòria per a ambigüitats, col·lisions, sidecars orfes i OVAs/especials.',
-      untrustedAi: 'Untrusted AI',
-      aiHint: 'Suggeriment no fiable (verifica manualment):',
-      acceptHint: 'Aprova suggeriment',
-      keepManual: 'Mantén nom actual',
-      skipItem: 'Posposa',
-      statusApproved: 'Aprovat',
-      statusManual: 'Manual',
-      statusDeferred: 'Posposat',
-      planTitle: 'Pla revisable (Before → After)',
+      aliasPh: 'Ex: Attack on Titan',
+      exclPh: 'Ex: /extras, *.part',
+      dupCfgTitle: 'Configuració de detecció de duplicats',
+      dupCfgSub:
+        'Desada a mr.proto.dupConfig. Defineix com l’escàner agrupa còpies exactes, probables i variants.',
+      dupLockedTitle: 'Regla de seguretat bloquejada: mai esborris automàticament',
+      dupLockedDesc:
+        'MovieRecord mai elimina fitxers sense revisió humana explícita. Només conserva tots dos o envia a quarantena.',
+      dupLockedCheck: 'Never auto-delete (obligatori)',
+      dupHashingTitle: 'Empremtes i comparació',
+      dupExactLbl: 'Hash exacte (SHA-256)',
+      dupExactDesc: 'Comparació byte a byte del payload complet.',
+      dupPartialLbl: 'Hash parcial (empremta capçalera/cua)',
+      dupPartialDesc: 'Prefiltre ràpid llegint blocs inicial i final.',
+      dupMatchingTitle: 'Coincidència difusa i variants',
+      dupFuzzyLbl: 'Similitud difusa de títol (50–100%)',
+      dupDurationLbl: 'Tolerància de durada (± segons)',
+      dupKeepVariantsLbl: 'Preserva variants (4K + 1080p / HDR + SDR)',
+      dupIgnoreSidecarsLbl: 'Ignora sidecars (.srt, .nfo, .ass) en agrupar',
+      dupQuarantineTitle: 'Quarantena',
+      dupQuarantineLbl: 'Ruta de quarantena',
+      sugDupTitle: 'Suggeriments (Servidor / Untrusted AI) i Duplicats',
+      sugDupSub:
+        'Revisa propostes automàtiques i resol duplicats o col·lisions abans de generar el pla final.',
+      inboxTitle: 'Safata de suggeriments (Servidor vs Untrusted AI)',
+      dupsSectionTitle: 'Duplicats i col·lisions detectats',
+      serverBadge: 'Regla del servidor',
+      aiBadge: 'Untrusted AI',
+      bulkApproveDet: 'Aprova deterministes',
+      bulkDeferAi: 'Posposa IA',
+      approve: 'Aprova',
+      reject: 'Rebutja',
+      edit: 'Edita',
+      defer: 'Posposa',
+      saveEdit: 'Desa destí',
+      stPending: 'Pendent',
+      stApproved: 'Aprovada',
+      stRejected: 'Rebutjada',
+      stDeferred: 'Posposada',
+      bulkDone: 'Acció massiva aplicada.',
+      planTitle: 'Pla Before → After i llançament',
       planSub:
-        'Les regles aplicades, exclusions i bloquejos de seguretat es reflecteixen abans de llançar el treball.',
-      launchJob: 'Crea i llança treball',
+        'MovieRecord MAI esborra fitxers automàticament. Verifica cada operació abans de crear el treball.',
+      safetyBanner:
+        'Seguretat: sense esborrat automàtic. Les resolucions conserven tots dos fitxers o mouen a quarantena.',
+      exactBadge: 'Exacte (SHA-256)',
+      probableBadge: 'Probable',
+      collisionBadge: 'Col·lisió',
+      keepBoth: 'Conserva tots dos',
+      quarantine: 'Quarantena',
+      resolve: 'Resol',
+      reset: 'Restableix',
+      diffTitle: 'Pla Before → After',
       colBefore: 'Abans (Origen)',
       colAfter: 'Després (Destí proposat)',
-      colRule: 'Regla / Origen',
-      colSafety: 'Estat de seguretat',
+      colOrigin: 'Origen de regla',
+      colSafety: 'Seguretat',
       safeReady: 'Llest',
       safeBlocked: 'Bloquejat (revisió)',
       safeExcluded: 'Exclòs',
       safeQuarantine: 'Quarantena',
-      planOps: 'Operacions:',
-      planReady: 'Llestes:',
-      planBlocked: 'Bloquejades:',
-      planExcluded: 'Excloses:',
-      jobCreated: 'Treball simulat creat: ',
-      embeddedJobsTitle: 'Treballs recents d’emmagatzematge',
-      viewAllJobs: 'Veure tots a Treballs →',
+      originGlobal: 'Global',
+      originRun: 'Run',
+      originAi: 'AI-approved',
+      originServer: 'Servidor',
+      opsLbl: 'Operacions:',
+      readyLbl: 'Llestes:',
+      blockedLbl: 'Bloquejades:',
+      excludedLbl: 'Excloses:',
+      quarLbl: 'Quarantena:',
+      launchNormalize: 'Aprova i llança normalització →',
+      normCreated: 'Normalització en cua: ',
+      jobsStepTitle: 'Treballs d’emmagatzematge',
+      jobsStepSub:
+        'Cua filtrada STORAGE_*. Consulta leases, progrés per unitat i logs a la vista completa.',
+      openJobsConsole: 'Obre cua completa de Treballs →',
       noStorageJobs: 'Encara no hi ha treballs d’emmagatzematge.',
     },
   };
 
-  // Enriched synthetic fallback tree with realistic video, audio (FLAC/MP3) and sidecars (.nfo/.srt)
-  const SYNTHETIC_FALLBACK = {
-    name: 'NAS-MEDIA',
-    type: 'dir',
-    children: [
-      {
-        name: 'peliculas',
-        type: 'dir',
-        children: [
-          {
-            name: 'La.Llegada.2016.2160p.HEVC.Dual.mkv',
-            type: 'file',
-            size: 18400000000,
-            meta: {
-              kind: 'video',
-              codec: 'HEVC / TrueHD',
-              spec: '3840×2160 HDR10',
-              duration: '1h 56m',
-            },
-          },
-          {
-            name: 'La.Llegada.2016.1080p.x264.mkv',
-            type: 'file',
-            size: 8200000000,
-            meta: {
-              kind: 'video',
-              codec: 'H.264 / DTS',
-              spec: '1920×1080 SDR',
-              duration: '1h 56m',
-            },
-          },
-          {
-            name: 'El.Viaje.de.Chihiro.2001.1080p.mkv',
-            type: 'file',
-            size: 9400000000,
-            meta: {
-              kind: 'video',
-              codec: 'H.264 / FLAC',
-              spec: '1920×1080 10-bit',
-              duration: '2h 05m',
-            },
-          },
-          {
-            name: 'El.Viaje.de.Chihiro.2001.es.srt',
-            type: 'file',
-            size: 128000,
-            meta: { kind: 'sidecar', codec: 'SRT UTF-8', spec: 'Spanish subs', duration: '—' },
-          },
-          {
-            name: 'movie.nfo',
-            type: 'file',
-            size: 4820,
-            meta: { kind: 'sidecar', codec: 'XML / NFO', spec: 'Kodi sidecar', duration: '—' },
-          },
-        ],
-      },
-      {
-        name: 'anime',
-        type: 'dir',
-        children: [
-          {
-            name: 'One Piece',
-            type: 'dir',
-            children: [
-              {
-                name: 'One.Piece.E1071.1080p.Dual.mkv',
-                type: 'file',
-                size: 1520000000,
-                meta: {
-                  kind: 'video',
-                  codec: 'HEVC / AAC',
-                  spec: '1920×1080',
-                  duration: '24m 10s',
-                },
-              },
-              {
-                name: 'One.Piece.E1072.1080p.Dual.mkv',
-                type: 'file',
-                size: 1490000000,
-                meta: {
-                  kind: 'video',
-                  codec: 'HEVC / AAC',
-                  spec: '1920×1080',
-                  duration: '24m 05s',
-                },
-              },
-              {
-                name: 'One.Piece.Film.Red.OVA.mkv',
-                type: 'file',
-                size: 2400000000,
-                meta: {
-                  kind: 'video',
-                  codec: 'H.264 / EAC3',
-                  spec: '1920×1080',
-                  duration: '42m 18s',
-                },
-              },
-            ],
-          },
-          {
-            name: 'Kimetsu no Yaiba',
-            type: 'dir',
-            children: [
-              {
-                name: 'KNY.S03E01.2160p.HDR10.mkv',
-                type: 'file',
-                size: 3200000000,
-                meta: {
-                  kind: 'video',
-                  codec: 'HEVC / Atmos',
-                  spec: '3840×2160 HDR10',
-                  duration: '48m 12s',
-                },
-              },
-              {
-                name: 'KNY.S03E02.2160p.HDR10.mkv',
-                type: 'file',
-                size: 3150000000,
-                meta: {
-                  kind: 'video',
-                  codec: 'HEVC / Atmos',
-                  spec: '3840×2160 HDR10',
-                  duration: '23m 55s',
-                },
-              },
-            ],
-          },
-        ],
-      },
-      {
-        name: 'audio',
-        type: 'dir',
-        children: [
-          {
-            name: 'Joe Hisaishi - Spirited Away OST (2001)',
-            type: 'dir',
-            children: [
-              {
-                name: '01 - One Summers Day.flac',
-                type: 'file',
-                size: 24500000,
-                meta: {
-                  kind: 'audio',
-                  codec: 'FLAC 24-bit',
-                  spec: '96 kHz / 2140 kbps',
-                  duration: '3m 09s',
-                },
-              },
-              {
-                name: '06 - The Sixth Station.flac',
-                type: 'file',
-                size: 29800000,
-                meta: {
-                  kind: 'audio',
-                  codec: 'FLAC 24-bit',
-                  spec: '96 kHz / 2210 kbps',
-                  duration: '3m 38s',
-                },
-              },
-              {
-                name: 'album.nfo',
-                type: 'file',
-                size: 2150,
-                meta: {
-                  kind: 'sidecar',
-                  codec: 'XML / NFO',
-                  spec: 'Audio metadata',
-                  duration: '—',
-                },
-              },
-            ],
-          },
-          {
-            name: 'Synthwave Mix (2025)',
-            type: 'dir',
-            children: [
-              {
-                name: '01 - Orbital Drift.mp3',
-                type: 'file',
-                size: 9800000,
-                meta: {
-                  kind: 'audio',
-                  codec: 'MP3 CBR',
-                  spec: '320 kbps / 44.1 kHz',
-                  duration: '4m 05s',
-                },
-              },
-              {
-                name: '02 - Starfield Echo.mp3',
-                type: 'file',
-                size: 11200000,
-                meta: {
-                  kind: 'audio',
-                  codec: 'MP3 CBR',
-                  spec: '320 kbps / 44.1 kHz',
-                  duration: '4m 40s',
-                },
-              },
-            ],
-          },
-        ],
-      },
-      {
-        name: 'documentales',
-        type: 'dir',
-        children: [
-          {
-            name: 'Planeta.Azul.S01E01.2160p.mkv',
-            type: 'file',
-            size: 12800000000,
-            meta: {
-              kind: 'video',
-              codec: 'HEVC / Atmos',
-              spec: '3840×2160 DV',
-              duration: '58m 14s',
-            },
-          },
-          {
-            name: 'sample_preview.tmp',
-            type: 'file',
-            size: 42000000,
-            meta: { kind: 'other', codec: 'TEMP', spec: 'Excluded temp', duration: '—' },
-          },
-        ],
-      },
-      {
-        name: 'series',
-        type: 'dir',
-        children: [
-          {
-            name: 'Archivo.Misterio.S01E01.1080p.mkv',
-            type: 'file',
-            size: 2100000000,
-            meta: { kind: 'video', codec: 'H.264 / AC3', spec: '1920×1080', duration: '51m 20s' },
-          },
-          {
-            name: 'huerfano_sin_video.srt',
-            type: 'file',
-            size: 84000,
-            meta: { kind: 'sidecar', codec: 'SRT UTF-8', spec: 'Orphan subtitle', duration: '—' },
-          },
-        ],
-      },
-    ],
-  };
+  /* ---------------- Persistence Helpers ---------------- */
 
-  function readUnits() {
+  function readJson(key, fallback) {
     try {
-      const raw = window.localStorage.getItem(UNITS_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length) return parsed;
-      }
+      const raw = window.localStorage.getItem(key);
+      if (raw) return JSON.parse(raw);
     } catch (_e) {
       // ignore
     }
-    return DEFAULT_UNITS.map((u) => Object.assign({}, u));
+    return fallback;
   }
 
-  function writeUnits(list) {
+  function writeJson(key, val) {
     try {
-      window.localStorage.setItem(UNITS_KEY, JSON.stringify(list));
+      window.localStorage.setItem(key, JSON.stringify(val));
     } catch (_e) {
       // ignore
     }
   }
+
+  function normalizeUnit(u) {
+    const rawType = String(u.type || u.kind || 'local').toLowerCase();
+    const type =
+      rawType.includes('unc') || rawType.includes('smb')
+        ? 'unc'
+        : rawType.includes('usb')
+          ? 'usb'
+          : 'local';
+    const totalGiB =
+      u.totalGiB === null || u.totalGiB === undefined || u.totalGiB === ''
+        ? null
+        : Number(u.totalGiB);
+    return {
+      id: String(u.id || u.name || 'UNIT-' + Date.now()),
+      name: String(u.name || u.id || 'Unit'),
+      type,
+      path: String(u.path || u.id || '/'),
+      access: u.access === 'rw' ? 'rw' : 'ro',
+      status: u.status === 'offline' ? 'offline' : 'online',
+      totalGiB: Number.isFinite(totalGiB) && totalGiB > 0 ? Math.round(totalGiB) : null,
+      usedGiB: Math.max(0, Math.round(Number(u.usedGiB) || 0)),
+      fileCount: Math.max(0, Number(u.fileCount) || 0),
+    };
+  }
+
+  function loadUnits() {
+    const stored = readJson(UNITS_KEY, null);
+    if (Array.isArray(stored) && stored.length) {
+      return stored.map(normalizeUnit);
+    }
+    const cat = window.MovieRecordCatalogStore;
+    const seeded = (cat && typeof cat.getUnits === 'function' ? cat.getUnits() : []).map(
+      normalizeUnit,
+    );
+    if (seeded.length) {
+      writeJson(UNITS_KEY, seeded);
+      return seeded;
+    }
+    return [];
+  }
+
+  function saveUnits(list) {
+    units = list;
+    writeJson(UNITS_KEY, list);
+  }
+
+  function loadGlobalRules() {
+    const raw = readJson(GLOBAL_RULES_KEY, null);
+    return Object.assign({}, DEFAULT_GLOBAL_RULES, raw && typeof raw === 'object' ? raw : {}, {
+      pinnedAliases:
+        raw && Array.isArray(raw.pinnedAliases)
+          ? raw.pinnedAliases.slice()
+          : DEFAULT_GLOBAL_RULES.pinnedAliases.slice(),
+      exclusions:
+        raw && Array.isArray(raw.exclusions)
+          ? raw.exclusions.slice()
+          : DEFAULT_GLOBAL_RULES.exclusions.slice(),
+    });
+  }
+
+  function saveGlobalRules(rules) {
+    globalRules = rules;
+    writeJson(GLOBAL_RULES_KEY, rules);
+  }
+
+  function loadDupConfig() {
+    const raw = readJson(DUP_CONFIG_KEY, null);
+    const merged = Object.assign({}, DEFAULT_DUP_CONFIG, raw && typeof raw === 'object' ? raw : {});
+    merged.exactHash = Boolean(merged.exactHash);
+    merged.partialHash = Boolean(merged.partialHash);
+    merged.keepVariants = Boolean(merged.keepVariants);
+    merged.ignoreSidecars = Boolean(merged.ignoreSidecars);
+    const pct = Number(merged.fuzzyTitlePct);
+    merged.fuzzyTitlePct = Number.isFinite(pct) ? Math.max(50, Math.min(100, Math.round(pct))) : 85;
+    const tol = Number(merged.durationToleranceSec);
+    merged.durationToleranceSec = Number.isFinite(tol) ? Math.max(0, Math.round(tol)) : 15;
+    merged.quarantinePath =
+      typeof merged.quarantinePath === 'string' && merged.quarantinePath.trim()
+        ? merged.quarantinePath.trim()
+        : DEFAULT_DUP_CONFIG.quarantinePath;
+    return merged;
+  }
+
+  function saveDupConfig(cfg) {
+    dupConfig = cfg;
+    writeJson(DUP_CONFIG_KEY, cfg);
+  }
+
+  function loadRuleChain() {
+    const raw = readJson(RULE_CHAIN_KEY, null);
+    if (!Array.isArray(raw)) {
+      return DEFAULT_RULE_CHAIN.map((r) => Object.assign({}, r));
+    }
+    return raw
+      .filter((r) => r && typeof r === 'object')
+      .map((r, idx) => ({
+        id: String(r.id || 'rc-' + (idx + 1)),
+        type: RULE_CHAIN_TYPES.includes(r.type) ? r.type : 'NAME_STANDARDIZATION',
+        label: String(r.label || r.type || 'Rule ' + (idx + 1)),
+        enabled: r.enabled !== false,
+        params: typeof r.params === 'string' ? r.params : '',
+      }));
+  }
+
+  function saveRuleChain(chain) {
+    ruleChain = chain;
+    writeJson(RULE_CHAIN_KEY, chain);
+  }
+
+  function getScanContentTypes(l) {
+    const defaults = [
+      { key: 'movies', label: l.ctMovies },
+      { key: 'series', label: l.ctSeries },
+      { key: 'anime', label: l.ctAnime },
+      { key: 'docs', label: l.ctDocs },
+      { key: 'audio', label: l.ctAudio },
+      { key: 'games', label: l.ctGames },
+    ];
+    const masters = readJson(MASTERS_KEY, null);
+    if (!masters || typeof masters !== 'object') return defaults;
+    const rawList = Array.isArray(masters.contentTypes)
+      ? masters.contentTypes
+      : Array.isArray(masters.mediaTypes)
+        ? masters.mediaTypes
+        : null;
+    if (!rawList || !rawList.length) return defaults;
+
+    const fromMasters = rawList
+      .filter(
+        (item) =>
+          item && typeof item === 'object' && item.active !== false && item.enabled !== false,
+      )
+      .map((item) => {
+        const key = String(item.key || item.id || item.code || '')
+          .trim()
+          .toLowerCase();
+        const label = String(item.label || item.name || key).trim();
+        return key ? { key, label } : null;
+      })
+      .filter(Boolean);
+
+    if (!fromMasters.length) return defaults;
+    if (!fromMasters.some((x) => x.key === 'games')) {
+      fromMasters.push({ key: 'games', label: l.ctGames });
+    }
+    return fromMasters;
+  }
+
+  function loadFlow() {
+    const raw = readJson(FLOW_KEY, null);
+    const base = {
+      demoFreeJump: false,
+      completed: {
+        scan: false,
+        rules: false,
+        suggestions: false,
+        plan: false,
+      },
+      lastScanJobId: null,
+      runOverrides: {}, // keys matching DEFAULT_GLOBAL_RULES
+      suggestions: DEFAULT_SUGGESTIONS.map((s) => Object.assign({}, s)),
+      duplicates: DEFAULT_DUPLICATES.map((d) => Object.assign({}, d, { files: d.files.slice() })),
+    };
+    if (!raw || typeof raw !== 'object') return base;
+    return Object.assign(base, raw, {
+      completed: Object.assign({}, base.completed, raw.completed || {}),
+      runOverrides: Object.assign({}, raw.runOverrides || {}),
+      suggestions: Array.isArray(raw.suggestions) ? raw.suggestions : base.suggestions,
+      duplicates: Array.isArray(raw.duplicates) ? raw.duplicates : base.duplicates,
+    });
+  }
+
+  function saveFlow() {
+    writeJson(FLOW_KEY, flow);
+  }
+
+  /* ---------------- Mutable Runtime State ---------------- */
 
   const state = {
-    activeTab: 'units', // 'units' | 'scan' | 'explorer' | 'normalize' | 'plan'
-    units: readUnits(),
-    scan: {
-      selectedUnits: ['NAS-MEDIA', 'AUDIO-FLAC'],
-      scope: 'full', // 'full' | 'partial' | 'new' | 'subpath'
-      subpath: '',
-      ffprobe: true,
-      mediainfo: true,
-      contentTypes: {
-        movies: true,
-        series: true,
-        anime: true,
-        docs: true,
-        audio: true,
-      },
-      schedule: {
-        freq: 'daily', // 'manual' | 'daily' | 'weekly' | 'monthly'
-        days: [0, 3], // 0=Mon..6=Sun
-        hour: '03',
-        minute: '30',
-        dayOfMonth: '1',
-      },
-    },
-    sourceMode: 'fallback', // 'fallback' | 'fetch' | 'local'
-    rootTree: normalizeNode(SYNTHETIC_FALLBACK),
-    pathStack: [],
-    expandedPaths: new Set(['NAS-MEDIA', 'NAS-MEDIA/audio']),
-    explorerView: 'table', // 'table' | 'treesize' | 'heatmap'
-    rules: {
-      layout: 'by-work', // 'by-work' | 'flat'
-      spanishTitles: true,
-      keepTechTags: true,
-      audioTemplate: 'audio/{artist}/{year} - {album}/',
-      sidecars: 'move', // 'move' | 'review' | 'leave'
-      pinnedAliases: ['One Piece', 'Kimetsu no Yaiba'],
-      exclusions: ['*.tmp', '@eaDir', 'sample_preview.tmp'],
-    },
-    duplicates: [
-      {
-        id: 'DUP-01',
-        kind: 'exact',
-        title: 'El.Viaje.de.Chihiro.2001.1080p.mkv',
-        hash: 'sha256:9f2a…c41b',
-        files: [
-          'NAS-MEDIA/peliculas/El.Viaje.de.Chihiro.2001.1080p.mkv (8.75 GiB)',
-          'USB-BACKUP/archivo/Chihiro_2001.mkv (8.75 GiB)',
-        ],
-        decision: 'pending',
-      },
-      {
-        id: 'DUP-02',
-        kind: 'probable',
-        title: 'La Llegada / Arrival (2016)',
-        hash: 'dur:01h56m · Δ title 0.89',
-        files: [
-          'NAS-MEDIA/peliculas/La.Llegada.2016.2160p.HEVC.Dual.mkv (17.14 GiB)',
-          'NAS-MEDIA/peliculas/La.Llegada.2016.1080p.x264.mkv (7.64 GiB)',
-        ],
-        decision: 'keep-both',
-      },
-    ],
-    queue: [
-      {
-        id: 'RES-101',
-        kind: 'ambiguous',
-        untrustedAi: true,
-        path: 'NAS-MEDIA/series/Archivo.Misterio.S01E01.1080p.mkv',
-        suggestion: 'Archivo del Misterio (2024) · S01E01',
-        detail: 'Match confidence 0.61 — verify year and language edition.',
-        status: 'pending',
-      },
-      {
-        id: 'RES-102',
-        kind: 'collision',
-        untrustedAi: false,
-        path: 'NAS-MEDIA/peliculas/El.Viaje.de.Chihiro.2001.1080p.mkv',
-        suggestion: 'El viaje de Chihiro (2001) [copy-2]',
-        detail: 'Target filename already exists in curated library.',
-        status: 'pending',
-      },
-      {
-        id: 'RES-103',
-        kind: 'orphan',
-        untrustedAi: false,
-        path: 'NAS-MEDIA/series/huerfano_sin_video.srt',
-        suggestion: 'Keep in quarantine/sidecars/',
-        detail: 'Subtitle file has no matching video sibling.',
-        status: 'pending',
-      },
-      {
-        id: 'RES-104',
-        kind: 'ova',
-        untrustedAi: false,
-        path: 'NAS-MEDIA/anime/One Piece/One.Piece.Film.Red.OVA.mkv',
-        suggestion: 'One Piece / Specials / S00E15 — Film Red OVA',
-        detail: 'OVA/specials require manual season/special numbering.',
-        status: 'pending',
-      },
-    ],
+    viewMode: 'hub', // 'hub' | 'wizard'
+    activeTab: 'units', // 'units' | 'explorer' | 'jobs'
+    wizardStep: 'scan', // 'scan' | 'rules' | 'suggestions' | 'plan'
+    postAddUnit: null, // recently created unit for inline scan CTA
+    activeModal: null, // null | 'global-rules' | 'dup-config'
   };
 
-  function inferMeta(name) {
-    const low = String(name || '').toLowerCase();
-    if (low.endsWith('.flac'))
-      return { kind: 'audio', codec: 'FLAC', spec: 'Lossless', duration: '—' };
-    if (low.endsWith('.mp3'))
-      return { kind: 'audio', codec: 'MP3', spec: 'Lossy audio', duration: '—' };
-    if (low.endsWith('.m4a'))
-      return { kind: 'audio', codec: 'AAC/M4A', spec: 'Audio', duration: '—' };
-    if (low.endsWith('.srt') || low.endsWith('.ass') || low.endsWith('.nfo')) {
-      return {
-        kind: 'sidecar',
-        codec: low.split('.').pop().toUpperCase(),
-        spec: 'Sidecar',
-        duration: '—',
-      };
-    }
-    if (low.endsWith('.mkv') || low.endsWith('.mp4') || low.endsWith('.avi')) {
-      return { kind: 'video', codec: 'Video', spec: 'Container', duration: '—' };
-    }
-    return { kind: 'other', codec: '—', spec: '—', duration: '—' };
+  let units = [];
+  let globalRules = loadGlobalRules();
+  let dupConfig = loadDupConfig();
+  let ruleChain = loadRuleChain();
+  let flow = loadFlow();
+  let lastTestByUnit = Object.create(null);
+  let editingSuggestionId = null;
+  let configModalCleanup = null;
+
+  let scanState = {
+    selectedUnits: [],
+    selectedPaths: [],
+    scope: 'full',
+    subpath: '',
+    ffprobe: true,
+    mediainfo: true,
+    contentTypes: {
+      movies: true,
+      series: true,
+      anime: true,
+      docs: true,
+      audio: true,
+      games: true,
+    },
+    cronFreq: 'weekly', // 'manual' | 'daily' | 'weekly' | 'monthly'
+    cronHour: '03',
+    cronMin: '00',
+    cronDom: '1',
+    cronDays: ['1', '4'],
+  };
+
+  let explorerState = {
+    view: 'table', // 'table' | 'tree' | 'heatmap'
+    pathStack: [],
+    expanded: new Set(),
+    treeJumpOpen: false,
+    treeJumpExpanded: new Set(),
+    sortField: 'name',
+    sortDir: 'asc',
+    dirsFirst: true,
+    treePage: 1,
+    treePageSize: 25,
+  };
+
+  let quarantineState = {
+    moveUnlocked: false,
+    deleteUnlocked: false,
+  };
+
+  /* ---------------- Utility Helpers ---------------- */
+
+  function store() {
+    return window.MovieRecordCatalogStore;
   }
 
-  function normalizeNode(raw) {
-    if (!raw || typeof raw !== 'object') {
-      return { name: 'root', type: 'dir', size: 0, files: 0, children: [], meta: null };
-    }
-    const name = String(raw.name || raw.label || raw.path || 'root');
-    const childrenRaw = Array.isArray(raw.children)
-      ? raw.children
-      : Array.isArray(raw.folders)
-        ? raw.folders.concat(Array.isArray(raw.files) ? raw.files : [])
-        : null;
-    const isDir = raw.type === 'dir' || raw.type === 'folder' || Array.isArray(childrenRaw);
-    if (isDir) {
-      const children = (childrenRaw || []).map(normalizeNode);
-      let size = 0;
-      let files = 0;
-      children.forEach((c) => {
-        size += c.size;
-        files += c.files;
-      });
-      if (children.length === 0 && typeof raw.size === 'number') size = raw.size;
-      return { name, type: 'dir', size, files, children, meta: null };
-    }
-    const size = Math.max(0, Number(raw.size) || Number(raw.bytes) || 0);
-    const meta = raw.meta && typeof raw.meta === 'object' ? raw.meta : inferMeta(name);
-    return { name, type: 'file', size, files: 1, children: [], meta };
+  function fmtBytes(n) {
+    return store().formatBytes(n);
   }
 
-  function formatBytes(bytes) {
-    const n = Number(bytes) || 0;
-    const k = 1024;
-    if (n < k) return n + ' B';
-    if (n < k * k) return (n / k).toFixed(1) + ' KiB';
-    if (n < k * k * k) return (n / (k * k)).toFixed(2) + ' MiB';
-    if (n < k * k * k * k) return (n / (k * k * k)).toFixed(2) + ' GiB';
-    return (n / (k * k * k * k)).toFixed(2) + ' TiB';
+  function fmtGiBCapacity(gib) {
+    if (gib >= 1024) return (gib / 1024).toFixed(2) + ' TiB';
+    return gib + ' GiB';
   }
 
-  function formatGiB(gib) {
-    const n = Number(gib) || 0;
-    if (n >= 1024) return (n / 1024).toFixed(2) + ' TiB';
-    return Math.round(n) + ' GiB';
+  function l10n() {
+    const lang = window.MovieRecordShell.prefs.get().language;
+    return TXT[lang] || TXT.es;
   }
 
-  function getCurrentNode() {
-    let cur = state.rootTree;
-    for (const seg of state.pathStack) {
-      const next = cur.children.find((c) => c.type === 'dir' && c.name === seg);
-      if (!next) break;
-      cur = next;
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function pad2(v) {
+    return String(v).padStart(2, '0');
+  }
+
+  function activeOverrideCount() {
+    return Object.keys(flow.runOverrides || {}).length;
+  }
+
+  function sortCronDays(days) {
+    return (Array.isArray(days) ? days.slice() : []).sort(
+      (a, b) => CRON_DOW.indexOf(a) - CRON_DOW.indexOf(b),
+    );
+  }
+
+  function buildCronExpression() {
+    const mm = pad2(Number(scanState.cronMin) || 0);
+    const hh = pad2(Number(scanState.cronHour) || 0);
+    if (scanState.cronFreq === 'manual') return '— (manual)';
+    if (scanState.cronFreq === 'daily') return mm + ' ' + hh + ' * * *';
+    if (scanState.cronFreq === 'monthly') {
+      const dom = Math.max(1, Math.min(28, Number(scanState.cronDom) || 1));
+      return mm + ' ' + hh + ' ' + dom + ' * *';
     }
-    return cur;
+    const sorted = sortCronDays(scanState.cronDays);
+    const dow = sorted.length ? sorted.join(',') : '1';
+    return mm + ' ' + hh + ' * * ' + dow;
   }
 
-  function isExcluded(pathStr) {
-    const lower = pathStr.toLowerCase();
-    return state.rules.exclusions.some((pat) => {
-      const p = pat.trim().toLowerCase();
-      if (!p) return false;
-      if (p.startsWith('*.')) return lower.endsWith(p.slice(1));
-      return lower.includes(p);
-    });
+  function buildCronSummary(l) {
+    const hh = pad2(Number(scanState.cronHour) || 0);
+    const mm = pad2(Number(scanState.cronMin) || 0);
+    if (scanState.cronFreq === 'manual') return l.summaryManual;
+    if (scanState.cronFreq === 'daily') return l.summaryDaily(hh, mm);
+    if (scanState.cronFreq === 'monthly') {
+      const dom = Math.max(1, Math.min(28, Number(scanState.cronDom) || 1));
+      return l.summaryMonthly(dom, hh, mm);
+    }
+    const lang = window.MovieRecordShell.prefs.get().language;
+    const names = DAYS[lang] || DAYS.es;
+    const selected = sortCronDays(scanState.cronDays)
+      .map((d) => names[CRON_DOW.indexOf(d)] || d)
+      .filter(Boolean);
+    return l.summaryWeekly(selected.join(', ') || names[0], hh, mm);
   }
 
-  function buildCronInfo(l, lang) {
-    const s = state.scan.schedule;
-    const hh = String(s.hour).padStart(2, '0');
-    const mm = String(s.minute).padStart(2, '0');
-    const minN = String(Number(s.minute) || 0);
-    const hrN = String(Number(s.hour) || 0);
-    if (s.freq === 'manual') {
-      return { expr: 'MANUAL', summary: l.summaryManual };
+  function effectiveRule(key) {
+    if (Object.prototype.hasOwnProperty.call(flow.runOverrides, key)) {
+      return { value: flow.runOverrides[key], overridden: true };
     }
-    if (s.freq === 'daily') {
-      return { expr: minN + ' ' + hrN + ' * * *', summary: l.summaryDaily(hh, mm) };
-    }
-    if (s.freq === 'weekly') {
-      const selected = s.days.length ? s.days.slice().sort((a, b) => a - b) : [0];
-      const dowExpr = selected.map((d) => CRON_DOW[d] || '1').join(',');
-      const names = DAYS[lang] || DAYS.es;
-      const dayLabels = selected.map((d) => names[d]).join(', ');
-      return {
-        expr: minN + ' ' + hrN + ' * * ' + dowExpr,
-        summary: l.summaryWeekly(dayLabels, hh, mm),
-      };
-    }
-    const dom = String(Math.max(1, Math.min(28, Number(s.dayOfMonth) || 1)));
-    return {
-      expr: minN + ' ' + hrN + ' ' + dom + ' * *',
-      summary: l.summaryMonthly(dom, hh, mm),
-    };
+    return { value: globalRules[key], overridden: false };
   }
 
-  function buildPlanRows() {
-    const byWork = state.rules.layout === 'by-work';
-    const tags = state.rules.keepTechTags;
-    const es = state.rules.spanishTitles;
-    const rows = [
+  function setRunOverride(key, value) {
+    flow.runOverrides[key] = value;
+    saveFlow();
+  }
+
+  function resetRunOverride(key) {
+    delete flow.runOverrides[key];
+    saveFlow();
+  }
+
+  function syncUrl() {
+    try {
+      const url = new URL(window.location.href);
+      if (state.viewMode === 'wizard') {
+        url.searchParams.set('mode', 'wizard');
+        url.searchParams.set('step', state.wizardStep);
+        url.searchParams.delete('tab');
+      } else {
+        url.searchParams.delete('mode');
+        url.searchParams.set('step', state.activeTab);
+        url.searchParams.delete('tab');
+      }
+      window.history.replaceState({}, '', url.toString());
+    } catch (_e) {
+      // ignore
+    }
+  }
+
+  function openHubTab(tabId, main) {
+    state.viewMode = 'hub';
+    state.activeTab = HUB_TABS.includes(tabId) ? tabId : 'units';
+    syncUrl();
+    render(main);
+  }
+
+  function launchWizard(main, preselectUnitId, targetStep) {
+    if (preselectUnitId) {
+      const match = units.find((u) => u.id === preselectUnitId);
+      if (match && match.status === 'online') {
+        scanState.selectedUnits = [match.id];
+      }
+    } else if (!scanState.selectedUnits.length) {
+      scanState.selectedUnits = units.filter((u) => u.status === 'online').map((u) => u.id);
+    }
+    state.viewMode = 'wizard';
+    state.wizardStep = WIZARD_STEP_IDS.includes(targetStep) ? targetStep : 'scan';
+    state.postAddUnit = null;
+    syncUrl();
+    render(main);
+  }
+
+  function getWizardStepDefinitions(l) {
+    const rulesUnlocked = !!flow.completed.scan;
+    const suggestionsUnlocked = !!flow.completed.rules;
+    const planUnlocked = !!flow.completed.suggestions;
+
+    return [
       {
-        before: 'NAS-MEDIA/peliculas/La.Llegada.2016.2160p.HEVC.Dual.mkv',
-        after:
-          (byWork ? 'peliculas/La llegada (2016)/' : 'peliculas/') +
-          (es ? 'La llegada (2016)' : 'Arrival (2016)') +
-          (tags ? ' [2160p][HEVC][Dual]' : '') +
-          '.mkv',
-        rule: 'Release title + DUP-02 keep-both',
-        safety: state.duplicates[1].decision === 'quarantine' ? 'quarantine' : 'ready',
+        id: 'scan',
+        label: l.stepScan,
+        status: flow.completed.scan ? 'done' : 'active',
       },
       {
-        before: 'NAS-MEDIA/anime/One Piece/One.Piece.E1071.1080p.Dual.mkv',
-        after:
-          (byWork ? 'anime/One Piece/S01/' : 'anime/') +
-          'One Piece - E1071' +
-          (tags ? ' [1080p][Dual]' : '') +
-          '.mkv',
-        rule: 'Pinned alias: One Piece',
-        safety: 'ready',
+        id: 'rules',
+        label: l.stepRules,
+        status: flow.completed.rules ? 'done' : rulesUnlocked ? 'active' : 'blocked',
       },
       {
-        before: 'NAS-MEDIA/anime/Kimetsu no Yaiba/KNY.S03E01.2160p.HDR10.mkv',
-        after:
-          (byWork ? 'anime/Kimetsu no Yaiba/S03/' : 'anime/') +
-          'Kimetsu no Yaiba - S03E01' +
-          (tags ? ' [2160p][HDR10]' : '') +
-          '.mkv',
-        rule: 'Pinned alias: Kimetsu no Yaiba',
-        safety: 'ready',
+        id: 'suggestions',
+        label: l.stepSuggestions,
+        status: flow.completed.suggestions ? 'done' : suggestionsUnlocked ? 'active' : 'blocked',
       },
       {
-        before: 'AUDIO-FLAC/Joe Hisaishi/01 - One Summers Day.flac',
-        after:
-          state.rules.audioTemplate
-            .replace('{artist}', 'Joe Hisaishi')
-            .replace('{year}', '2001')
-            .replace('{album}', 'Spirited Away OST') + '01 - One Summers Day.flac',
-        rule: 'Audio folder template',
-        safety: 'ready',
-      },
-      {
-        before: 'NAS-MEDIA/peliculas/El.Viaje.de.Chihiro.2001.es.srt',
-        after:
-          state.rules.sidecars === 'leave'
-            ? '(unchanged in source)'
-            : state.rules.sidecars === 'review'
-              ? 'resolution-queue/El.Viaje.de.Chihiro.2001.es.srt'
-              : (byWork ? 'peliculas/El viaje de Chihiro (2001)/' : 'peliculas/') +
-                'El viaje de Chihiro (2001).es.srt',
-        rule: 'Sidecar policy: ' + state.rules.sidecars,
-        safety: state.rules.sidecars === 'review' ? 'blocked' : 'ready',
-      },
-      {
-        before: 'NAS-MEDIA/documentales/sample_preview.tmp',
-        after: '(skipped — excluded)',
-        rule: 'Exclusion rule',
-        safety: 'excluded',
-      },
-      {
-        before: 'NAS-MEDIA/series/Archivo.Misterio.S01E01.1080p.mkv',
-        after:
-          state.queue[0].status === 'approved'
-            ? 'series/Archivo del Misterio (2024)/S01E01.mkv'
-            : '(blocked awaiting human review)',
-        rule: 'RES-101 · Untrusted AI',
-        safety: state.queue[0].status === 'approved' ? 'ready' : 'blocked',
-      },
-      {
-        before: 'NAS-MEDIA/series/huerfano_sin_video.srt',
-        after:
-          state.queue[2].status === 'approved'
-            ? 'quarantine/sidecars/huerfano_sin_video.srt'
-            : '(blocked orphan sidecar)',
-        rule: 'RES-103 · Orphan sidecar',
-        safety: state.queue[2].status === 'approved' ? 'quarantine' : 'blocked',
+        id: 'plan',
+        label: l.stepPlan,
+        status: flow.completed.plan ? 'done' : planUnlocked ? 'active' : 'blocked',
       },
     ];
-    rows.forEach((r) => {
-      if (isExcluded(r.before)) r.safety = 'excluded';
+  }
+
+  function isWizardStepUnlocked(stepId, l) {
+    if (flow.demoFreeJump) return true;
+    const match = getWizardStepDefinitions(l).find((d) => d.id === stepId);
+    return !!match && match.status !== 'blocked';
+  }
+
+  function navigateWizardStep(stepId, main) {
+    state.wizardStep = WIZARD_STEP_IDS.includes(stepId) ? stepId : 'scan';
+    syncUrl();
+    render(main);
+  }
+
+  function buildWizardFooter(l, main, opts) {
+    const o = opts || {};
+    const nav = el('div', 'mr-st-step-nav');
+    const idx = WIZARD_STEP_IDS.indexOf(state.wizardStep);
+
+    const prevBtn = el('button', 'btn btn-sm btn-outline-secondary', l.prevStep);
+    prevBtn.type = 'button';
+    prevBtn.disabled = idx <= 0;
+    prevBtn.addEventListener('click', () => {
+      if (idx > 0) navigateWizardStep(WIZARD_STEP_IDS[idx - 1], main);
     });
-    return rows;
-  }
+    nav.appendChild(prevBtn);
 
-  async function tryRuntimeFetch(main) {
-    try {
-      const res = await fetch('/movierecord/tests/mockdata-filesystem.json', { cache: 'no-store' });
-      if (!res.ok) return false;
-      const json = await res.json();
-      state.rootTree = normalizeNode(
-        Array.isArray(json) ? { name: 'mockdata', children: json } : json,
+    if (o.nextLabel || idx < WIZARD_STEP_IDS.length - 1) {
+      const nextBtn = el(
+        'button',
+        'btn btn-sm ' + (o.nextClass || 'btn-primary'),
+        o.nextLabel || l.nextStep,
       );
-      state.sourceMode = 'fetch';
-      state.pathStack = [];
-      state.expandedPaths = new Set([state.rootTree.name]);
-      render(main);
-      return true;
-    } catch (_e) {
-      return false;
+      nextBtn.type = 'button';
+      if (o.nextDisabled) nextBtn.disabled = true;
+      nextBtn.addEventListener('click', () => {
+        if (typeof o.onNext === 'function') {
+          o.onNext();
+        } else if (idx < WIZARD_STEP_IDS.length - 1) {
+          flow.completed[state.wizardStep] = true;
+          saveFlow();
+          navigateWizardStep(WIZARD_STEP_IDS[idx + 1], main);
+        }
+      });
+      nav.appendChild(nextBtn);
     }
+
+    return nav;
   }
 
-  function safetyPill(safety, l) {
-    const span = document.createElement('span');
-    if (safety === 'ready') {
-      span.className = 'mr-st-pill mr-st-pill--ok';
-      span.textContent = l.safeReady;
-    } else if (safety === 'quarantine') {
-      span.className = 'mr-st-pill mr-st-pill--warn';
-      span.textContent = l.safeQuarantine;
-    } else if (safety === 'excluded') {
-      span.className = 'mr-st-pill';
-      span.textContent = l.safeExcluded;
-    } else {
-      span.className = 'mr-st-pill mr-st-pill--error';
-      span.textContent = l.safeBlocked;
-    }
-    return span;
+  /* ---------------- Shared Chip Editor Helper ---------------- */
+
+  function makeChipBox(title, placeholder, items, badgeEl, onChange) {
+    const box = el('div', 'mr-st-rule-box');
+    const bh = el('div', 'mr-st-rule-box__head');
+    bh.appendChild(el('h3', 'mr-st-rule-box__title', title));
+    if (badgeEl) bh.appendChild(badgeEl);
+    box.appendChild(bh);
+
+    const chips = el('div', 'mr-st-chips');
+    const list = Array.isArray(items) ? items : [];
+    list.forEach((val) => {
+      const chip = el('span', 'mr-st-chip');
+      chip.appendChild(document.createTextNode(val));
+      const rm = el('button', '', '×');
+      rm.type = 'button';
+      rm.setAttribute('aria-label', 'Remove ' + val);
+      rm.addEventListener('click', () => {
+        onChange(list.filter((x) => x !== val));
+      });
+      chip.appendChild(rm);
+      chips.appendChild(chip);
+    });
+    box.appendChild(chips);
+
+    const addRow = el('div', 'd-flex gap-1');
+    const inp = el('input', 'form-control form-control-sm mr-mono');
+    inp.type = 'text';
+    inp.placeholder = placeholder;
+    const ab = el('button', 'btn btn-sm btn-outline-primary', l10n().add);
+    ab.type = 'button';
+    const commit = () => {
+      const v = inp.value.trim();
+      if (!v || list.includes(v)) return;
+      onChange(list.concat([v]));
+    };
+    ab.addEventListener('click', commit);
+    inp.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        commit();
+      }
+    });
+    addRow.append(inp, ab);
+    box.appendChild(addRow);
+    return box;
   }
 
-  /* ---------- Tab 1: Units / Drives ---------- */
-  function openRegisterUnitModal(l, main) {
-    const close = () => {
-      const b = document.getElementById('mr-st-unit-backdrop');
-      const m = document.getElementById('mr-st-unit-modal');
-      if (b) b.remove();
-      if (m) m.remove();
-      document.removeEventListener('keydown', onKey);
-    };
-    const onKey = (ev) => {
-      if (ev.key === 'Escape') close();
-    };
-    close();
+  /* ---------------- Unit CRUD Modal ---------------- */
 
-    const backdrop = document.createElement('div');
+  function openUnitModal(existingUnit, main) {
+    closeUnitModal();
+    const l = l10n();
+    const isEdit = !!existingUnit;
+
+    const backdrop = el('div', 'mr-st-modal-backdrop');
     backdrop.id = 'mr-st-unit-backdrop';
-    backdrop.className = 'mr-st-modal-backdrop';
-    backdrop.addEventListener('click', close);
-
-    const modal = document.createElement('div');
+    const modal = el('div', 'mr-st-modal');
     modal.id = 'mr-st-unit-modal';
-    modal.className = 'mr-st-modal';
     modal.setAttribute('role', 'dialog');
     modal.setAttribute('aria-modal', 'true');
-    modal.setAttribute('aria-label', l.modalTitle);
+    modal.setAttribute('aria-label', isEdit ? l.modalEditTitle : l.modalAddTitle);
 
-    const head = document.createElement('div');
-    head.className = 'mr-st-modal__head';
-    const title = document.createElement('h3');
-    title.className = 'mr-st-modal__title';
-    title.textContent = l.modalTitle;
-    const xBtn = document.createElement('button');
+    const head = el('div', 'mr-st-modal__head');
+    head.appendChild(el('h3', 'mr-st-modal__title', isEdit ? l.modalEditTitle : l.modalAddTitle));
+    const xBtn = el('button', 'btn btn-sm btn-outline-secondary', '✕');
     xBtn.type = 'button';
-    xBtn.className = 'btn btn-sm btn-outline-secondary';
-    xBtn.textContent = '✕';
-    xBtn.addEventListener('click', close);
-    head.append(title, xBtn);
+    xBtn.setAttribute('aria-label', l.cancel);
+    head.appendChild(xBtn);
+    modal.appendChild(head);
 
-    const form = document.createElement('form');
-    form.className = 'mr-st-form-grid';
+    const form = el('form', 'mr-st-form-grid');
 
-    const makeField = (labelText, el) => {
-      const wrap = document.createElement('label');
-      wrap.className = 'd-grid gap-1 small';
-      const span = document.createElement('span');
-      span.className = 'text-body-secondary';
-      span.textContent = labelText;
-      wrap.append(span, el);
+    const makeField = (labelText, inputEl) => {
+      const wrap = el('div');
+      wrap.append(el('label', 'form-label small mb-1', labelText), inputEl);
       return wrap;
     };
 
-    const nameInp = document.createElement('input');
-    nameInp.type = 'text';
-    nameInp.className = 'form-control form-control-sm';
-    nameInp.placeholder = 'NAS-ARCHIVE-2';
-    nameInp.required = true;
+    const nameIn = el('input', 'form-control form-control-sm');
+    nameIn.type = 'text';
+    nameIn.required = true;
+    nameIn.placeholder = 'NAS-MEDIA';
+    nameIn.value = isEdit ? existingUnit.name : '';
 
-    const kindSel = document.createElement('select');
-    kindSel.className = 'form-select form-select-sm';
-    ['local/SMB', 'local', 'usb', 'nfs'].forEach((k) => {
-      const o = document.createElement('option');
-      o.value = k;
-      o.textContent = k;
-      kindSel.appendChild(o);
+    const typeSel = el('select', 'form-select form-select-sm');
+    [
+      ['local', l.typeLocal],
+      ['usb', l.typeUsb],
+      ['unc', l.typeUnc],
+    ].forEach(([val, txt]) => {
+      const opt = el('option', '', txt);
+      opt.value = val;
+      if ((isEdit ? existingUnit.type : 'local') === val) opt.selected = true;
+      typeSel.appendChild(opt);
     });
 
-    const pathInp = document.createElement('input');
-    pathInp.type = 'text';
-    pathInp.className = 'form-control form-control-sm mr-mono';
-    pathInp.placeholder = '/mnt/archive (synthetic placeholder)';
+    const pathIn = el('input', 'form-control form-control-sm mr-mono');
+    pathIn.type = 'text';
+    pathIn.required = true;
+    pathIn.placeholder = '//nas/media or S:\\media';
+    pathIn.value = isEdit ? existingUnit.path : '';
 
-    const accessSel = document.createElement('select');
-    accessSel.className = 'form-select form-select-sm';
+    const accessSel = el('select', 'form-select form-select-sm');
     [
       ['ro', l.accessRo],
       ['rw', l.accessRw],
-    ].forEach(([v, txt]) => {
-      const o = document.createElement('option');
-      o.value = v;
-      o.textContent = txt;
-      accessSel.appendChild(o);
+    ].forEach(([val, txt]) => {
+      const opt = el('option', '', txt);
+      opt.value = val;
+      if ((isEdit ? existingUnit.access : 'ro') === val) opt.selected = true;
+      accessSel.appendChild(opt);
     });
 
-    const focusSel = document.createElement('select');
-    focusSel.className = 'form-select form-select-sm';
+    const statusSel = el('select', 'form-select form-select-sm');
     [
-      ['mixed', l.focusMixed],
-      ['video', l.focusVideo],
-      ['audio', l.focusAudio],
-    ].forEach(([v, txt]) => {
-      const o = document.createElement('option');
-      o.value = v;
-      o.textContent = txt;
-      focusSel.appendChild(o);
+      ['online', l.statusOnline],
+      ['offline', l.statusOffline],
+    ].forEach(([val, txt]) => {
+      const opt = el('option', '', txt);
+      opt.value = val;
+      if ((isEdit ? existingUnit.status : 'online') === val) opt.selected = true;
+      statusSel.appendChild(opt);
     });
 
-    const totalInp = document.createElement('input');
-    totalInp.type = 'number';
-    totalInp.min = '10';
-    totalInp.max = '65536';
-    totalInp.value = '2048';
-    totalInp.className = 'form-control form-control-sm';
+    const totalIn = el('input', 'form-control form-control-sm mr-mono');
+    totalIn.type = 'number';
+    totalIn.min = '0';
+    totalIn.placeholder = '4096';
+    totalIn.value = isEdit && existingUnit.totalGiB !== null ? String(existingUnit.totalGiB) : '';
 
-    const foot = document.createElement('div');
-    foot.className = 'd-flex justify-content-end gap-2 mt-2';
-    const cancelBtn = document.createElement('button');
+    const usedIn = el('input', 'form-control form-control-sm mr-mono');
+    usedIn.type = 'number';
+    usedIn.min = '0';
+    usedIn.placeholder = '0';
+    usedIn.value = isEdit ? String(existingUnit.usedGiB || 0) : '0';
+
+    form.appendChild(makeField(l.fName, nameIn));
+    const r1 = el('div', 'mr-st-form-row');
+    r1.append(makeField(l.fType, typeSel), makeField(l.fStatus, statusSel));
+    form.appendChild(r1);
+    form.appendChild(makeField(l.fPath, pathIn));
+    const r2 = el('div', 'mr-st-form-row');
+    r2.appendChild(makeField(l.fAccess, accessSel));
+    form.appendChild(r2);
+    const r3 = el('div', 'mr-st-form-row');
+    r3.append(makeField(l.fTotal, totalIn), makeField(l.fUsed, usedIn));
+    form.appendChild(r3);
+
+    const actions = el('div', 'd-flex justify-content-end gap-2 pt-2');
+    const cancelBtn = el('button', 'btn btn-sm btn-outline-secondary', l.cancel);
     cancelBtn.type = 'button';
-    cancelBtn.className = 'btn btn-sm btn-outline-secondary';
-    cancelBtn.textContent = l.cancel;
-    cancelBtn.addEventListener('click', close);
-    const saveBtn = document.createElement('button');
+    const saveBtn = el('button', 'btn btn-sm btn-primary', l.save);
     saveBtn.type = 'submit';
-    saveBtn.className = 'btn btn-sm btn-primary';
-    saveBtn.textContent = l.saveUnit;
-    foot.append(cancelBtn, saveBtn);
+    actions.append(cancelBtn, saveBtn);
+    form.appendChild(actions);
 
-    form.append(
-      makeField(l.fName, nameInp),
-      makeField(l.fKind, kindSel),
-      makeField(l.fPath, pathInp),
-      makeField(l.fAccess, accessSel),
-      makeField(l.fFocus, focusSel),
-      makeField(l.fTotal, totalInp),
-      foot,
-    );
+    const onKey = (ev) => {
+      if (ev.key === 'Escape') cleanup();
+    };
+    const cleanup = () => {
+      document.removeEventListener('keydown', onKey);
+      closeUnitModal();
+    };
+
+    xBtn.addEventListener('click', cleanup);
+    cancelBtn.addEventListener('click', cleanup);
+    backdrop.addEventListener('click', cleanup);
+    document.addEventListener('keydown', onKey);
 
     form.addEventListener('submit', (ev) => {
       ev.preventDefault();
-      const rawName = nameInp.value.trim();
-      if (!rawName) {
+      const name = nameIn.value.trim();
+      const path = pathIn.value.trim();
+      if (!name || !path) {
         window.MovieRecordShell.toast(l.unitInvalid, 'warn');
         return;
       }
-      const id = rawName.toUpperCase().replace(/[^A-Z0-9_-]+/g, '-');
-      const totalGiB = Math.max(10, Number(totalInp.value) || 1024);
-      const unit = {
-        id,
-        name: rawName,
-        kind: kindSel.value,
-        path: pathInp.value.trim() || '/mnt/' + id.toLowerCase() + ' (synthetic placeholder)',
+      const nextTotal = totalIn.value.trim() === '' ? null : Number(totalIn.value);
+      const nextUnit = normalizeUnit({
+        id: isEdit
+          ? existingUnit.id
+          : name.toUpperCase().replace(/[^A-Z0-9_-]/g, '-') +
+            '-' +
+            Math.floor(Math.random() * 900 + 100),
+        name,
+        type: typeSel.value,
+        path,
         access: accessSel.value,
-        usedGiB: 0,
-        totalGiB,
-        mediaFocus: focusSel.value,
-        status: 'online',
-        lastScan: '—',
-      };
-      state.units.push(unit);
-      writeUnits(state.units);
-      window.MovieRecordShell.toast(l.unitAdded + rawName, '');
-      close();
+        status: statusSel.value,
+        totalGiB: nextTotal,
+        usedGiB: Number(usedIn.value) || 0,
+        fileCount: isEdit ? existingUnit.fileCount : 0,
+      });
+
+      const list = units.slice();
+      if (isEdit) {
+        const idx = list.findIndex((u) => u.id === existingUnit.id);
+        if (idx !== -1) list[idx] = nextUnit;
+      } else {
+        list.push(nextUnit);
+        state.postAddUnit = nextUnit;
+        state.viewMode = 'hub';
+        state.activeTab = 'units';
+      }
+      saveUnits(list);
+      if (nextUnit.status === 'online' && !scanState.selectedUnits.includes(nextUnit.id)) {
+        scanState.selectedUnits.push(nextUnit.id);
+      }
+      window.MovieRecordShell.toast(l.unitSaved + nextUnit.name, '');
+      cleanup();
+      syncUrl();
       render(main);
     });
 
-    modal.append(head, form);
+    modal.appendChild(form);
     document.body.append(backdrop, modal);
-    document.addEventListener('keydown', onKey);
-    nameInp.focus();
+    nameIn.focus();
   }
 
-  function renderUnits(container, l, main) {
-    const head = document.createElement('div');
-    head.className = 'mr-st-card__head';
-    const info = document.createElement('div');
-    const h = document.createElement('h2');
-    h.className = 'mr-st-card__title';
-    h.textContent = l.unitsTitle;
-    const p = document.createElement('p');
-    p.className = 'small text-body-secondary mb-0';
-    p.textContent = l.unitsSub;
-    info.append(h, p);
+  function closeUnitModal() {
+    const b = document.getElementById('mr-st-unit-backdrop');
+    const m = document.getElementById('mr-st-unit-modal');
+    if (b) b.remove();
+    if (m) m.remove();
+  }
 
-    const addBtn = document.createElement('button');
+  /* ---------------- V6: Config Modals (Global Rules & Duplicate Detection) ---------------- */
+
+  function closeConfigModal() {
+    if (typeof configModalCleanup === 'function') {
+      const fn = configModalCleanup;
+      configModalCleanup = null;
+      fn();
+      return;
+    }
+    const b = document.getElementById('mr-st-cfg-backdrop');
+    const m = document.getElementById('mr-st-cfg-modal');
+    if (b) b.remove();
+    if (m) m.remove();
+    state.activeModal = null;
+  }
+
+  function refreshConfigModal(main) {
+    if (!state.activeModal) return;
+    const modal = document.getElementById('mr-st-cfg-modal');
+    const body = document.getElementById('mr-st-cfg-body');
+    const titleEl = document.getElementById('mr-st-cfg-modal-title');
+    if (!modal || !body) return;
+    const l = l10n();
+    if (titleEl) {
+      titleEl.textContent = state.activeModal === 'dup-config' ? l.dupCfgTitle : l.globalRulesTitle;
+    }
+    body.textContent = '';
+    body.appendChild(
+      state.activeModal === 'dup-config'
+        ? renderDupConfigTab(l, main)
+        : renderGlobalRulesTab(l, main),
+    );
+  }
+
+  function openConfigModal(kind, main) {
+    const prevFocus = document.activeElement;
+    closeConfigModal();
+    state.activeModal = kind === 'dup-config' ? 'dup-config' : 'global-rules';
+    const l = l10n();
+
+    const backdrop = el('div', 'mr-st-modal-backdrop');
+    backdrop.id = 'mr-st-cfg-backdrop';
+    const modal = el('div', 'mr-st-modal mr-st-modal--wide');
+    modal.id = 'mr-st-cfg-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'mr-st-cfg-modal-title');
+
+    const head = el('div', 'mr-st-modal__head');
+    const title = el(
+      'h2',
+      'mr-st-modal__title',
+      state.activeModal === 'dup-config' ? l.dupCfgTitle : l.globalRulesTitle,
+    );
+    title.id = 'mr-st-cfg-modal-title';
+    const closeBtn = el('button', 'btn btn-sm btn-outline-secondary', '×');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', l.close);
+    head.append(title, closeBtn);
+
+    const body = el('div', 'mr-st-modal__body');
+    body.id = 'mr-st-cfg-body';
+    body.appendChild(
+      state.activeModal === 'dup-config'
+        ? renderDupConfigTab(l, main)
+        : renderGlobalRulesTab(l, main),
+    );
+
+    const foot = el('div', 'd-flex justify-content-end gap-2 pt-2 border-top');
+    const doneBtn = el('button', 'btn btn-sm btn-outline-secondary', l.close);
+    doneBtn.type = 'button';
+    foot.appendChild(doneBtn);
+
+    function onKey(ev) {
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        cleanup();
+      }
+    }
+
+    function cleanup() {
+      document.removeEventListener('keydown', onKey);
+      backdrop.remove();
+      modal.remove();
+      state.activeModal = null;
+      configModalCleanup = null;
+      if (prevFocus && typeof prevFocus.focus === 'function') {
+        try {
+          prevFocus.focus();
+        } catch (_e) {
+          // ignore
+        }
+      }
+    }
+
+    configModalCleanup = cleanup;
+    backdrop.addEventListener('click', cleanup);
+    closeBtn.addEventListener('click', cleanup);
+    doneBtn.addEventListener('click', cleanup);
+    document.addEventListener('keydown', onKey);
+
+    modal.append(head, body, foot);
+    document.body.append(backdrop, modal);
+    closeBtn.focus();
+  }
+
+  /* ---------------- V6: Ordered Stackable Rules Chain Editor ---------------- */
+
+  function renderRuleChainEditor(l, main) {
+    const box = el('div', 'mr-st-rule-box mt-2');
+    const head = el('div', 'mr-st-rule-box__head');
+    const hLeft = el('div');
+    hLeft.append(el('h3', 'mr-st-rule-box__title', l.ruleChainTitle));
+    hLeft.append(el('p', 'small text-body-secondary mb-0', l.ruleChainSub));
+    head.append(hLeft, el('span', 'mr-st-pill mr-st-pill--info', l.ruleChainDetNote));
+    box.appendChild(head);
+
+    const list = el('div', 'mr-st-rule-chain');
+    if (!ruleChain.length) {
+      list.appendChild(el('p', 'small text-body-secondary mb-0', l.ruleChainEmpty));
+    } else {
+      ruleChain.forEach((rule, idx) => {
+        const item = el(
+          'div',
+          'mr-st-rule-chain-item' + (rule.enabled ? '' : ' mr-st-rule-chain-item--disabled'),
+        );
+        const itemHead = el('div', 'mr-st-rule-chain-item__head');
+        const left = el('div', 'd-flex flex-wrap align-items-center gap-2');
+
+        const toggle = el('input', 'form-check-input mt-0');
+        toggle.type = 'checkbox';
+        toggle.checked = !!rule.enabled;
+        toggle.setAttribute('aria-label', rule.label);
+        toggle.addEventListener('change', () => {
+          const next = ruleChain.slice();
+          next[idx] = Object.assign({}, rule, { enabled: toggle.checked });
+          saveRuleChain(next);
+          render(main);
+        });
+
+        const orderPill = el('span', 'mr-st-pill', '#' + (idx + 1));
+        const typeLabel = (l.ruleChainTypes && l.ruleChainTypes[rule.type]) || rule.type;
+        const typePill = el('span', 'mr-st-pill mr-st-pill--info', typeLabel);
+        left.append(toggle, orderPill, el('strong', 'small', rule.label), typePill);
+
+        if (rule.type === 'METADATA_ENRICHMENT') {
+          left.appendChild(
+            el('span', 'mr-st-pill mr-st-pill--untrusted', l.ruleChainUntrustedBadge),
+          );
+        }
+
+        const acts = el('div', 'mr-st-rule-chain-item__actions');
+        const upBtn = el('button', 'btn btn-sm btn-outline-secondary py-0 px-2', '↑');
+        upBtn.type = 'button';
+        upBtn.title = l.ruleChainMoveUp;
+        upBtn.setAttribute('aria-label', l.ruleChainMoveUp);
+        upBtn.disabled = idx === 0;
+        upBtn.addEventListener('click', () => {
+          if (idx === 0) return;
+          const next = ruleChain.slice();
+          const tmp = next[idx - 1];
+          next[idx - 1] = next[idx];
+          next[idx] = tmp;
+          saveRuleChain(next);
+          render(main);
+        });
+
+        const downBtn = el('button', 'btn btn-sm btn-outline-secondary py-0 px-2', '↓');
+        downBtn.type = 'button';
+        downBtn.title = l.ruleChainMoveDown;
+        downBtn.setAttribute('aria-label', l.ruleChainMoveDown);
+        downBtn.disabled = idx === ruleChain.length - 1;
+        downBtn.addEventListener('click', () => {
+          if (idx >= nextLimit()) return;
+          const next = ruleChain.slice();
+          const tmp = next[idx + 1];
+          next[idx + 1] = next[idx];
+          next[idx] = tmp;
+          saveRuleChain(next);
+          render(main);
+        });
+
+        function nextLimit() {
+          return ruleChain.length - 1;
+        }
+
+        const delBtn = el('button', 'btn btn-sm btn-outline-danger py-0 px-2', l.ruleChainDelete);
+        delBtn.type = 'button';
+        delBtn.addEventListener('click', () => {
+          const next = ruleChain.filter((_, i) => i !== idx);
+          saveRuleChain(next);
+          render(main);
+        });
+
+        acts.append(upBtn, downBtn, delBtn);
+        itemHead.append(left, acts);
+        item.appendChild(itemHead);
+
+        if (rule.params) {
+          item.appendChild(el('div', 'mr-mono small text-body-secondary', rule.params));
+        }
+
+        list.appendChild(item);
+      });
+    }
+    box.appendChild(list);
+
+    // Add new rule row
+    const addRow = el('div', 'mr-st-rule-chain-add pt-2 border-top');
+    const typeSel = el('select', 'form-select form-select-sm');
+    typeSel.style.maxWidth = '240px';
+    RULE_CHAIN_TYPES.forEach((t) => {
+      const o = el('option', '', (l.ruleChainTypes && l.ruleChainTypes[t]) || t);
+      o.value = t;
+      typeSel.appendChild(o);
+    });
+    const labelIn = el('input', 'form-control form-control-sm');
+    labelIn.type = 'text';
+    labelIn.placeholder = l.ruleChainLabelPh;
+    labelIn.style.maxWidth = '220px';
+
+    const paramsIn = el('input', 'form-control form-control-sm mr-mono');
+    paramsIn.type = 'text';
+    paramsIn.placeholder = l.ruleChainParamsPh;
+    paramsIn.style.maxWidth = '240px';
+
+    const addBtn = el('button', 'btn btn-sm btn-outline-primary', l.ruleChainAdd);
     addBtn.type = 'button';
-    addBtn.className = 'btn btn-sm btn-primary';
-    addBtn.textContent = l.registerUnit;
-    addBtn.addEventListener('click', () => openRegisterUnitModal(l, main));
-    head.append(info, addBtn);
-    container.appendChild(head);
+    addBtn.addEventListener('click', () => {
+      const type = typeSel.value;
+      const defaultLbl = (l.ruleChainTypes && l.ruleChainTypes[type]) || type;
+      const next = ruleChain.slice();
+      next.push({
+        id: 'rc-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        type,
+        label: labelIn.value.trim() || defaultLbl,
+        enabled: true,
+        params: paramsIn.value.trim(),
+      });
+      saveRuleChain(next);
+      window.MovieRecordShell.toast(l.savedNotice, '');
+      render(main);
+    });
 
-    const grid = document.createElement('div');
-    grid.className = 'mr-st-units-grid';
+    addRow.append(typeSel, labelIn, paramsIn, addBtn);
+    box.appendChild(addRow);
+    return box;
+  }
 
-    state.units.forEach((u) => {
-      const card = document.createElement('div');
-      card.className =
-        'mr-st-unit-card' + (u.status === 'offline' ? ' mr-st-unit-card--offline' : '');
+  /* ---------------- Hub Tab 1: Units & Summary ---------------- */
 
-      const ch = document.createElement('div');
-      ch.className = 'mr-st-unit-card__head';
-      const nameEl = document.createElement('span');
-      nameEl.className = 'mr-st-unit-card__name';
-      nameEl.textContent = u.name;
-      const stPill = document.createElement('span');
-      stPill.className =
-        'mr-st-pill ' + (u.status === 'online' ? 'mr-st-pill--ok' : 'mr-st-pill--error');
-      stPill.textContent = u.status === 'online' ? l.statusOnline : l.statusOffline;
-      ch.append(nameEl, stPill);
+  function renderUnitsTab(l, main) {
+    const card = el('section', 'mr-st-card');
 
-      const pathEl = document.createElement('div');
-      pathEl.className = 'mr-st-unit-card__path';
-      pathEl.textContent = u.path;
+    // KPI Ribbon
+    const onlineCount = units.filter((u) => u.status === 'online').length;
+    const offlineCount = units.length - onlineCount;
+    const totalCapGiB = units.reduce((acc, u) => acc + (u.totalGiB || 0), 0);
+    const unknownCount = units.filter((u) => u.totalGiB === null).length;
+    const pendingSug = flow.suggestions.filter((s) => s.status === 'pending').length;
+    const pendingDup = flow.duplicates.filter((d) => d.resolution === 'pending').length;
 
-      const meta = document.createElement('div');
-      meta.className = 'mr-st-unit-meta';
-      const kindPill = document.createElement('span');
-      kindPill.className = 'mr-st-pill mr-st-pill--info';
-      kindPill.textContent = u.kind;
-      const accessPill = document.createElement('span');
-      accessPill.className = 'mr-st-pill';
-      accessPill.textContent = u.access === 'rw' ? l.accessRw : l.accessRo;
-      const focusPill = document.createElement('span');
-      focusPill.className = 'mr-st-pill ' + (u.mediaFocus === 'audio' ? 'mr-st-pill--warn' : '');
-      focusPill.textContent =
-        u.mediaFocus === 'audio'
-          ? l.focusAudio
-          : u.mediaFocus === 'video'
-            ? l.focusVideo
-            : l.focusMixed;
-      meta.append(kindPill, accessPill, focusPill);
+    const kpiRibbon = el('div', 'mr-st-kpi-ribbon');
+    const addKpi = (label, value, meta) => {
+      const k = el('div', 'mr-st-kpi');
+      k.append(el('span', 'mr-st-kpi__label', label), el('span', 'mr-st-kpi__value', value));
+      if (meta) k.appendChild(el('span', 'mr-st-kpi__meta', meta));
+      kpiRibbon.appendChild(k);
+    };
+    addKpi(l.kpiUnits, String(units.length), unknownCount ? l.kpiUnknownHint(unknownCount) : null);
+    addKpi(l.kpiOnlineOffline, onlineCount + ' / ' + offlineCount);
+    addKpi(l.kpiCapacity, fmtGiBCapacity(totalCapGiB));
+    addKpi(l.kpiPending, String(pendingSug + pendingDup), l.kpiPendingHint(pendingSug, pendingDup));
+    card.appendChild(kpiRibbon);
 
-      const pct = Math.max(
-        0,
-        Math.min(
-          100,
-          Math.round(((Number(u.usedGiB) || 0) / Math.max(1, Number(u.totalGiB) || 1)) * 100),
+    const head = el('div', 'mr-st-card__head');
+    const hLeft = el('div');
+    hLeft.append(el('h2', 'mr-st-card__title', l.unitsTitle));
+    hLeft.append(el('p', 'small text-body-secondary mb-0', l.unitsSub));
+    const hRight = el('div', 'd-flex flex-wrap gap-2');
+    const addBtn = el('button', 'btn btn-sm btn-outline-primary', l.addUnit);
+    addBtn.type = 'button';
+    addBtn.addEventListener('click', () => openUnitModal(null, main));
+    const wizBtn = el('button', 'btn btn-sm btn-primary', l.launchWizardShort);
+    wizBtn.type = 'button';
+    wizBtn.addEventListener('click', () => launchWizard(main, null, 'scan'));
+    hRight.append(addBtn, wizBtn);
+    head.append(hLeft, hRight);
+    card.appendChild(head);
+
+    const grid = el('div', 'mr-st-units-grid');
+    units.forEach((u) => {
+      const item = el(
+        'article',
+        'mr-st-unit-card' + (u.status === 'offline' ? ' mr-st-unit-card--offline' : ''),
+      );
+      const openUnitInExplorer = () => {
+        const tree = store().getTree();
+        const kids = (tree && tree.children) || [];
+        const normDrive = String(u.id || u.path || '')
+          .replace(/\\/g, '/')
+          .match(/^([A-Za-z]:|\/\/[^/]+\/[^/]+)/);
+        const key = normDrive ? normDrive[1].toUpperCase() : String(u.id || '');
+        const match =
+          kids.find((c) => c.name.toUpperCase() === key) ||
+          kids.find((c) => c.name.toUpperCase() === String(u.id || '').toUpperCase());
+        explorerState.pathStack = match ? [match.name] : [];
+        explorerState.treeJumpOpen = false;
+        openHubTab('explorer', main);
+      };
+      item.addEventListener('click', (ev) => {
+        if (ev.target && ev.target.closest('button, a, input, select')) return;
+        openUnitInExplorer();
+      });
+      const uHead = el('div', 'mr-st-unit-card__head');
+      uHead.appendChild(el('span', 'mr-st-unit-card__name', u.name));
+      uHead.appendChild(
+        el(
+          'span',
+          'mr-st-pill ' + (u.status === 'online' ? 'mr-st-pill--ok' : 'mr-st-pill--error'),
+          u.status === 'online' ? l.statusOnline : l.statusOffline,
         ),
       );
-      const qLbl = document.createElement('div');
-      qLbl.className = 'mr-st-quota-label';
-      const qLeft = document.createElement('span');
-      qLeft.textContent = formatGiB(u.usedGiB) + ' / ' + formatGiB(u.totalGiB);
-      const qRight = document.createElement('span');
-      qRight.textContent = pct + '%';
-      qLbl.append(qLeft, qRight);
-
-      const track = document.createElement('div');
-      track.className = 'mr-st-quota-track';
-      const fill = document.createElement('div');
-      fill.className =
-        'mr-st-quota-fill' +
-        (u.status === 'offline'
-          ? ' mr-st-quota-fill--offline'
-          : pct >= 80
-            ? ' mr-st-quota-fill--high'
-            : '');
-      fill.style.width = pct + '%';
-      track.appendChild(fill);
-
-      const foot = document.createElement('div');
-      foot.className = 'small text-body-secondary mr-mono';
-      foot.textContent = l.lastScanLbl + ' ' + (u.lastScan || '—');
-
-      card.append(ch, pathEl, meta, qLbl, track, foot);
-      grid.appendChild(card);
-    });
-
-    container.appendChild(grid);
-  }
-
-  /* ---------- Tab 2: Scan & Visual CRON Scheduler ---------- */
-  function renderScan(container, l, lang, main) {
-    const shell = window.MovieRecordShell;
-    const head = document.createElement('div');
-    head.className = 'mr-st-card__head';
-    const info = document.createElement('div');
-    const h = document.createElement('h2');
-    h.className = 'mr-st-card__title';
-    h.textContent = l.scanTitle;
-    const p = document.createElement('p');
-    p.className = 'small text-body-secondary mb-0';
-    p.textContent = l.scanSub;
-    info.append(h, p);
-
-    const launchBtn = document.createElement('button');
-    launchBtn.type = 'button';
-    launchBtn.className = 'btn btn-primary';
-    launchBtn.textContent = l.launchScan;
-    launchBtn.addEventListener('click', () => {
-      const selected = state.scan.selectedUnits.slice();
-      if (!selected.length) {
-        shell.toast(l.selectOneUnit, 'warn');
-        return;
-      }
-      const cron = buildCronInfo(l, lang);
-      const unitProgress = selected.map((uId, idx) => ({
-        unit: uId,
-        progress: Math.max(2, 10 - idx * 3),
-        status: 'running',
-        speed: 140 + idx * 35 + ' files/s',
-        itemsDone: 18 + idx * 6,
-        itemsTotal: 420 + idx * 180,
-      }));
-      const totalItems = unitProgress.reduce((acc, up) => acc + up.itemsTotal, 0);
-      const doneItems = unitProgress.reduce((acc, up) => acc + up.itemsDone, 0);
-      const now = new Date().toISOString().slice(11, 19);
-      const job = shell.jobs.add({
-        type: 'STORAGE_SCAN',
-        title: 'Escaneo paralelo · ' + selected.join(', '),
-        source: selected.join(', ') + ' (' + state.scan.scope + ')',
-        units: selected,
-        scope: state.scan.scope,
-        ffprobe: state.scan.ffprobe,
-        mediainfo: state.scan.mediainfo,
-        contentTypes: Object.assign({}, state.scan.contentTypes),
-        schedule: cron.expr,
-        unitProgress,
-        status: 'running',
-        progress: Math.round((doneItems / Math.max(1, totalItems)) * 100),
-        stage: 1,
-        leaseOwner: 'runner-01 (fence #430)',
-        itemsTotal: totalItems,
-        itemsDone: doneItems,
-        warnings: 0,
-        errors: 0,
-        logs: [
-          '[' + now + '] INFO  STORAGE_SCAN queued for units: ' + selected.join(', '),
-          '[' +
-            now +
-            '] INFO  scope=' +
-            state.scan.scope +
-            ' ffprobe=' +
-            state.scan.ffprobe +
-            ' mediainfo=' +
-            state.scan.mediainfo +
-            ' audio=' +
-            state.scan.contentTypes.audio,
-          '[' + now + '] INFO  schedule=' + cron.expr + ' (' + cron.summary + ')',
-        ],
+      item.appendChild(uHead);
+      const pathBtn = el('button', 'mr-st-unit-card__path', u.path);
+      pathBtn.type = 'button';
+      pathBtn.title = l.jumpToFolder || 'Abrir en Explorador';
+      pathBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        openUnitInExplorer();
       });
-      shell.toast(l.scanCreated + job.id, '');
-      shell.navigate('jobs.html?type=storage&job=' + encodeURIComponent(job.id));
-    });
-    head.append(info, launchBtn);
-    container.appendChild(head);
+      item.appendChild(pathBtn);
 
-    const grid = document.createElement('div');
-    grid.className = 'mr-st-scan-grid';
-
-    // Target Units multi-select
-    const uBox = document.createElement('div');
-    uBox.className = 'mr-st-rule-box';
-    const uTitle = document.createElement('h3');
-    uTitle.className = 'mr-st-rule-box__title';
-    uTitle.textContent = l.targetUnits;
-    const uList = document.createElement('div');
-    uList.className = 'mr-st-unit-pick';
-    state.units.forEach((u) => {
-      const checked = state.scan.selectedUnits.includes(u.id);
-      const row = document.createElement('label');
-      row.className = 'mr-st-unit-pick-row' + (checked ? ' is-selected' : '');
-      const left = document.createElement('span');
-      left.className = 'd-flex align-items-center gap-2';
-      const cb = document.createElement('input');
-      cb.type = 'checkbox';
-      cb.className = 'form-check-input mt-0';
-      cb.checked = checked;
-      cb.disabled = u.status === 'offline';
-      cb.addEventListener('change', () => {
-        if (cb.checked) {
-          if (!state.scan.selectedUnits.includes(u.id)) state.scan.selectedUnits.push(u.id);
-        } else {
-          state.scan.selectedUnits = state.scan.selectedUnits.filter((x) => x !== u.id);
-        }
-        render(main);
-      });
-      const nEl = document.createElement('span');
-      nEl.className = 'mr-mono fw-semibold small';
-      nEl.textContent = u.name;
-      left.append(cb, nEl);
-      const badge = document.createElement('span');
-      badge.className =
-        'mr-st-pill ' + (u.status === 'offline' ? 'mr-st-pill--error' : 'mr-st-pill--info');
-      badge.textContent = u.status === 'offline' ? l.statusOffline : u.kind;
-      row.append(left, badge);
-      uList.appendChild(row);
-    });
-    uBox.append(uTitle, uList);
-    grid.appendChild(uBox);
-
-    // Scope & Deep Inspection
-    const sBox = document.createElement('div');
-    sBox.className = 'mr-st-rule-box';
-    const sTitle = document.createElement('h3');
-    sTitle.className = 'mr-st-rule-box__title';
-    sTitle.textContent = l.scopeTitle;
-    sBox.appendChild(sTitle);
-    const scopeSel = document.createElement('select');
-    scopeSel.className = 'form-select form-select-sm';
-    [
-      ['full', l.scopeFull],
-      ['partial', l.scopePartial],
-      ['new', l.scopeNew],
-      ['subpath', l.scopeSubpath],
-    ].forEach(([val, txt]) => {
-      const o = document.createElement('option');
-      o.value = val;
-      o.textContent = txt;
-      if (state.scan.scope === val) o.selected = true;
-      scopeSel.appendChild(o);
-    });
-    scopeSel.addEventListener('change', () => {
-      state.scan.scope = scopeSel.value;
-      render(main);
-    });
-    sBox.appendChild(scopeSel);
-    if (state.scan.scope === 'subpath') {
-      const spInp = document.createElement('input');
-      spInp.type = 'text';
-      spInp.className = 'form-control form-control-sm mr-mono';
-      spInp.placeholder = l.subpathPlaceholder;
-      spInp.value = state.scan.subpath;
-      spInp.addEventListener('input', () => {
-        state.scan.subpath = spInp.value;
-      });
-      sBox.appendChild(spInp);
-    }
-
-    const dTitle = document.createElement('h3');
-    dTitle.className = 'mr-st-rule-box__title mt-2';
-    dTitle.textContent = l.deepTitle;
-    sBox.appendChild(dTitle);
-
-    const makeCheck = (checked, text, onChange) => {
-      const lbl = document.createElement('label');
-      lbl.className = 'form-check d-flex align-items-start gap-2';
-      const cb = document.createElement('input');
-      cb.type = 'checkbox';
-      cb.className = 'form-check-input mt-1';
-      cb.checked = checked;
-      cb.addEventListener('change', () => onChange(cb.checked));
-      const sp = document.createElement('span');
-      sp.className = 'small';
-      sp.textContent = text;
-      lbl.append(cb, sp);
-      return lbl;
-    };
-
-    sBox.appendChild(
-      makeCheck(state.scan.ffprobe, l.ffprobeLbl, (v) => {
-        state.scan.ffprobe = v;
-      }),
-    );
-    sBox.appendChild(
-      makeCheck(state.scan.mediainfo, l.mediainfoLbl, (v) => {
-        state.scan.mediainfo = v;
-      }),
-    );
-    grid.appendChild(sBox);
-
-    // Content Types
-    const ctBox = document.createElement('div');
-    ctBox.className = 'mr-st-rule-box';
-    const ctTitle = document.createElement('h3');
-    ctTitle.className = 'mr-st-rule-box__title';
-    ctTitle.textContent = l.contentTitle;
-    ctBox.appendChild(ctTitle);
-    [
-      ['movies', l.ctMovies],
-      ['series', l.ctSeries],
-      ['anime', l.ctAnime],
-      ['docs', l.ctDocs],
-      ['audio', l.ctAudio],
-    ].forEach(([key, txt]) => {
-      ctBox.appendChild(
-        makeCheck(state.scan.contentTypes[key], txt, (v) => {
-          state.scan.contentTypes[key] = v;
-        }),
+      const meta = el('div', 'mr-st-unit-meta');
+      meta.appendChild(
+        el(
+          'span',
+          'mr-st-pill mr-st-pill--info',
+          u.type === 'unc' ? l.typeUnc : u.type === 'usb' ? l.typeUsb : l.typeLocal,
+        ),
       );
-    });
-    grid.appendChild(ctBox);
+      meta.appendChild(
+        el(
+          'span',
+          'mr-st-pill ' + (u.access === 'rw' ? 'mr-st-pill--warn' : ''),
+          u.access === 'rw' ? l.accessRw : l.accessRo,
+        ),
+      );
+      if (u.fileCount > 0) {
+        meta.appendChild(el('span', 'mr-st-pill', u.fileCount + ' ' + l.filesLbl));
+      }
+      item.appendChild(meta);
 
-    container.appendChild(grid);
+      const qLabel = el('div', 'mr-st-quota-label');
+      const track = el('div', 'mr-st-quota-track');
+      const fill = el('div', 'mr-st-quota-fill');
+      if (u.totalGiB === null) {
+        qLabel.append(
+          el('span', '', l.unknownQuota),
+          el('span', 'text-warning', u.usedGiB + ' GiB / ?'),
+        );
+        fill.classList.add('mr-st-quota-fill--unknown');
+        track.appendChild(fill);
+        item.append(qLabel, track, el('div', 'small text-warning', l.unknownQuotaWarn));
+      } else {
+        const pct = Math.min(100, Math.round((u.usedGiB / u.totalGiB) * 100));
+        qLabel.append(
+          el('span', '', u.usedGiB + ' / ' + u.totalGiB + ' GiB'),
+          el('span', '', pct + '%'),
+        );
+        if (u.status === 'offline') fill.classList.add('mr-st-quota-fill--offline');
+        else if (pct >= 85) fill.classList.add('mr-st-quota-fill--high');
+        fill.style.width = pct + '%';
+        track.appendChild(fill);
+        item.append(qLabel, track);
+      }
 
-    // Visual CRON / Daily Scheduler
-    const cronBox = document.createElement('div');
-    cronBox.className = 'mr-st-rule-box';
-    const cTitle = document.createElement('h3');
-    cTitle.className = 'mr-st-rule-box__title';
-    cTitle.textContent = l.schedTitle;
-    cronBox.appendChild(cTitle);
+      if (lastTestByUnit[u.id]) {
+        const tr = lastTestByUnit[u.id];
+        item.appendChild(
+          el('span', 'mr-st-pill ' + (tr.ok ? 'mr-st-pill--ok' : 'mr-st-pill--error'), tr.msg),
+        );
+      }
 
-    const freqGrp = document.createElement('div');
-    freqGrp.className = 'd-flex flex-wrap gap-2';
-    [
-      ['manual', l.freqManual],
-      ['daily', l.freqDaily],
-      ['weekly', l.freqWeekly],
-      ['monthly', l.freqMonthly],
-    ].forEach(([val, txt]) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className =
-        'btn btn-sm ' +
-        (state.scan.schedule.freq === val ? 'btn-primary' : 'btn-outline-secondary');
-      b.textContent = txt;
-      b.addEventListener('click', () => {
-        state.scan.schedule.freq = val;
-        render(main);
-      });
-      freqGrp.appendChild(b);
-    });
-    cronBox.appendChild(freqGrp);
-
-    if (state.scan.schedule.freq === 'weekly') {
-      const dayRow = document.createElement('div');
-      dayRow.className = 'mr-st-day-pills';
-      const names = DAYS[lang] || DAYS.es;
-      names.forEach((dn, idx) => {
-        const active = state.scan.schedule.days.includes(idx);
-        const pill = document.createElement('button');
-        pill.type = 'button';
-        pill.className = 'mr-st-day-pill';
-        pill.setAttribute('aria-pressed', String(active));
-        pill.textContent = dn;
-        pill.addEventListener('click', () => {
-          if (active) {
-            state.scan.schedule.days = state.scan.schedule.days.filter((d) => d !== idx);
-          } else {
-            state.scan.schedule.days.push(idx);
-          }
-          render(main);
-        });
-        dayRow.appendChild(pill);
-      });
-      cronBox.appendChild(dayRow);
-    }
-
-    if (state.scan.schedule.freq !== 'manual') {
-      const timeRow = document.createElement('div');
-      timeRow.className = 'd-flex flex-wrap align-items-center gap-3';
-
-      if (state.scan.schedule.freq === 'monthly') {
-        const domWrap = document.createElement('label');
-        domWrap.className = 'd-flex align-items-center gap-2 small';
-        domWrap.appendChild(document.createTextNode(l.domLbl));
-        const domSel = document.createElement('select');
-        domSel.className = 'form-select form-select-sm w-auto mr-mono';
-        for (let d = 1; d <= 28; d += 1) {
-          const o = document.createElement('option');
-          o.value = String(d);
-          o.textContent = String(d);
-          if (String(state.scan.schedule.dayOfMonth) === String(d)) o.selected = true;
-          domSel.appendChild(o);
+      const acts = el('div', 'mr-st-unit-actions');
+      const onTest = () => {
+        if (u.status === 'offline') {
+          lastTestByUnit[u.id] = { ok: false, msg: l.connFail };
+          window.MovieRecordShell.toast(u.name + ' — ' + l.connFail, 'error');
+        } else {
+          const latency = 18 + (store().hashString(u.path + Date.now()) % 115);
+          const msg = l.connOk(latency);
+          lastTestByUnit[u.id] = { ok: true, msg };
+          window.MovieRecordShell.toast(u.name + ' — ' + msg, '');
         }
-        domSel.addEventListener('change', () => {
-          state.scan.schedule.dayOfMonth = domSel.value;
-          render(main);
-        });
-        domWrap.appendChild(domSel);
-        timeRow.appendChild(domWrap);
-      }
-
-      const hWrap = document.createElement('label');
-      hWrap.className = 'd-flex align-items-center gap-2 small';
-      hWrap.appendChild(document.createTextNode(l.hourLbl));
-      const hSel = document.createElement('select');
-      hSel.className = 'form-select form-select-sm w-auto mr-mono';
-      for (let i = 0; i < 24; i += 1) {
-        const v = String(i).padStart(2, '0');
-        const o = document.createElement('option');
-        o.value = v;
-        o.textContent = v;
-        if (state.scan.schedule.hour === v) o.selected = true;
-        hSel.appendChild(o);
-      }
-      hSel.addEventListener('change', () => {
-        state.scan.schedule.hour = hSel.value;
         render(main);
-      });
-      hWrap.appendChild(hSel);
-
-      const mWrap = document.createElement('label');
-      mWrap.className = 'd-flex align-items-center gap-2 small';
-      mWrap.appendChild(document.createTextNode(l.minLbl));
-      const mSel = document.createElement('select');
-      mSel.className = 'form-select form-select-sm w-auto mr-mono';
-      ['00', '15', '30', '45'].forEach((v) => {
-        const o = document.createElement('option');
-        o.value = v;
-        o.textContent = v;
-        if (state.scan.schedule.minute === v) o.selected = true;
-        mSel.appendChild(o);
-      });
-      mSel.addEventListener('change', () => {
-        state.scan.schedule.minute = mSel.value;
+      };
+      const onEdit = () => openUnitModal(u, main);
+      const onDel = () => {
+        if (!window.confirm(l.confirmDelete(u.name))) return;
+        saveUnits(units.filter((x) => x.id !== u.id));
+        scanState.selectedUnits = scanState.selectedUnits.filter((id) => id !== u.id);
+        if (state.postAddUnit && state.postAddUnit.id === u.id) state.postAddUnit = null;
+        window.MovieRecordShell.toast(l.unitDeleted + u.name, 'warn');
         render(main);
+      };
+
+      const testBtn = window.MovieRecordIcons.button({
+        icon: 'plug',
+        label: l.testConn,
+        variant: 'btn-outline-info',
+        onClick: onTest,
       });
-      mWrap.appendChild(mSel);
-
-      timeRow.append(hWrap, mWrap);
-      cronBox.appendChild(timeRow);
-    }
-
-    const cronInfo = buildCronInfo(l, lang);
-    const preview = document.createElement('div');
-    preview.className = 'mr-st-cron-preview';
-    const sumEl = document.createElement('span');
-    sumEl.className = 'small fw-semibold';
-    sumEl.textContent = cronInfo.summary;
-    const exprWrap = document.createElement('span');
-    exprWrap.className = 'd-flex align-items-center gap-2 small';
-    const eLbl = document.createElement('span');
-    eLbl.className = 'text-body-secondary';
-    eLbl.textContent = l.cronLbl;
-    const expr = document.createElement('code');
-    expr.className = 'mr-st-cron-expr mr-mono';
-    expr.textContent = cronInfo.expr;
-    exprWrap.append(eLbl, expr);
-    preview.append(sumEl, exprWrap);
-    cronBox.appendChild(preview);
-
-    container.appendChild(cronBox);
-  }
-
-  /* ---------- Tab 3: Explorer ---------- */
-  function collectAllDirPaths(node, prefix, set) {
-    const p = prefix ? prefix + '/' + node.name : node.name;
-    if (node.type === 'dir') {
-      set.add(p);
-      (node.children || []).forEach((c) => collectAllDirPaths(c, p, set));
-    }
-  }
-
-  function renderExplorer(container, l, main) {
-    const shell = window.MovieRecordShell;
-    const dg = window.MovieRecordDataGrid;
-    const node = getCurrentNode();
-    const items = (node.children || []).slice();
-
-    const toolbar = document.createElement('div');
-    toolbar.className = 'mr-st-toolbar';
-
-    const viewGrp = document.createElement('div');
-    viewGrp.className = 'mr-st-toolbar__group';
-    [
-      ['table', l.viewTable],
-      ['treesize', l.viewTree],
-      ['heatmap', l.viewHeatmap],
-    ].forEach(([val, lbl]) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className =
-        'btn btn-sm ' + (state.explorerView === val ? 'btn-primary' : 'btn-outline-secondary');
-      b.textContent = lbl;
-      b.addEventListener('click', () => {
-        state.explorerView = val;
-        render(main);
+      const editBtn = window.MovieRecordIcons.button({
+        icon: 'edit',
+        label: l.editUnit,
+        variant: 'btn-outline-secondary',
+        onClick: onEdit,
       });
-      viewGrp.appendChild(b);
+      const delBtn = window.MovieRecordIcons.button({
+        icon: 'trash',
+        label: l.deleteUnit,
+        variant: 'btn-outline-danger ms-auto',
+        onClick: onDel,
+      });
+
+      acts.append(testBtn, editBtn, delBtn);
+      item.appendChild(acts);
+      grid.appendChild(item);
     });
+    card.appendChild(grid);
+    return card;
+  }
 
-    const srcGrp = document.createElement('div');
-    srcGrp.className = 'mr-st-toolbar__group';
-    const srcPill = document.createElement('span');
-    srcPill.className = 'mr-st-pill mr-st-pill--info';
-    srcPill.textContent =
-      state.sourceMode === 'fetch'
-        ? l.srcFetch
-        : state.sourceMode === 'local'
-          ? l.srcLocal
-          : l.srcFallback;
+  /* ---------------- Hub Tab 2: Explorer (CatalogStore strictly) ---------------- */
 
-    const fileInput = document.createElement('input');
+  function getActiveTreeNode() {
+    const root = store().getTree();
+    let cur = root;
+    const validStack = [];
+    for (let i = 0; i < explorerState.pathStack.length; i++) {
+      const seg = explorerState.pathStack[i];
+      const next = (cur.children || []).find((c) => c.type === 'dir' && c.name === seg);
+      if (!next) break;
+      cur = next;
+      validStack.push(seg);
+    }
+    explorerState.pathStack = validStack;
+    return cur;
+  }
+
+  function openNodeDrawer(node, l) {
+    if (
+      window.MovieRecordPreviewDrawer &&
+      typeof window.MovieRecordPreviewDrawer.open === 'function'
+    ) {
+      window.MovieRecordPreviewDrawer.open(node, { from: 'storage.html?tab=explorer' });
+      return;
+    }
+    const m = node.meta || {};
+    const fields = [
+      { label: l.drPath, value: node.path || node.name, mono: true },
+      { label: l.drType, value: node.type === 'dir' ? l.dir : m.mediaType || l.file },
+      {
+        label: l.drSize,
+        value: (node.estimated ? '~' : '') + fmtBytes(node.size),
+        mono: true,
+      },
+      { label: l.drFiles, value: String(node.files || 1), mono: true },
+    ];
+    if (node.type === 'file') {
+      if (m.videoCodec || m.audioCodec) {
+        fields.push({
+          label: l.drCodec,
+          value: [m.videoCodec, m.audioCodec].filter(Boolean).join(' / '),
+          mono: true,
+        });
+      }
+      if (m.resolution) fields.push({ label: l.drRes, value: m.resolution, mono: true });
+      if (m.durationSec) {
+        const mins = Math.floor(m.durationSec / 60);
+        const secs = m.durationSec % 60;
+        fields.push({ label: l.drDuration, value: mins + 'm ' + secs + 's', mono: true });
+      }
+      if (Array.isArray(m.subtitles) && m.subtitles.length) {
+        fields.push({ label: l.drSubs, value: m.subtitles.join(', '), mono: true });
+      }
+      fields.push({ label: l.drEst, value: node.estimated ? l.yes : l.no });
+    }
+    window.MovieRecordDataGrid.openDetailDrawer(node.name, fields);
+  }
+
+  function excludeNode(node, l, main) {
+    const target = node.path || node.name;
+    const list = Array.isArray(globalRules.exclusions) ? globalRules.exclusions.slice() : [];
+    if (!list.includes(target)) {
+      list.push(target);
+      globalRules.exclusions = list;
+      saveGlobalRules(globalRules);
+    }
+    window.MovieRecordShell.toast(l.excludedToast + target, 'warn');
+    render(main);
+  }
+
+  function buildInlineUnitTree(rootTree, l, main) {
+    const panel = el('div', 'mr-st-tree-jump');
+    panel.style.cssText =
+      'border:1px solid var(--mr-border);border-radius:var(--mr-radius-sm);background:var(--mr-surface-sunken);padding:var(--mr-space-2) var(--mr-space-3);margin-top:var(--mr-space-2);max-height:280px;overflow:auto;';
+
+    const head = el('div', 'd-flex align-items-center justify-content-between mb-2');
+    head.appendChild(el('span', 'small fw-semibold mr-mono', l.jumpToFolder));
+    const closeBtn = window.MovieRecordIcons.button({
+      icon: 'x',
+      label: l.close,
+      variant: 'btn-outline-secondary',
+      onClick: () => {
+        explorerState.treeJumpOpen = false;
+        render(main);
+      },
+    });
+    head.appendChild(closeBtn);
+    panel.appendChild(head);
+
+    const topDirs = (rootTree.children || []).filter((c) => c.type === 'dir');
+    const activeUnitName = explorerState.pathStack.length ? explorerState.pathStack[0] : null;
+    const activeUnitNode = activeUnitName ? topDirs.find((d) => d.name === activeUnitName) : null;
+    const roots = activeUnitNode ? [activeUnitNode] : topDirs;
+    const baseStack = activeUnitNode ? [activeUnitNode.name] : [];
+
+    if (!explorerState.treeJumpExpanded.size) {
+      roots.forEach((r) => explorerState.treeJumpExpanded.add(r.path));
+    }
+
+    const ulRoot = document.createElement('ul');
+    ulRoot.setAttribute('role', 'tree');
+    ulRoot.style.cssText = 'list-style:none;margin:0;padding:0;display:grid;gap:2px;';
+
+    const currentKey = explorerState.pathStack.join('/');
+
+    function renderNode(node, parentUl, depth, stack) {
+      const dirChildren = (node.children || []).filter(
+        (c) => c.type === 'dir' && ((c.children && c.children.length) || (Number(c.size) || 0) > 0),
+      );
+      const nodeKey = stack.join('/');
+      const isExpanded = explorerState.treeJumpExpanded.has(node.path);
+      const isCurrent = nodeKey === currentKey;
+
+      const li = document.createElement('li');
+      li.setAttribute('role', 'treeitem');
+      li.setAttribute('aria-expanded', String(isExpanded));
+
+      const row = document.createElement('div');
+      row.style.cssText =
+        'display:flex;align-items:center;gap:4px;padding:2px 6px;border-radius:4px;padding-left:' +
+        (4 + depth * 18) +
+        'px;font-family:var(--mr-font-mono);font-size:var(--mr-font-xs);' +
+        (isCurrent ? 'background:var(--mr-surface-raised);font-weight:700;' : '');
+
+      const twist = document.createElement('button');
+      twist.type = 'button';
+      twist.style.cssText =
+        'border:0;background:transparent;color:var(--mr-text-muted);width:18px;padding:0;cursor:pointer;flex:none;';
+      twist.textContent = dirChildren.length ? (isExpanded ? '▾' : '▸') : ' ';
+      twist.disabled = !dirChildren.length;
+      twist.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        if (isExpanded) explorerState.treeJumpExpanded.delete(node.path);
+        else explorerState.treeJumpExpanded.add(node.path);
+        render(main);
+      });
+
+      const jumpBtn = document.createElement('button');
+      jumpBtn.type = 'button';
+      jumpBtn.style.cssText =
+        'border:0;background:transparent;color:' +
+        (isCurrent ? 'var(--mr-accent)' : 'var(--mr-text)') +
+        ';text-align:left;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:2px 4px;flex:1;min-width:0;';
+      jumpBtn.appendChild(window.MovieRecordIcons.svg('folder', 13));
+      const nameSpan = el('span', 'text-truncate', node.name);
+      const countSpan = el('span', 'text-body-secondary ms-auto', '(' + (node.files || 0) + ')');
+      jumpBtn.append(nameSpan, countSpan);
+      jumpBtn.addEventListener('click', () => {
+        explorerState.pathStack = stack.slice();
+        explorerState.treeJumpOpen = false;
+        render(main);
+      });
+
+      row.append(twist, jumpBtn);
+      li.appendChild(row);
+
+      if (dirChildren.length && isExpanded) {
+        const childUl = document.createElement('ul');
+        childUl.setAttribute('role', 'group');
+        childUl.style.cssText = 'list-style:none;margin:0;padding:0;display:grid;gap:2px;';
+        dirChildren.forEach((ch) => renderNode(ch, childUl, depth + 1, stack.concat(ch.name)));
+        li.appendChild(childUl);
+      }
+
+      parentUl.appendChild(li);
+    }
+
+    roots.forEach((r) => renderNode(r, ulRoot, 0, activeUnitNode ? baseStack : [r.name]));
+    panel.appendChild(ulRoot);
+    return panel;
+  }
+
+  function isViewableMedia(node) {
+    return (
+      node &&
+      node.type === 'file' &&
+      node.id &&
+      MEDIA_TYPES.has(node.mediaType || (node.meta && node.meta.mediaType))
+    );
+  }
+
+  function renderExplorerTab(l, main) {
+    const snap = store().getSnapshot();
+    const rootTree = store().getTree();
+    const curNode = getActiveTreeNode();
+    const children = (curNode.children || []).filter(
+      (c) =>
+        !(c.type === 'dir' && (!c.children || !c.children.length) && (Number(c.size) || 0) === 0),
+    );
+
+    const card = el('section', 'mr-st-card');
+    const head = el('div', 'mr-st-card__head');
+    const hLeft = el('div');
+    hLeft.append(el('h2', 'mr-st-card__title', l.explorerTitle));
+    hLeft.append(el('p', 'small text-body-secondary mb-0', l.explorerSub));
+    head.appendChild(hLeft);
+
+    const srcBadge = el(
+      'span',
+      'mr-st-pill ' + (snap.sourceLabel === 'synthetic' ? 'mr-st-pill--warn' : 'mr-st-pill--ok'),
+      l.srcLabel +
+        ' ' +
+        snap.sourceLabel +
+        ' · ' +
+        snap.entries.length +
+        ' ' +
+        l.entriesLbl +
+        ' · ' +
+        (rootTree.estimated ? '~' : '') +
+        fmtBytes(rootTree.size) +
+        (rootTree.estimated ? l.estimatedNote : ''),
+    );
+    head.appendChild(srcBadge);
+    card.appendChild(head);
+
+    const toolbar = el('div', 'mr-st-toolbar');
+    const gLeft = el('div', 'mr-st-toolbar__group');
+
+    const fileInput = el('input', 'mr-st-file-input');
     fileInput.type = 'file';
     fileInput.accept = '.json,application/json';
-    fileInput.className = 'mr-st-file-input';
-    fileInput.id = 'mr-st-json-input';
-    fileInput.addEventListener('change', () => {
+    fileInput.addEventListener('change', async () => {
       const f = fileInput.files && fileInput.files[0];
       if (!f) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const json = JSON.parse(String(reader.result || '{}'));
-          state.rootTree = normalizeNode(
-            Array.isArray(json) ? { name: f.name, children: json } : json,
-          );
-          state.sourceMode = 'local';
-          state.pathStack = [];
-          state.expandedPaths = new Set([state.rootTree.name]);
-          shell.toast(l.srcLocal, '');
-          render(main);
-        } catch (_err) {
-          shell.toast(l.jsonErr, 'error');
-        }
-      };
-      reader.readAsText(f);
+      try {
+        const text = await f.text();
+        const json = JSON.parse(text);
+        const loaded = store().loadDataset(json, 'local: ' + f.name);
+        explorerState.pathStack = [];
+        explorerState.expanded.clear();
+        window.MovieRecordShell.toast(
+          l.jsonLoaded + loaded.entries.length + ' ' + l.entriesLbl,
+          '',
+        );
+        render(main);
+      } catch (_err) {
+        window.MovieRecordShell.toast(l.jsonErr, 'error');
+      } finally {
+        fileInput.value = '';
+      }
     });
 
-    // Real <button type="button"> triggering hidden fileInput so height/alignment matches Reintentar fetch
-    const loadBtn = document.createElement('button');
+    const loadBtn = el('button', 'btn btn-sm btn-outline-primary', l.loadJson);
     loadBtn.type = 'button';
-    loadBtn.className = 'btn btn-sm btn-outline-secondary';
-    loadBtn.textContent = l.loadJson;
     loadBtn.addEventListener('click', () => fileInput.click());
 
-    const retryBtn = document.createElement('button');
+    const retryBtn = el('button', 'btn btn-sm btn-outline-secondary', l.retryFetch);
     retryBtn.type = 'button';
-    retryBtn.className = 'btn btn-sm btn-outline-secondary';
-    retryBtn.textContent = l.retryFetch;
-    retryBtn.addEventListener('click', () => tryRuntimeFetch(main));
+    retryBtn.addEventListener('click', async () => {
+      await store().ensureRuntimeLoaded();
+      explorerState.pathStack = [];
+      render(main);
+    });
 
-    srcGrp.append(srcPill, fileInput, loadBtn, retryBtn);
-    toolbar.append(viewGrp, srcGrp);
-    container.appendChild(toolbar);
+    gLeft.append(fileInput, loadBtn, retryBtn);
 
-    // Path breadcrumb bar (for Table & Baobab drill-down)
-    if (state.explorerView !== 'treesize') {
-      const pathBar = document.createElement('div');
-      pathBar.className = 'mr-st-path';
-      const rootBtn = document.createElement('button');
-      rootBtn.type = 'button';
-      rootBtn.className = 'mr-st-path__btn';
-      rootBtn.textContent = state.rootTree.name || l.root;
-      rootBtn.addEventListener('click', () => {
-        state.pathStack = [];
+    const gRight = el('div', 'mr-st-toolbar__group');
+    [
+      ['table', l.viewTable],
+      ['tree', l.viewTree],
+      ['heatmap', l.viewHeatmap],
+    ].forEach(([mode, txt]) => {
+      const b = el(
+        'button',
+        'btn btn-sm ' + (explorerState.view === mode ? 'btn-primary' : 'btn-outline-secondary'),
+        txt,
+      );
+      b.type = 'button';
+      b.addEventListener('click', () => {
+        explorerState.view = mode;
+        if (mode === 'tree' && typeof curNode === 'object' && curNode && curNode.path) {
+          explorerState.expanded.add(curNode.path);
+          (children || []).forEach((n) => {
+            if (n.type === 'dir') explorerState.expanded.add(n.path);
+          });
+        }
         render(main);
       });
-      pathBar.appendChild(rootBtn);
-      state.pathStack.forEach((seg, idx) => {
-        const sep = document.createElement('span');
-        sep.className = 'mr-st-path__sep';
-        sep.textContent = '/';
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'mr-st-path__btn';
-        b.textContent = seg;
-        b.addEventListener('click', () => {
-          state.pathStack = state.pathStack.slice(0, idx + 1);
-          render(main);
-        });
-        pathBar.append(sep, b);
-      });
-      if (state.pathStack.length) {
-        const up = document.createElement('button');
-        up.type = 'button';
-        up.className = 'btn btn-sm btn-outline-secondary ms-auto';
-        up.textContent = l.goUp;
-        up.addEventListener('click', () => {
-          state.pathStack.pop();
-          render(main);
-        });
-        pathBar.appendChild(up);
+      gRight.appendChild(b);
+    });
+    toolbar.append(gLeft, gRight);
+    card.appendChild(toolbar);
+
+    const pBar = el('div', 'mr-st-path');
+    const rootBtn = el('button', 'mr-st-path__btn', l.allUnits);
+    rootBtn.type = 'button';
+    rootBtn.setAttribute(
+      'aria-expanded',
+      String(explorerState.treeJumpOpen && !explorerState.pathStack.length),
+    );
+    rootBtn.addEventListener('click', () => {
+      if (!explorerState.pathStack.length) {
+        explorerState.treeJumpOpen = !explorerState.treeJumpOpen;
+      } else {
+        explorerState.pathStack = [];
+        explorerState.treeJumpOpen = false;
       }
-      container.appendChild(pathBar);
+      render(main);
+    });
+    pBar.appendChild(rootBtn);
+    explorerState.pathStack.forEach((seg, idx) => {
+      pBar.appendChild(el('span', 'mr-st-path__sep', '/'));
+      const isLast = idx === explorerState.pathStack.length - 1;
+      const sb = el('button', 'mr-st-path__btn', seg);
+      sb.type = 'button';
+      if (isLast) {
+        sb.setAttribute('aria-expanded', String(explorerState.treeJumpOpen));
+        sb.title = l.jumpToFolder;
+      }
+      sb.addEventListener('click', () => {
+        if (isLast) {
+          explorerState.treeJumpOpen = !explorerState.treeJumpOpen;
+        } else {
+          explorerState.pathStack = explorerState.pathStack.slice(0, idx + 1);
+          explorerState.treeJumpOpen = false;
+        }
+        render(main);
+      });
+      pBar.appendChild(sb);
+    });
+    if (explorerState.pathStack.length) {
+      const upBtn = el('button', 'btn btn-sm btn-outline-secondary ms-auto', l.goUp);
+      upBtn.type = 'button';
+      upBtn.addEventListener('click', () => {
+        explorerState.pathStack.pop();
+        explorerState.treeJumpOpen = false;
+        render(main);
+      });
+      pBar.appendChild(upBtn);
+    }
+    card.appendChild(pBar);
+    if (explorerState.treeJumpOpen) {
+      card.appendChild(buildInlineUnitTree(rootTree, l, main));
     }
 
-    const openItemDrawer = (item, fullPath) => {
-      if (!dg || !dg.openDetailDrawer) return;
-      const meta = item.meta || {};
-      const fields = [
-        { label: l.drPath, value: fullPath, mono: true },
-        { label: l.drType, value: item.type === 'dir' ? l.dir : l.file },
-        { label: l.drSize, value: formatBytes(item.size), mono: true },
-        { label: l.drFiles, value: String(item.files), mono: true },
-      ];
-      if (item.type === 'file') {
-        fields.push({ label: l.drKind, value: meta.kind || '—' });
-        fields.push({ label: l.drCodec, value: meta.codec || '—', mono: true });
-        fields.push({ label: l.drSpec, value: meta.spec || '—', mono: true });
-        fields.push({ label: l.drDuration, value: meta.duration || '—', mono: true });
+    if (!children.length) {
+      card.appendChild(el('p', 'text-body-secondary mb-0', l.emptyFolder));
+    } else if (explorerState.view === 'table') {
+      const sortBar = el('div', 'mb-2');
+      card.appendChild(sortBar);
+      if (window.MovieRecordSorter && typeof window.MovieRecordSorter.render === 'function') {
+        window.MovieRecordSorter.render(sortBar, {
+          field: explorerState.sortField,
+          dir: explorerState.sortDir,
+          dirsFirst: explorerState.dirsFirst,
+          fields: [
+            { value: 'name', label: l.colName },
+            { value: 'size', label: l.colSize },
+            { value: 'files', label: l.colFiles },
+          ],
+          onChange: (next) => {
+            explorerState.sortField = next.field;
+            explorerState.sortDir = next.dir;
+            explorerState.dirsFirst = next.dirsFirst;
+            render(main);
+          },
+        });
       }
-      dg.openDetailDrawer(item.name, fields);
-    };
-
-    if (state.explorerView === 'table') {
-      if (!items.length) {
-        const empty = document.createElement('p');
-        empty.className = 'text-body-secondary mb-0';
-        empty.textContent = l.emptyDir;
-        container.appendChild(empty);
-        return;
-      }
-      const prefix = [state.rootTree.name].concat(state.pathStack).join('/');
-      const gridWrap = document.createElement('div');
-      container.appendChild(gridWrap);
-
-      dg.create(gridWrap, {
-        rows: items,
+      const sortedRows =
+        window.MovieRecordSorter && typeof window.MovieRecordSorter.sortEntries === 'function'
+          ? window.MovieRecordSorter.sortEntries(children, {
+              field: explorerState.sortField,
+              dir: explorerState.sortDir,
+              dirsFirst: explorerState.dirsFirst,
+            })
+          : children;
+      const wrap = el('div');
+      card.appendChild(wrap);
+      window.MovieRecordDataGrid.create(wrap, {
+        rows: sortedRows,
         pageSize: 25,
-        sortKey: 'size',
-        sortDir: 'desc',
+        dirsFirst: explorerState.dirsFirst,
+        sortKey: explorerState.sortField,
+        sortDir: explorerState.sortDir,
         showSearch: true,
-        getRowId: (r) => r.name,
+        getRowId: (n) => n.path || n.name,
         labels: { searchPlaceholder: l.searchPlaceholder },
-        onRowClick: (item) => openItemDrawer(item, prefix + '/' + item.name),
+        onRowClick: (row) => {
+          if (row.type === 'dir') {
+            explorerState.pathStack.push(row.name);
+            explorerState.treeJumpOpen = false;
+            render(main);
+          } else {
+            openNodeDrawer(row, l);
+          }
+        },
         columns: [
           {
             key: 'name',
             label: l.colName,
-            mono: true,
-            render: (item) => {
-              const b = document.createElement('button');
-              b.type = 'button';
-              b.className = 'mr-st-name-btn';
-              b.textContent = (item.type === 'dir' ? '▸ ' : '• ') + item.name;
-              if (item.type === 'dir') {
-                b.addEventListener('click', (ev) => {
-                  ev.stopPropagation();
-                  state.pathStack.push(item.name);
+            render: (n) => {
+              const btn = el('button', 'mr-st-name-btn', (n.type === 'dir' ? '▸ ' : '• ') + n.name);
+              btn.type = 'button';
+              btn.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                if (n.type === 'dir') {
+                  explorerState.pathStack.push(n.name);
+                  explorerState.treeJumpOpen = false;
                   render(main);
-                });
-              } else {
-                b.addEventListener('click', (ev) => {
-                  ev.stopPropagation();
-                  openItemDrawer(item, prefix + '/' + item.name);
-                });
-              }
-              return b;
+                } else {
+                  openNodeDrawer(n, l);
+                }
+              });
+              return btn;
             },
           },
           {
             key: 'type',
             label: l.colType,
-            render: (item) => {
-              const sp = document.createElement('span');
-              const isAudio = item.meta && item.meta.kind === 'audio';
-              sp.className =
+            sortValue: (n) => (n.type === 'dir' ? '0-dir' : n.mediaType || 'file'),
+            render: (n) =>
+              el(
+                'span',
                 'mr-st-pill ' +
-                (item.type === 'dir' ? 'mr-st-pill--info' : isAudio ? 'mr-st-pill--warn' : '');
-              sp.textContent =
-                item.type === 'dir'
-                  ? l.dir
-                  : item.meta && item.meta.kind === 'audio'
-                    ? 'Audio'
-                    : item.meta && item.meta.kind === 'sidecar'
-                      ? 'Sidecar'
-                      : l.file;
-              return sp;
-            },
-          },
-          {
-            key: 'codec',
-            label: l.colCodec,
-            mono: true,
-            sortValue: (item) => (item.meta ? item.meta.codec : ''),
-            render: (item) => (item.type === 'dir' ? '—' : (item.meta && item.meta.codec) || '—'),
+                  (n.type === 'dir'
+                    ? 'mr-st-pill--info'
+                    : n.mediaType === 'audio'
+                      ? 'mr-st-pill--ok'
+                      : ''),
+                n.type === 'dir' ? l.dir : n.mediaType || l.file,
+              ),
           },
           {
             key: 'size',
             label: l.colSize,
             align: 'end',
             mono: true,
-            sortValue: (item) => item.size,
-            render: (item) => formatBytes(item.size),
+            sortValue: (n) => Number(n.size) || 0,
+            render: (n) => (n.estimated ? '~' : '') + fmtBytes(n.size),
           },
           {
             key: 'files',
             label: l.colFiles,
             align: 'end',
             mono: true,
-            sortValue: (item) => item.files,
-            render: (item) => String(item.files),
+            sortValue: (n) => Number(n.files) || 1,
+            render: (n) => String(n.files || 1),
+          },
+          {
+            key: 'codec',
+            label: l.colCodec,
+            mono: true,
+            sortValue: (n) => (n.meta && (n.meta.videoCodec || n.meta.audioCodec)) || '',
+            render: (n) => {
+              if (n.type === 'dir') return '—';
+              const m = n.meta || {};
+              return (
+                [m.resolution, m.videoCodec || m.audioCodec].filter(Boolean).join(' · ') || '—'
+              );
+            },
           },
           {
             key: 'actions',
             label: l.colActions,
             sortable: false,
-            render: (item) => {
-              const grp = document.createElement('div');
-              grp.className = 'd-flex flex-wrap gap-1';
-              if (item.type === 'dir') {
-                const enterBtn = document.createElement('button');
-                enterBtn.type = 'button';
-                enterBtn.className = 'btn btn-sm btn-outline-info';
-                enterBtn.textContent = l.enterDir;
-                enterBtn.addEventListener('click', (ev) => {
-                  ev.stopPropagation();
-                  state.pathStack.push(item.name);
-                  render(main);
+            render: (n) => {
+              const box = el('div', 'd-flex gap-1 align-items-center');
+              const eyeBtn = window.MovieRecordIcons.button({
+                icon: 'eye',
+                label: l.previewItem,
+                variant: 'btn-outline-secondary',
+                onClick: () => openNodeDrawer(n, l),
+              });
+              box.appendChild(eyeBtn);
+              if (n.type !== 'dir' && isViewableMedia(n)) {
+                const detailLink = window.MovieRecordIcons.link({
+                  icon: 'externalLink',
+                  label: l.viewInViewer,
+                  variant: 'btn-outline-primary',
+                  href:
+                    'viewer-detail.html?item=' +
+                    encodeURIComponent(n.id) +
+                    '&from=storage.html%3Ftab%3Dexplorer',
                 });
-                grp.appendChild(enterBtn);
+                detailLink.addEventListener('click', (ev) => ev.stopPropagation());
+                box.appendChild(detailLink);
               }
-              const qBtn = document.createElement('button');
-              qBtn.type = 'button';
-              qBtn.className = 'btn btn-sm btn-outline-primary';
-              qBtn.textContent = l.quickQueue;
-              qBtn.addEventListener('click', (ev) => {
-                ev.stopPropagation();
-                shell.toast(l.rulesAddedToast + item.name, '');
-                state.activeTab = 'plan';
-                render(main);
+              const banBtn = window.MovieRecordIcons.button({
+                icon: 'ban',
+                label: l.excludeItem,
+                variant: 'btn-outline-warning',
+                onClick: () => excludeNode(n, l, main),
               });
-              const exBtn = document.createElement('button');
-              exBtn.type = 'button';
-              exBtn.className = 'btn btn-sm btn-outline-secondary';
-              exBtn.textContent = l.quickExclude;
-              exBtn.addEventListener('click', (ev) => {
-                ev.stopPropagation();
-                if (!state.rules.exclusions.includes(item.name)) {
-                  state.rules.exclusions.push(item.name);
-                }
-                shell.toast(l.excludedToast + item.name, 'warn');
-                render(main);
-              });
-              grp.append(qBtn, exBtn);
-              return grp;
+              box.appendChild(banBtn);
+              return box;
             },
           },
         ],
       });
-      return;
-    }
-
-    if (state.explorerView === 'treesize') {
-      const tsBar = document.createElement('div');
-      tsBar.className = 'd-flex flex-wrap gap-2';
-      const expAll = document.createElement('button');
+    } else if (explorerState.view === 'tree') {
+      const tCtrl = el('div', 'd-flex flex-wrap align-items-center justify-content-between gap-2');
+      const tBtns = el('div', 'd-flex gap-2');
+      const expAll = el('button', 'btn btn-sm btn-outline-secondary', l.expandAll);
       expAll.type = 'button';
-      expAll.className = 'btn btn-sm btn-outline-secondary';
-      expAll.textContent = l.expandAll;
       expAll.addEventListener('click', () => {
-        const next = new Set();
-        collectAllDirPaths(state.rootTree, '', next);
-        state.expandedPaths = next;
-        render(main);
-      });
-      const colAll = document.createElement('button');
-      colAll.type = 'button';
-      colAll.className = 'btn btn-sm btn-outline-secondary';
-      colAll.textContent = l.collapseAll;
-      colAll.addEventListener('click', () => {
-        state.expandedPaths = new Set([state.rootTree.name]);
-        render(main);
-      });
-      tsBar.append(expAll, colAll);
-      container.appendChild(tsBar);
-
-      const rootTotal = Math.max(1, state.rootTree.size);
-
-      function renderTreeNode(cur, pathKey, parentSize, depth) {
-        const wrap = document.createElement('div');
-        wrap.className = 'mr-st-ts-node';
-
-        const isDir = cur.type === 'dir';
-        const isExpanded = isDir && state.expandedPaths.has(pathKey);
-        const pct = Math.max(
-          cur.size > 0 ? 1 : 0,
-          Math.min(100, Math.round((cur.size / Math.max(1, parentSize)) * 100)),
-        );
-
-        const row = document.createElement('div');
-        row.className = 'mr-st-ts-row' + (isDir ? '' : ' mr-st-ts-row--file');
-
-        const nameCol = document.createElement('div');
-        nameCol.className = 'mr-st-ts-name';
-
-        if (isDir) {
-          const tBtn = document.createElement('button');
-          tBtn.type = 'button';
-          tBtn.className = 'mr-st-ts-toggle';
-          tBtn.setAttribute('aria-expanded', String(isExpanded));
-          tBtn.setAttribute('aria-label', (isExpanded ? 'Collapse ' : 'Expand ') + cur.name);
-          tBtn.textContent = isExpanded ? '▾' : '▸';
-          tBtn.addEventListener('click', () => {
-            if (state.expandedPaths.has(pathKey)) {
-              state.expandedPaths.delete(pathKey);
-            } else {
-              state.expandedPaths.add(pathKey);
+        const walk = (nodes) => {
+          nodes.forEach((n) => {
+            if (n.type === 'dir') {
+              explorerState.expanded.add(n.path);
+              walk(n.children || []);
             }
-            render(main);
           });
-          nameCol.appendChild(tBtn);
-        } else {
-          const sp = document.createElement('span');
-          sp.className = 'mr-st-ts-spacer';
-          nameCol.appendChild(sp);
-        }
-
-        const labelBtn = document.createElement('button');
-        labelBtn.type = 'button';
-        labelBtn.className = 'mr-st-ts-label';
-        labelBtn.textContent = cur.name;
-        labelBtn.addEventListener('click', () => {
-          if (isDir) {
-            if (state.expandedPaths.has(pathKey)) state.expandedPaths.delete(pathKey);
-            else state.expandedPaths.add(pathKey);
+        };
+        walk(children);
+        render(main);
+      });
+      const colAll = el('button', 'btn btn-sm btn-outline-secondary', l.collapseAll);
+      colAll.type = 'button';
+      colAll.addEventListener('click', () => {
+        explorerState.expanded.clear();
+        render(main);
+      });
+      tBtns.append(expAll, colAll);
+      const sortBar = el('div');
+      if (window.MovieRecordSorter && typeof window.MovieRecordSorter.render === 'function') {
+        window.MovieRecordSorter.render(sortBar, {
+          field: explorerState.sortField,
+          dir: explorerState.sortDir,
+          dirsFirst: explorerState.dirsFirst,
+          fields: [
+            { value: 'name', label: l.colName },
+            { value: 'size', label: l.colSize },
+            { value: 'files', label: l.colFiles },
+          ],
+          onChange: (next) => {
+            explorerState.sortField = next.field;
+            explorerState.sortDir = next.dir;
+            explorerState.dirsFirst = next.dirsFirst;
             render(main);
-          } else {
-            openItemDrawer(cur, pathKey);
-          }
+          },
         });
-        nameCol.appendChild(labelBtn);
+      }
+      tCtrl.append(tBtns, sortBar);
+      card.appendChild(tCtrl);
 
-        const barWrap = document.createElement('div');
-        barWrap.className = 'mr-st-ts-barwrap';
-        const track = document.createElement('div');
-        track.className = 'mr-st-ts-track';
-        const fill = document.createElement('div');
-        const isAudio = cur.meta && cur.meta.kind === 'audio';
-        fill.className =
-          'mr-st-ts-fill ' +
-          (pct > 75 && isDir
-            ? 'mr-st-ts-fill--heavy'
-            : isAudio
-              ? 'mr-st-ts-fill--audio'
-              : isDir
-                ? 'mr-st-ts-fill--dir'
-                : '');
-        fill.style.width = pct + '%';
-        track.appendChild(fill);
-        const pctEl = document.createElement('span');
-        pctEl.className = 'mr-st-ts-pct';
-        pctEl.textContent = pct + '%';
-        barWrap.append(track, pctEl);
+      const dgWrap = el('div', 'mr-dg__wrap');
+      const tsRoot = el('div', 'mr-st-treesize');
 
-        const sizeCol = document.createElement('div');
-        sizeCol.className = 'mr-mono mr-tabular text-end';
-        sizeCol.textContent = formatBytes(cur.size);
-
-        const filesCol = document.createElement('div');
-        filesCol.className = 'mr-st-ts-files mr-mono mr-tabular text-end text-body-secondary';
-        filesCol.textContent = cur.files + ' f';
-
-        const act = document.createElement('button');
-        act.type = 'button';
-        act.className = 'btn btn-sm btn-outline-secondary';
-        act.textContent = depth === 0 ? 'Info' : l.quickExclude;
-        act.addEventListener('click', () => {
-          if (depth === 0) {
-            openItemDrawer(cur, pathKey);
-            return;
+      const tsHead = el('div', 'mr-st-ts-head');
+      const makeSortTh = (field, label, alignClass) => {
+        const cell = el('div', alignClass || '');
+        const btn = el(
+          'button',
+          'mr-st-ts-sort-btn' + (explorerState.sortField === field ? ' is-active' : ''),
+          label +
+            (explorerState.sortField === field
+              ? explorerState.sortDir === 'asc'
+                ? ' ↑'
+                : ' ↓'
+              : ''),
+        );
+        btn.type = 'button';
+        btn.addEventListener('click', () => {
+          if (explorerState.sortField === field) {
+            explorerState.sortDir = explorerState.sortDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            explorerState.sortField = field;
+            explorerState.sortDir = field === 'name' ? 'asc' : 'desc';
           }
-          if (!state.rules.exclusions.includes(cur.name)) state.rules.exclusions.push(cur.name);
-          shell.toast(l.excludedToast + cur.name, 'warn');
           render(main);
         });
+        cell.appendChild(btn);
+        return cell;
+      };
+      tsHead.append(
+        makeSortTh('name', l.colName),
+        el('div', '', 'Uso'),
+        makeSortTh('size', l.colSize, 'text-end'),
+        makeSortTh('files', l.colFiles, 'text-end'),
+        el('div', 'text-end', l.colActions),
+      );
+      tsRoot.appendChild(tsHead);
 
-        row.append(nameCol, barWrap, sizeCol, filesCol, act);
-        wrap.appendChild(row);
+      const parentTotal = Math.max(1, Number(curNode.size) || 1);
 
-        if (isExpanded && cur.children && cur.children.length) {
-          const kidsWrap = document.createElement('div');
-          kidsWrap.className = 'mr-st-ts-children';
-          const sortedKids = cur.children.slice().sort((a, b) => b.size - a.size);
-          sortedKids.forEach((child) => {
-            kidsWrap.appendChild(
-              renderTreeNode(child, pathKey + '/' + child.name, Math.max(1, cur.size), depth + 1),
-            );
+      const renderBranch = (nodes, totalRef, container) => {
+        const sorted =
+          window.MovieRecordSorter && typeof window.MovieRecordSorter.sortEntries === 'function'
+            ? window.MovieRecordSorter.sortEntries(nodes, {
+                field: explorerState.sortField,
+                dir: explorerState.sortDir,
+                dirsFirst: explorerState.dirsFirst,
+              })
+            : nodes.slice().sort((a, b) => (Number(b.size) || 0) - (Number(a.size) || 0));
+        sorted.forEach((n) => {
+          const wrap = el('div', 'mr-st-ts-node');
+          const row = el('div', 'mr-st-ts-row' + (n.type === 'file' ? ' mr-st-ts-row--file' : ''));
+          const nameCell = el('div', 'mr-st-ts-name');
+          const isDir = n.type === 'dir' && Array.isArray(n.children) && n.children.length > 0;
+          const isOpen = isDir && explorerState.expanded.has(n.path);
+
+          if (isDir) {
+            const tog = el('button', 'mr-st-ts-toggle', isOpen ? '▾' : '▸');
+            tog.type = 'button';
+            tog.setAttribute('aria-expanded', String(isOpen));
+            tog.addEventListener('click', () => {
+              if (isOpen) explorerState.expanded.delete(n.path);
+              else explorerState.expanded.add(n.path);
+              render(main);
+            });
+            nameCell.appendChild(tog);
+          } else {
+            nameCell.appendChild(el('span', 'mr-st-ts-spacer'));
+          }
+
+          const lblBtn = el('button', 'mr-st-ts-label', n.name);
+          lblBtn.type = 'button';
+          lblBtn.addEventListener('click', () => {
+            if (isDir) {
+              if (isOpen) explorerState.expanded.delete(n.path);
+              else explorerState.expanded.add(n.path);
+              render(main);
+            } else {
+              openNodeDrawer(n, l);
+            }
           });
-          wrap.appendChild(kidsWrap);
-        }
-        return wrap;
-      }
+          nameCell.appendChild(lblBtn);
 
-      const treeWrap = document.createElement('div');
-      treeWrap.className = 'mr-st-treesize';
-      treeWrap.appendChild(renderTreeNode(state.rootTree, state.rootTree.name, rootTotal, 0));
-      container.appendChild(treeWrap);
-      return;
-    }
+          const pct = Math.min(100, Math.round(((Number(n.size) || 0) / totalRef) * 100));
+          const barWrap = el('div', 'mr-st-ts-barwrap');
+          const track = el('div', 'mr-st-ts-track');
+          const fill = el(
+            'div',
+            'mr-st-ts-fill' +
+              (n.mediaType === 'audio'
+                ? ' mr-st-ts-fill--audio'
+                : pct >= 50
+                  ? ' mr-st-ts-fill--heavy'
+                  : n.type === 'dir'
+                    ? ' mr-st-ts-fill--dir'
+                    : ''),
+          );
+          fill.style.width = Math.max(2, pct) + '%';
+          track.appendChild(fill);
+          barWrap.append(el('span', 'mr-st-ts-pct', pct + '%'), track);
 
-    // Baobab heatmap view
-    if (!items.length) {
-      const empty = document.createElement('p');
-      empty.className = 'text-body-secondary mb-0';
-      empty.textContent = l.emptyDir;
-      container.appendChild(empty);
-      return;
-    }
-    const map = document.createElement('div');
-    map.className = 'mr-st-baobab';
-    const total = Math.max(
-      1,
-      items.reduce((acc, i) => acc + i.size, 0),
-    );
-    const prefix = [state.rootTree.name].concat(state.pathStack).join('/');
-    items
-      .slice()
-      .sort((a, b) => b.size - a.size)
-      .forEach((item, idx) => {
-        const share = Math.max(1, Math.round((item.size / total) * 100));
-        const tile = document.createElement('button');
+          const sizeCell = el(
+            'span',
+            'mr-mono small text-end',
+            (n.estimated ? '~' : '') + fmtBytes(n.size),
+          );
+          const filesCell = el(
+            'span',
+            'mr-st-ts-files mr-mono small text-body-secondary text-end',
+            String(n.files || 1),
+          );
+
+          const actCell = el('div', 'd-flex gap-1 justify-content-end');
+          actCell.appendChild(
+            window.MovieRecordIcons.button({
+              icon: 'eye',
+              label: l.previewItem,
+              variant: 'btn-outline-secondary',
+              onClick: () => openNodeDrawer(n, l),
+            }),
+          );
+          if (n.type !== 'dir' && isViewableMedia(n)) {
+            const vb = window.MovieRecordIcons.link({
+              icon: 'externalLink',
+              label: l.viewInViewer,
+              variant: 'btn-outline-primary',
+              href:
+                'viewer-detail.html?item=' +
+                encodeURIComponent(n.id) +
+                '&from=storage.html%3Ftab%3Dexplorer',
+            });
+            actCell.appendChild(vb);
+          }
+          actCell.appendChild(
+            window.MovieRecordIcons.button({
+              icon: 'ban',
+              label: l.excludeItem,
+              variant: 'btn-outline-warning',
+              onClick: () => excludeNode(n, l, main),
+            }),
+          );
+
+          row.append(nameCell, barWrap, sizeCell, filesCell, actCell);
+          wrap.appendChild(row);
+
+          if (isOpen) {
+            const childWrap = el('div', 'mr-st-ts-children');
+            renderBranch(n.children, Math.max(1, Number(n.size) || 1), childWrap);
+            wrap.appendChild(childWrap);
+          }
+          container.appendChild(wrap);
+        });
+      };
+
+      const topSorted =
+        window.MovieRecordSorter && typeof window.MovieRecordSorter.sortEntries === 'function'
+          ? window.MovieRecordSorter.sortEntries(children, {
+              field: explorerState.sortField,
+              dir: explorerState.sortDir,
+              dirsFirst: explorerState.dirsFirst,
+            })
+          : children.slice();
+      const totalTop = topSorted.length;
+      const pageSize = explorerState.treePageSize || 25;
+      const totalPages = Math.max(1, Math.ceil(totalTop / pageSize));
+      if (explorerState.treePage > totalPages) explorerState.treePage = totalPages;
+      if (explorerState.treePage < 1) explorerState.treePage = 1;
+      const startIdx = (explorerState.treePage - 1) * pageSize;
+      const pagedTop = topSorted.slice(startIdx, startIdx + pageSize);
+
+      renderBranch(pagedTop, parentTotal, tsRoot);
+      dgWrap.appendChild(tsRoot);
+      card.appendChild(dgWrap);
+
+      const footer = el('div', 'mr-dg__footer');
+      const sizeWrap = el('label', 'mr-dg__pagesize');
+      sizeWrap.appendChild(document.createTextNode('Filas: '));
+      const sizeSel = document.createElement('select');
+      sizeSel.className = 'form-select form-select-sm';
+      [10, 25, 50, 100].forEach((n) => {
+        const o = document.createElement('option');
+        o.value = String(n);
+        o.textContent = String(n);
+        if (pageSize === n) o.selected = true;
+        sizeSel.appendChild(o);
+      });
+      sizeSel.addEventListener('change', () => {
+        explorerState.treePageSize = Number(sizeSel.value) || 25;
+        explorerState.treePage = 1;
+        render(main);
+      });
+      sizeWrap.appendChild(sizeSel);
+
+      const pager = el('div', 'mr-dg__pager');
+      const prevBtn = el('button', 'btn btn-sm btn-outline-secondary', 'Anterior');
+      prevBtn.type = 'button';
+      prevBtn.disabled = explorerState.treePage <= 1;
+      prevBtn.addEventListener('click', () => {
+        explorerState.treePage -= 1;
+        render(main);
+      });
+      const info = el(
+        'span',
+        '',
+        'Página ' + explorerState.treePage + ' de ' + totalPages + ' (' + totalTop + ')',
+      );
+      const nextBtn = el('button', 'btn btn-sm btn-outline-secondary', 'Siguiente');
+      nextBtn.type = 'button';
+      nextBtn.disabled = explorerState.treePage >= totalPages;
+      nextBtn.addEventListener('click', () => {
+        explorerState.treePage += 1;
+        render(main);
+      });
+      pager.append(prevBtn, info, nextBtn);
+      footer.append(sizeWrap, pager);
+      card.appendChild(footer);
+    } else {
+      const sorted = children
+        .filter((c) => (Number(c.size) || 0) > 0)
+        .slice()
+        .sort((a, b) => (Number(b.size) || 0) - (Number(a.size) || 0));
+      const total = sorted.reduce((s, it) => s + (Number(it.size) || 0), 0);
+      const rects = store().layoutTreemap(sorted, 0, 0, 100, 100, total, []);
+      const tm = el('div', 'mr-st-treemap');
+      tm.setAttribute('role', 'region');
+      tm.setAttribute('aria-label', l.viewHeatmap);
+
+      rects.forEach((r, idx) => {
+        const it = r.item;
+        const pct = ((Number(it.size) || 0) / Math.max(1, total)) * 100;
+        const colorIdx = (idx % 6) + 1;
+        const tile = el('button', 'mr-st-tm-tile mr-st-tm-tile--c' + colorIdx);
         tile.type = 'button';
-        tile.className = 'mr-st-tile mr-st-tile--c' + ((idx % 6) + 1);
-        tile.style.flex = Math.max(1, share) + ' 1 ' + (140 + Math.min(200, share * 3)) + 'px';
-        tile.title = item.name + ' · ' + formatBytes(item.size) + ' (' + share + '%)';
+        tile.style.left = r.x + '%';
+        tile.style.top = r.y + '%';
+        tile.style.width = r.w + '%';
+        tile.style.height = r.h + '%';
+        tile.title =
+          it.name +
+          ' — ' +
+          (it.estimated ? '~' : '') +
+          fmtBytes(it.size) +
+          ' (' +
+          pct.toFixed(1) +
+          '%, ' +
+          (it.files || 1) +
+          ' ' +
+          l.filesLbl +
+          ')';
+
+        if (r.w >= 11 && r.h >= 12) {
+          tile.appendChild(el('span', 'mr-st-tm-tile__name', it.name));
+        }
+        if (r.w >= 14 && r.h >= 20) {
+          tile.appendChild(
+            el(
+              'span',
+              'mr-st-tm-tile__meta',
+              (it.estimated ? '~' : '') + fmtBytes(it.size) + ' · ' + pct.toFixed(1) + '%',
+            ),
+          );
+        }
+
         tile.addEventListener('click', () => {
-          if (item.type === 'dir') {
-            state.pathStack.push(item.name);
+          if (it.type === 'dir') {
+            explorerState.pathStack.push(it.name);
             render(main);
           } else {
-            openItemDrawer(item, prefix + '/' + item.name);
+            openNodeDrawer(it, l);
           }
         });
-        const name = document.createElement('div');
-        name.className = 'mr-st-tile__name';
-        name.textContent = (item.type === 'dir' ? '▸ ' : '') + item.name;
-        const meta = document.createElement('div');
-        meta.className = 'mr-st-tile__meta';
-        const sz = document.createElement('span');
-        sz.textContent = formatBytes(item.size);
-        const pct = document.createElement('span');
-        pct.textContent = share + '% · ' + item.files + ' f';
-        meta.append(sz, pct);
-        tile.append(name, meta);
-        map.appendChild(tile);
+        tm.appendChild(tile);
       });
-    container.appendChild(map);
+      card.appendChild(tm);
+    }
+
+    return card;
   }
 
-  /* ---------- Tab 4: Normalize (Rules + Duplicates + Resolution Queue) ---------- */
-  function renderNormalize(container, l, main) {
-    // Rules Section
-    const rulesHead = document.createElement('h2');
-    rulesHead.className = 'mr-st-card__title';
-    rulesHead.textContent = l.normRulesHead;
-    container.appendChild(rulesHead);
+  /* ---------------- Hub Tab 3: Global Rules (mr.proto.globalRules) ---------------- */
 
-    const grid = document.createElement('div');
-    grid.className = 'mr-st-rules-grid';
+  function renderGlobalRulesTab(l, main) {
+    const ovCount = activeOverrideCount();
+    const card = el('section', 'mr-st-card');
+    const head = el('div', 'mr-st-card__head');
+    const hLeft = el('div');
+    hLeft.append(el('h2', 'mr-st-card__title', l.globalRulesTitle));
+    hLeft.append(el('p', 'small text-body-secondary mb-0', l.globalRulesSub));
 
-    // Layout box
-    const layoutBox = document.createElement('div');
-    layoutBox.className = 'mr-st-rule-box';
-    const lTitle = document.createElement('h3');
-    lTitle.className = 'mr-st-rule-box__title';
-    lTitle.textContent = l.rulesLayoutTitle;
-    layoutBox.appendChild(lTitle);
-    [
-      ['by-work', l.layoutByWork],
-      ['flat', l.layoutFlat],
-    ].forEach(([val, txt]) => {
-      const lbl = document.createElement('label');
-      lbl.className = 'form-check d-flex align-items-center gap-2';
-      const r = document.createElement('input');
-      r.type = 'radio';
-      r.name = 'mr-layout';
-      r.className = 'form-check-input mt-0';
-      r.checked = state.rules.layout === val;
-      r.addEventListener('change', () => {
-        state.rules.layout = val;
+    const hRight = el('div', 'd-flex flex-wrap align-items-center gap-2');
+    hRight.appendChild(
+      el(
+        'span',
+        'mr-st-pill ' + (ovCount > 0 ? 'mr-st-pill--override' : 'mr-st-pill--ok'),
+        ovCount > 0 ? l.overridesActiveBadge(ovCount) : l.noOverridesBadge,
+      ),
+    );
+    if (ovCount > 0) {
+      const clearOvBtn = el('button', 'btn btn-sm btn-outline-warning', l.resetAllOverrides);
+      clearOvBtn.type = 'button';
+      clearOvBtn.addEventListener('click', () => {
+        flow.runOverrides = {};
+        saveFlow();
+        window.MovieRecordShell.toast(l.savedNotice, '');
         render(main);
       });
-      const sp = document.createElement('span');
-      sp.textContent = txt;
-      lbl.append(r, sp);
-      layoutBox.appendChild(lbl);
+      hRight.appendChild(clearOvBtn);
+    }
+    const resetDefBtn = el('button', 'btn btn-sm btn-outline-secondary', l.resetDefaults);
+    resetDefBtn.type = 'button';
+    resetDefBtn.addEventListener('click', () => {
+      saveGlobalRules({
+        layout: DEFAULT_GLOBAL_RULES.layout,
+        esTitles: DEFAULT_GLOBAL_RULES.esTitles,
+        keepTech: DEFAULT_GLOBAL_RULES.keepTech,
+        audioTemplate: DEFAULT_GLOBAL_RULES.audioTemplate,
+        sidecarPolicy: DEFAULT_GLOBAL_RULES.sidecarPolicy,
+        pinnedAliases: DEFAULT_GLOBAL_RULES.pinnedAliases.slice(),
+        exclusions: DEFAULT_GLOBAL_RULES.exclusions.slice(),
+      });
+      window.MovieRecordShell.toast(l.savedNotice, '');
+      render(main);
     });
-    grid.appendChild(layoutBox);
+    hRight.appendChild(resetDefBtn);
+    head.append(hLeft, hRight);
+    card.appendChild(head);
 
-    // Titles, audio template & sidecars box
-    const metaBox = document.createElement('div');
-    metaBox.className = 'mr-st-rule-box';
-    const mTitle = document.createElement('h3');
-    mTitle.className = 'mr-st-rule-box__title';
-    mTitle.textContent = l.rulesMetaTitle;
-    metaBox.appendChild(mTitle);
+    const grid = el('div', 'mr-st-rules-grid');
 
-    const makeCheck = (checked, text, onChange) => {
-      const lbl = document.createElement('label');
-      lbl.className = 'form-check d-flex align-items-start gap-2';
-      const cb = document.createElement('input');
-      cb.type = 'checkbox';
-      cb.className = 'form-check-input mt-1';
-      cb.checked = checked;
-      cb.addEventListener('change', () => onChange(cb.checked));
-      const sp = document.createElement('span');
-      sp.textContent = text;
-      lbl.append(cb, sp);
-      return lbl;
-    };
-
-    metaBox.appendChild(
-      makeCheck(state.rules.spanishTitles, l.esTitles, (v) => {
-        state.rules.spanishTitles = v;
+    // Layout & toggles
+    const bLayout = el('div', 'mr-st-rule-box');
+    bLayout.appendChild(el('h3', 'mr-st-rule-box__title', l.layoutLbl));
+    [
+      ['work', l.layoutWork],
+      ['flat', l.layoutFlat],
+    ].forEach(([v, txt]) => {
+      const lbl = el('label', 'form-check d-flex align-items-center gap-2');
+      const r = el('input', 'form-check-input mt-0');
+      r.type = 'radio';
+      r.name = 'mr-global-layout';
+      r.checked = globalRules.layout === v;
+      r.addEventListener('change', () => {
+        globalRules.layout = v;
+        saveGlobalRules(globalRules);
+        window.MovieRecordShell.toast(l.savedNotice, '');
         render(main);
-      }),
-    );
-    metaBox.appendChild(
-      makeCheck(state.rules.keepTechTags, l.keepTech, (v) => {
-        state.rules.keepTechTags = v;
-        render(main);
-      }),
-    );
-
-    const atLbl = document.createElement('label');
-    atLbl.className = 'form-label mt-1 mb-0 small';
-    atLbl.textContent = l.audioTplLbl;
-    const atInp = document.createElement('input');
-    atInp.type = 'text';
-    atInp.className = 'form-control form-control-sm mr-mono';
-    atInp.value = state.rules.audioTemplate;
-    atInp.addEventListener('input', () => {
-      state.rules.audioTemplate = atInp.value || 'audio/{artist}/{year} - {album}/';
+      });
+      lbl.append(r, el('span', 'small', txt));
+      bLayout.appendChild(lbl);
     });
 
-    const scLbl = document.createElement('label');
-    scLbl.className = 'form-label mt-1 mb-0 small';
-    scLbl.textContent = l.sidecarLbl;
-    const scSel = document.createElement('select');
-    scSel.className = 'form-select form-select-sm';
+    const esLbl = el('label', 'form-check form-switch d-flex align-items-center gap-2 mt-2 mb-0');
+    const esCb = el('input', 'form-check-input mt-0');
+    esCb.type = 'checkbox';
+    esCb.checked = !!globalRules.esTitles;
+    esCb.addEventListener('change', () => {
+      globalRules.esTitles = esCb.checked;
+      saveGlobalRules(globalRules);
+    });
+    esLbl.append(esCb, el('span', 'small', l.esTitlesLbl));
+    bLayout.appendChild(esLbl);
+
+    const tcLbl = el('label', 'form-check form-switch d-flex align-items-center gap-2 mb-0');
+    const tcCb = el('input', 'form-check-input mt-0');
+    tcCb.type = 'checkbox';
+    tcCb.checked = !!globalRules.keepTech;
+    tcCb.addEventListener('change', () => {
+      globalRules.keepTech = tcCb.checked;
+      saveGlobalRules(globalRules);
+    });
+    tcLbl.append(tcCb, el('span', 'small', l.keepTechLbl));
+    bLayout.appendChild(tcLbl);
+    grid.appendChild(bLayout);
+
+    // Audio template & sidecar policy
+    const bMeta = el('div', 'mr-st-rule-box');
+    bMeta.appendChild(el('h3', 'mr-st-rule-box__title', l.audioTplLbl));
+    const aIn = el('input', 'form-control form-control-sm mr-mono');
+    aIn.type = 'text';
+    aIn.value = globalRules.audioTemplate;
+    aIn.addEventListener('change', () => {
+      globalRules.audioTemplate = aIn.value.trim() || DEFAULT_GLOBAL_RULES.audioTemplate;
+      saveGlobalRules(globalRules);
+      window.MovieRecordShell.toast(l.savedNotice, '');
+    });
+    bMeta.appendChild(aIn);
+
+    bMeta.appendChild(el('h3', 'mr-st-rule-box__title mt-2', l.sidecarLbl));
+    const sSel = el('select', 'form-select form-select-sm');
     [
       ['move', l.sidecarMove],
       ['review', l.sidecarReview],
       ['leave', l.sidecarLeave],
-    ].forEach(([val, txt]) => {
-      const o = document.createElement('option');
-      o.value = val;
-      o.textContent = txt;
-      if (state.rules.sidecars === val) o.selected = true;
-      scSel.appendChild(o);
+    ].forEach(([v, txt]) => {
+      const o = el('option', '', txt);
+      o.value = v;
+      if (globalRules.sidecarPolicy === v) o.selected = true;
+      sSel.appendChild(o);
     });
-    scSel.addEventListener('change', () => {
-      state.rules.sidecars = scSel.value;
-      render(main);
+    sSel.addEventListener('change', () => {
+      globalRules.sidecarPolicy = sSel.value;
+      saveGlobalRules(globalRules);
+      window.MovieRecordShell.toast(l.savedNotice, '');
     });
-    metaBox.append(atLbl, atInp, scLbl, scSel);
-    grid.appendChild(metaBox);
+    bMeta.appendChild(sSel);
+    grid.appendChild(bMeta);
 
-    // Pinned aliases box
-    const pinBox = document.createElement('div');
-    pinBox.className = 'mr-st-rule-box';
-    const pTitle = document.createElement('h3');
-    pTitle.className = 'mr-st-rule-box__title';
-    pTitle.textContent = l.pinnedTitle;
-    const pNote = document.createElement('p');
-    pNote.className = 'small text-body-secondary mb-0';
-    pNote.textContent = l.pinnedNote;
-    const pChips = document.createElement('div');
-    pChips.className = 'mr-st-chips';
-    state.rules.pinnedAliases.forEach((alias) => {
-      const chip = document.createElement('span');
-      chip.className = 'mr-st-chip';
-      chip.textContent = '★ ' + alias;
-      pChips.appendChild(chip);
-    });
-    pinBox.append(pTitle, pNote, pChips);
-    grid.appendChild(pinBox);
-
-    // Exclusions box
-    const exBox = document.createElement('div');
-    exBox.className = 'mr-st-rule-box';
-    const eTitle = document.createElement('h3');
-    eTitle.className = 'mr-st-rule-box__title';
-    eTitle.textContent = l.exclTitle;
-    const eChips = document.createElement('div');
-    eChips.className = 'mr-st-chips';
-    state.rules.exclusions.forEach((ex, idx) => {
-      const chip = document.createElement('span');
-      chip.className = 'mr-st-chip';
-      const txt = document.createElement('span');
-      txt.textContent = ex;
-      const rm = document.createElement('button');
-      rm.type = 'button';
-      rm.setAttribute('aria-label', 'Remove ' + ex);
-      rm.textContent = '×';
-      rm.addEventListener('click', () => {
-        state.rules.exclusions.splice(idx, 1);
+    // Pinned aliases & Exclusions
+    grid.appendChild(
+      makeChipBox(l.pinnedTitle, l.aliasPh, globalRules.pinnedAliases, null, (next) => {
+        globalRules.pinnedAliases = next;
+        saveGlobalRules(globalRules);
         render(main);
-      });
-      chip.append(txt, rm);
-      eChips.appendChild(chip);
-    });
-    const addRow = document.createElement('div');
-    addRow.className = 'd-flex gap-2';
-    const inp = document.createElement('input');
-    inp.type = 'text';
-    inp.className = 'form-control form-control-sm';
-    inp.placeholder = l.exclPlaceholder;
-    const addBtn = document.createElement('button');
-    addBtn.type = 'button';
-    addBtn.className = 'btn btn-sm btn-primary';
-    addBtn.textContent = l.add;
-    addBtn.addEventListener('click', () => {
-      const v = inp.value.trim();
-      if (!v) return;
-      if (!state.rules.exclusions.includes(v)) state.rules.exclusions.push(v);
-      render(main);
-    });
-    addRow.append(inp, addBtn);
-    exBox.append(eTitle, eChips, addRow);
-    grid.appendChild(exBox);
-
-    container.appendChild(grid);
-
-    // Duplicates Section
-    const dupHead = document.createElement('h3');
-    dupHead.className = 'mr-st-section-title';
-    dupHead.textContent = l.normDupesHead;
-    container.appendChild(dupHead);
-
-    const dAlert = document.createElement('div');
-    dAlert.className = 'alert alert-warning mb-0';
-    dAlert.textContent = l.dupesBanner;
-    container.appendChild(dAlert);
-
-    const dList = document.createElement('div');
-    dList.className = 'mr-st-group-list';
-    state.duplicates.forEach((g) => {
-      const card = document.createElement('div');
-      card.className =
-        'mr-st-group ' +
-        (g.decision !== 'pending'
-          ? 'mr-st-group--done'
-          : g.kind === 'exact'
-            ? 'mr-st-group--exact'
-            : '');
-
-      const top = document.createElement('div');
-      top.className = 'd-flex flex-wrap align-items-center justify-content-between gap-2';
-      const titleWrap = document.createElement('div');
-      titleWrap.className = 'd-flex flex-wrap align-items-center gap-2';
-      const idEl = document.createElement('span');
-      idEl.className = 'mr-mono fw-semibold';
-      idEl.textContent = g.id;
-      const tEl = document.createElement('strong');
-      tEl.textContent = g.title;
-      const kPill = document.createElement('span');
-      kPill.className =
-        'mr-st-pill ' + (g.kind === 'exact' ? 'mr-st-pill--warn' : 'mr-st-pill--info');
-      kPill.textContent = g.kind === 'exact' ? l.exact : l.probable;
-      titleWrap.append(idEl, tEl, kPill);
-
-      const stPill = document.createElement('span');
-      stPill.className =
-        'mr-st-pill ' +
-        (g.decision === 'keep-both'
-          ? 'mr-st-pill--ok'
-          : g.decision === 'quarantine'
-            ? 'mr-st-pill--warn'
-            : '');
-      stPill.textContent =
-        g.decision === 'keep-both'
-          ? l.statusKeepBoth
-          : g.decision === 'quarantine'
-            ? l.statusQuarantine
-            : l.statusPending;
-      top.append(titleWrap, stPill);
-
-      const files = document.createElement('div');
-      files.className = 'mr-st-group__files';
-      const hashLine = document.createElement('div');
-      hashLine.className = 'text-body-secondary';
-      hashLine.textContent = g.hash;
-      files.appendChild(hashLine);
-      g.files.forEach((f) => {
-        const line = document.createElement('div');
-        line.textContent = f;
-        files.appendChild(line);
-      });
-
-      const acts = document.createElement('div');
-      acts.className = 'mr-st-group__actions';
-      const keepBtn = document.createElement('button');
-      keepBtn.type = 'button';
-      keepBtn.className =
-        'btn btn-sm ' + (g.decision === 'keep-both' ? 'btn-success' : 'btn-outline-success');
-      keepBtn.textContent = l.keepBoth;
-      keepBtn.addEventListener('click', () => {
-        g.decision = 'keep-both';
+      }),
+    );
+    grid.appendChild(
+      makeChipBox(l.exclTitle, l.exclPh, globalRules.exclusions, null, (next) => {
+        globalRules.exclusions = next;
+        saveGlobalRules(globalRules);
         render(main);
-      });
-      const qBtn = document.createElement('button');
-      qBtn.type = 'button';
-      qBtn.className =
-        'btn btn-sm ' + (g.decision === 'quarantine' ? 'btn-warning' : 'btn-outline-warning');
-      qBtn.textContent = l.quarantine;
-      qBtn.addEventListener('click', () => {
-        g.decision = 'quarantine';
-        render(main);
-      });
-      const rst = document.createElement('button');
-      rst.type = 'button';
-      rst.className = 'btn btn-sm btn-outline-secondary';
-      rst.textContent = l.resetAction;
-      rst.addEventListener('click', () => {
-        g.decision = 'pending';
-        render(main);
-      });
-      acts.append(keepBtn, qBtn, rst);
+      }),
+    );
 
-      card.append(top, files, acts);
-      dList.appendChild(card);
-    });
-    container.appendChild(dList);
-
-    // Resolution Queue Section
-    const qHead = document.createElement('h3');
-    qHead.className = 'mr-st-section-title';
-    qHead.textContent = l.normQueueHead;
-    container.appendChild(qHead);
-
-    const qAlert = document.createElement('div');
-    qAlert.className = 'alert alert-info mb-0';
-    qAlert.textContent = l.queueBanner;
-    container.appendChild(qAlert);
-
-    const qList = document.createElement('div');
-    qList.className = 'mr-st-group-list';
-    state.queue.forEach((item) => {
-      const card = document.createElement('div');
-      card.className =
-        'mr-st-group ' +
-        (item.status === 'approved'
-          ? 'mr-st-group--done'
-          : item.kind === 'collision' || item.kind === 'orphan'
-            ? 'mr-st-group--error'
-            : '');
-
-      const top = document.createElement('div');
-      top.className = 'd-flex flex-wrap align-items-center justify-content-between gap-2';
-      const left = document.createElement('div');
-      left.className = 'd-flex flex-wrap align-items-center gap-2';
-      const idEl = document.createElement('span');
-      idEl.className = 'mr-mono fw-semibold';
-      idEl.textContent = item.id;
-      const kPill = document.createElement('span');
-      kPill.className = 'mr-st-pill mr-st-pill--info';
-      kPill.textContent = item.kind.toUpperCase();
-      left.append(idEl, kPill);
-      if (item.untrustedAi) {
-        const ai = document.createElement('span');
-        ai.className = 'mr-st-pill mr-st-pill--untrusted';
-        ai.textContent = l.untrustedAi;
-        left.appendChild(ai);
-      }
-
-      const st = document.createElement('span');
-      st.className =
-        'mr-st-pill ' +
-        (item.status === 'approved'
-          ? 'mr-st-pill--ok'
-          : item.status === 'deferred'
-            ? 'mr-st-pill--warn'
-            : '');
-      st.textContent =
-        item.status === 'approved'
-          ? l.statusApproved
-          : item.status === 'manual'
-            ? l.statusManual
-            : item.status === 'deferred'
-              ? l.statusDeferred
-              : l.statusPending;
-      top.append(left, st);
-
-      const box = document.createElement('div');
-      box.className = 'mr-st-group__files';
-      const pLine = document.createElement('div');
-      pLine.textContent = item.path;
-      const sLine = document.createElement('div');
-      sLine.className = 'text-body-secondary';
-      sLine.textContent = (item.untrustedAi ? l.aiHint + ' ' : '→ ') + item.suggestion;
-      const dLine = document.createElement('div');
-      dLine.className = 'text-body-secondary';
-      dLine.textContent = item.detail;
-      box.append(pLine, sLine, dLine);
-
-      const acts = document.createElement('div');
-      acts.className = 'mr-st-group__actions';
-      const approve = document.createElement('button');
-      approve.type = 'button';
-      approve.className = 'btn btn-sm btn-outline-success';
-      approve.textContent = l.acceptHint;
-      approve.addEventListener('click', () => {
-        item.status = 'approved';
-        render(main);
-      });
-      const manual = document.createElement('button');
-      manual.type = 'button';
-      manual.className = 'btn btn-sm btn-outline-secondary';
-      manual.textContent = l.keepManual;
-      manual.addEventListener('click', () => {
-        item.status = 'manual';
-        render(main);
-      });
-      const defer = document.createElement('button');
-      defer.type = 'button';
-      defer.className = 'btn btn-sm btn-outline-warning';
-      defer.textContent = l.skipItem;
-      defer.addEventListener('click', () => {
-        item.status = 'deferred';
-        render(main);
-      });
-      acts.append(approve, manual, defer);
-
-      card.append(top, box, acts);
-      qList.appendChild(card);
-    });
-    container.appendChild(qList);
+    card.appendChild(grid);
+    card.appendChild(renderRuleChainEditor(l, main));
+    return card;
   }
 
-  /* ---------- Tab 5: Plan & Storage Jobs ---------- */
-  function renderPlan(container, l) {
-    const shell = window.MovieRecordShell;
-    const rows = buildPlanRows();
-    const readyCount = rows.filter((r) => r.safety === 'ready' || r.safety === 'quarantine').length;
-    const blockedCount = rows.filter((r) => r.safety === 'blocked').length;
-    const exclCount = rows.filter((r) => r.safety === 'excluded').length;
+  /* ---------------- Duplicate Detection Config (mr.proto.dupConfig) ---------------- */
 
-    const head = document.createElement('div');
-    head.className = 'mr-st-card__head';
-    const info = document.createElement('div');
-    const h = document.createElement('h2');
-    h.className = 'mr-st-card__title';
-    h.textContent = l.planTitle;
-    const p = document.createElement('p');
-    p.className = 'small text-body-secondary mb-0';
-    p.textContent = l.planSub;
-    info.append(h, p);
-
-    const launch = document.createElement('button');
-    launch.type = 'button';
-    launch.className = 'btn btn-primary';
-    launch.textContent = l.launchJob;
-    launch.addEventListener('click', () => {
-      const now = new Date().toISOString().slice(11, 19);
-      const job = shell.jobs.add({
-        type: 'STORAGE_NORMALIZE',
-        title: 'Normalización + Plan revisable (' + readyCount + ' ops)',
-        source: state.rootTree.name + ' (' + state.rules.layout + ')',
-        status: 'running',
-        progress: 8,
-        stage: 0,
-        leaseOwner: 'runner-01 (fence #421)',
-        itemsTotal: rows.length * 40,
-        itemsDone: 12,
-        warnings: blockedCount,
-        errors: 0,
-        logs: [
-          '[' + now + '] INFO  STORAGE_NORMALIZE created from Storage Hub',
-          '[' +
-            now +
-            '] INFO  Staging -> Verify -> Journal pipeline initialized (layout=' +
-            state.rules.layout +
-            ')',
-          '[' + now + '] WARN  ' + blockedCount + ' items held back by safety blocks',
-        ],
-      });
-      shell.toast(l.jobCreated + job.id, '');
-      shell.navigate('jobs.html?type=storage&job=' + encodeURIComponent(job.id));
+  function renderDupConfigTab(l, main) {
+    const card = el('section', 'mr-st-card');
+    const head = el('div', 'mr-st-card__head');
+    const hLeft = el('div');
+    hLeft.append(el('h2', 'mr-st-card__title', l.dupCfgTitle));
+    hLeft.append(el('p', 'small text-body-secondary mb-0', l.dupCfgSub));
+    const resetBtn = el('button', 'btn btn-sm btn-outline-secondary', l.resetDefaults);
+    resetBtn.type = 'button';
+    resetBtn.addEventListener('click', () => {
+      saveDupConfig(Object.assign({}, DEFAULT_DUP_CONFIG));
+      window.MovieRecordShell.toast(l.savedNotice, '');
+      render(main);
     });
-    head.append(info, launch);
-    container.appendChild(head);
+    head.append(hLeft, resetBtn);
+    card.appendChild(head);
 
-    const strip = document.createElement('div');
-    strip.className = 'mr-st-summary-strip';
-    [
-      [l.planOps, String(rows.length)],
-      [l.planReady, String(readyCount)],
-      [l.planBlocked, String(blockedCount)],
-      [l.planExcluded, String(exclCount)],
-    ].forEach(([lbl, val]) => {
-      const sp = document.createElement('span');
-      sp.textContent = lbl + ' ' + val;
-      strip.appendChild(sp);
+    // Locked safety rule banner
+    const locked = el('div', 'mr-st-dup-locked');
+    const lockText = el('div');
+    lockText.append(
+      el('div', 'fw-semibold small', l.dupLockedTitle),
+      el('div', 'small text-body-secondary', l.dupLockedDesc),
+    );
+    const lockToggle = el('label', 'form-check form-switch d-flex align-items-center gap-2 mb-0');
+    const lockCb = el('input', 'form-check-input mt-0');
+    lockCb.type = 'checkbox';
+    lockCb.checked = true;
+    lockCb.disabled = true;
+    lockCb.setAttribute('aria-readonly', 'true');
+    lockToggle.append(lockCb, el('span', 'mr-mono small fw-semibold', l.dupLockedCheck));
+    locked.append(lockText, lockToggle);
+    card.appendChild(locked);
+
+    const grid = el('div', 'mr-st-dup-cfg-grid');
+
+    // Hashing box
+    const hashBox = el('div', 'mr-st-rule-box');
+    hashBox.appendChild(el('h3', 'mr-st-rule-box__title', l.dupHashingTitle));
+
+    const makeToggle = (checked, label, desc, onChange) => {
+      const wrap = el('div', 'd-grid gap-1');
+      const lbl = el('label', 'form-check form-switch d-flex align-items-center gap-2 mb-0');
+      const cb = el('input', 'form-check-input mt-0');
+      cb.type = 'checkbox';
+      cb.checked = !!checked;
+      cb.addEventListener('change', () => onChange(cb.checked));
+      lbl.append(cb, el('span', 'small fw-semibold', label));
+      wrap.appendChild(lbl);
+      if (desc) wrap.appendChild(el('span', 'small text-body-secondary ps-4', desc));
+      return wrap;
+    };
+
+    hashBox.appendChild(
+      makeToggle(dupConfig.exactHash, l.dupExactLbl, l.dupExactDesc, (val) => {
+        dupConfig.exactHash = val;
+        saveDupConfig(dupConfig);
+      }),
+    );
+    hashBox.appendChild(
+      makeToggle(dupConfig.partialHash, l.dupPartialLbl, l.dupPartialDesc, (val) => {
+        dupConfig.partialHash = val;
+        saveDupConfig(dupConfig);
+      }),
+    );
+    grid.appendChild(hashBox);
+
+    // Matching & variants box
+    const matchBox = el('div', 'mr-st-rule-box');
+    matchBox.appendChild(el('h3', 'mr-st-rule-box__title', l.dupMatchingTitle));
+
+    const fuzzyWrap = el('div', 'd-grid gap-1');
+    fuzzyWrap.appendChild(el('label', 'form-label small mb-0', l.dupFuzzyLbl));
+    const fuzzyRow = el('div', 'd-flex align-items-center gap-2');
+    const fuzzyRange = el('input', 'form-range flex-grow-1');
+    fuzzyRange.type = 'range';
+    fuzzyRange.min = '50';
+    fuzzyRange.max = '100';
+    fuzzyRange.step = '1';
+    fuzzyRange.value = String(dupConfig.fuzzyTitlePct);
+    const fuzzyNum = el('input', 'form-control form-control-sm mr-mono');
+    fuzzyNum.type = 'number';
+    fuzzyNum.min = '50';
+    fuzzyNum.max = '100';
+    fuzzyNum.style.width = '76px';
+    fuzzyNum.value = String(dupConfig.fuzzyTitlePct);
+
+    const syncFuzzy = (raw) => {
+      const n = Math.max(50, Math.min(100, Math.round(Number(raw) || 85)));
+      fuzzyRange.value = String(n);
+      fuzzyNum.value = String(n);
+      dupConfig.fuzzyTitlePct = n;
+      saveDupConfig(dupConfig);
+    };
+    fuzzyRange.addEventListener('input', () => syncFuzzy(fuzzyRange.value));
+    fuzzyNum.addEventListener('change', () => syncFuzzy(fuzzyNum.value));
+    fuzzyRow.append(fuzzyRange, fuzzyNum, el('span', 'mr-mono small', '%'));
+    fuzzyWrap.appendChild(fuzzyRow);
+    matchBox.appendChild(fuzzyWrap);
+
+    const durWrap = el('div', 'd-grid gap-1');
+    durWrap.appendChild(el('label', 'form-label small mb-0', l.dupDurationLbl));
+    const durRow = el('div', 'd-flex align-items-center gap-2');
+    const durIn = el('input', 'form-control form-control-sm mr-mono');
+    durIn.type = 'number';
+    durIn.min = '0';
+    durIn.max = '600';
+    durIn.style.width = '96px';
+    durIn.value = String(dupConfig.durationToleranceSec);
+    durIn.addEventListener('change', () => {
+      const n = Math.max(0, Math.round(Number(durIn.value) || 0));
+      durIn.value = String(n);
+      dupConfig.durationToleranceSec = n;
+      saveDupConfig(dupConfig);
     });
-    container.appendChild(strip);
+    durRow.append(el('span', 'mr-mono small', '±'), durIn, el('span', 'mr-mono small', 's'));
+    durWrap.appendChild(durRow);
+    matchBox.appendChild(durWrap);
 
-    const wrap = document.createElement('div');
-    wrap.className = 'table-responsive';
-    const table = document.createElement('table');
-    table.className = 'table table-sm align-middle mb-0';
-    const thead = document.createElement('thead');
-    const hr = document.createElement('tr');
-    [l.colBefore, l.colAfter, l.colRule, l.colSafety].forEach((txt) => {
-      const th = document.createElement('th');
-      th.textContent = txt;
-      hr.appendChild(th);
+    matchBox.appendChild(
+      makeToggle(dupConfig.keepVariants, l.dupKeepVariantsLbl, null, (val) => {
+        dupConfig.keepVariants = val;
+        saveDupConfig(dupConfig);
+      }),
+    );
+    matchBox.appendChild(
+      makeToggle(dupConfig.ignoreSidecars, l.dupIgnoreSidecarsLbl, null, (val) => {
+        dupConfig.ignoreSidecars = val;
+        saveDupConfig(dupConfig);
+      }),
+    );
+    grid.appendChild(matchBox);
+
+    // Quarantine box
+    const qBox = el('div', 'mr-st-rule-box');
+    qBox.appendChild(el('h3', 'mr-st-rule-box__title', l.dupQuarantineTitle));
+    qBox.appendChild(el('label', 'form-label small mb-0', l.dupQuarantineLbl));
+    const qIn = el('input', 'form-control form-control-sm mr-mono');
+    qIn.type = 'text';
+    qIn.value = dupConfig.quarantinePath;
+    qIn.addEventListener('change', () => {
+      dupConfig.quarantinePath = qIn.value.trim() || DEFAULT_DUP_CONFIG.quarantinePath;
+      qIn.value = dupConfig.quarantinePath;
+      saveDupConfig(dupConfig);
+      window.MovieRecordShell.toast(l.savedNotice, '');
     });
-    thead.appendChild(hr);
-    const tbody = document.createElement('tbody');
-    rows.forEach((r) => {
-      const tr = document.createElement('tr');
-      const tdB = document.createElement('td');
-      tdB.className = 'mr-st-diff-old';
-      tdB.textContent = r.before;
-      const tdA = document.createElement('td');
-      tdA.className = r.safety === 'blocked' ? 'mr-st-diff-blocked' : 'mr-st-diff-new';
-      tdA.textContent = r.after;
-      const tdR = document.createElement('td');
-      tdR.className = 'small';
-      tdR.textContent = r.rule;
-      const tdS = document.createElement('td');
-      tdS.appendChild(safetyPill(r.safety, l));
-      tr.append(tdB, tdA, tdR, tdS);
-      tbody.appendChild(tr);
+    qBox.appendChild(qIn);
+    grid.appendChild(qBox);
+
+    card.appendChild(grid);
+
+    // v1.0b (proto 6.2): Quarantine & Verification Ladder
+    const qSection = el('section', 'mr-st-quarantine-section');
+    const qHead = el('div', 'd-flex flex-wrap align-items-center justify-content-between gap-2');
+    const qHeadLeft = el('div');
+    qHeadLeft.append(
+      el('h3', 'mr-st-rule-box__title mb-1', 'Cuarentena y escalera de verificación'),
+      el(
+        'p',
+        'small text-body-secondary mb-0',
+        'Los pipelines automáticos nunca borran archivos. Cada nivel destructivo requiere verificación humana explícita.',
+      ),
+    );
+    qHead.appendChild(qHeadLeft);
+    qSection.appendChild(qHead);
+
+    // Step 1: Unlock Mover a Cuarentena (1-step verification)
+    const moveBox = el('div', 'mr-st-verify-box');
+    const moveRow = el('div', 'd-flex flex-wrap align-items-center justify-content-between gap-2');
+    const moveInfo = el('div');
+    moveInfo.append(
+      el('div', 'small fw-semibold', 'Nivel 1 · Mover a Cuarentena'),
+      el(
+        'div',
+        'small text-body-secondary',
+        quarantineState.moveUnlocked
+          ? 'Desbloqueado para esta sesión (no borra archivos).'
+          : 'Bloqueado. Requiere frase de confirmación de 1 paso.',
+      ),
+    );
+    const moveBtn = el(
+      'button',
+      'btn btn-sm ' +
+        (quarantineState.moveUnlocked ? 'btn-outline-success' : 'btn-outline-warning'),
+      quarantineState.moveUnlocked ? 'Desbloqueado ✓' : 'Desbloquear mover a cuarentena',
+    );
+    moveBtn.type = 'button';
+    moveBtn.addEventListener('click', () => {
+      if (quarantineState.moveUnlocked) {
+        quarantineState.moveUnlocked = false;
+        render(main);
+        return;
+      }
+      openQuarantineMoveModal(l, main);
     });
-    table.append(thead, tbody);
-    wrap.appendChild(table);
-    container.appendChild(wrap);
+    moveRow.append(moveInfo, moveBtn);
+    moveBox.appendChild(moveRow);
+    qSection.appendChild(moveBox);
 
-    // Embedded storage-filtered jobs list
-    const jHead = document.createElement('div');
-    jHead.className =
-      'd-flex flex-wrap align-items-center justify-content-between gap-2 pt-3 border-top';
-    const jTitle = document.createElement('h3');
-    jTitle.className = 'mr-st-card__title mb-0';
-    jTitle.textContent = l.embeddedJobsTitle;
-    const allLink = document.createElement('a');
-    allLink.href = 'jobs.html?type=storage';
-    allLink.className = 'btn btn-sm btn-outline-secondary';
-    allLink.textContent = l.viewAllJobs;
-    jHead.append(jTitle, allLink);
-    container.appendChild(jHead);
+    // Step 2: Inside Quarantine — Borrado físico definitivo (triple verification)
+    const delBox = el('div', 'mr-st-verify-box');
+    const delRow = el('div', 'd-flex flex-wrap align-items-center justify-content-between gap-2');
+    const delInfo = el('div');
+    delInfo.append(
+      el(
+        'div',
+        'small fw-semibold text-danger',
+        'Nivel 2 · Borrado físico definitivo (solo Cuarentena)',
+      ),
+      el(
+        'div',
+        'small text-body-secondary',
+        quarantineState.deleteUnlocked
+          ? 'Desbloqueado para esta sesión. Acción irreversible.'
+          : 'Bloqueado. Requiere triple verificación (CAPTCHA SVG + frase exacta + suma).',
+      ),
+    );
+    const delBtn = el(
+      'button',
+      'btn btn-sm ' + (quarantineState.deleteUnlocked ? 'btn-danger' : 'btn-outline-danger'),
+      quarantineState.deleteUnlocked ? 'Desbloqueado (sesión)' : 'Desbloquear borrado definitivo',
+    );
+    delBtn.type = 'button';
+    delBtn.addEventListener('click', () => {
+      if (quarantineState.deleteUnlocked) {
+        quarantineState.deleteUnlocked = false;
+        render(main);
+        return;
+      }
+      openTripleDeleteModal(l, main);
+    });
+    delRow.append(delInfo, delBtn);
+    delBox.appendChild(delRow);
+    qSection.appendChild(delBox);
 
-    const storageJobs = shell.jobs
+    card.appendChild(qSection);
+    return card;
+  }
+
+  function makeOfflineCaptchaSvg(code) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 180 52');
+    svg.setAttribute('class', 'mr-st-captcha-svg');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'CAPTCHA code');
+
+    const line1 = document.createElementNS(ns, 'line');
+    line1.setAttribute('x1', '8');
+    line1.setAttribute('y1', '14');
+    line1.setAttribute('x2', '172');
+    line1.setAttribute('y2', '38');
+    line1.setAttribute('stroke', 'var(--mr-border-strong)');
+    line1.setAttribute('stroke-width', '1.5');
+    svg.appendChild(line1);
+
+    const line2 = document.createElementNS(ns, 'line');
+    line2.setAttribute('x1', '12');
+    line2.setAttribute('y1', '42');
+    line2.setAttribute('x2', '168');
+    line2.setAttribute('y2', '12');
+    line2.setAttribute('stroke', 'var(--mr-accent-secondary)');
+    line2.setAttribute('stroke-width', '1');
+    svg.appendChild(line2);
+
+    const text = document.createElementNS(ns, 'text');
+    text.setAttribute('x', '90');
+    text.setAttribute('y', '34');
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('font-family', 'monospace');
+    text.setAttribute('font-size', '22');
+    text.setAttribute('font-weight', '700');
+    text.setAttribute('letter-spacing', '6');
+    text.setAttribute('fill', 'var(--mr-accent)');
+    text.textContent = code;
+    svg.appendChild(text);
+
+    return svg;
+  }
+
+  function openQuarantineMoveModal(l, main) {
+    const expected = 'MOVER A CUARENTENA';
+    const backdrop = el('div', 'mr-st-modal-backdrop');
+    const modal = el('div', 'mr-st-modal');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+
+    const head = el('div', 'mr-st-modal__head');
+    head.appendChild(el('h3', 'mr-st-modal__title', 'Verificación · Mover a Cuarentena'));
+    const xBtn = el('button', 'btn btn-sm btn-outline-secondary', '✕');
+    xBtn.type = 'button';
+    head.appendChild(xBtn);
+    modal.appendChild(head);
+
+    const body = el('div', 'mr-st-modal__body');
+    body.appendChild(el('p', 'small mb-0', 'Escribe exactamente: ' + expected));
+    const input = el('input', 'form-control form-control-sm mr-mono');
+    input.type = 'text';
+    input.placeholder = expected;
+    body.appendChild(input);
+
+    const actions = el('div', 'd-flex justify-content-end gap-2');
+    const cancelBtn = el('button', 'btn btn-sm btn-outline-secondary', l.cancel);
+    cancelBtn.type = 'button';
+    const confirmBtn = el('button', 'btn btn-sm btn-warning', 'Confirmar desbloqueo');
+    confirmBtn.type = 'button';
+    confirmBtn.disabled = true;
+    input.addEventListener('input', () => {
+      confirmBtn.disabled = input.value.trim() !== expected;
+    });
+    const cleanup = () => {
+      backdrop.remove();
+      modal.remove();
+    };
+    xBtn.addEventListener('click', cleanup);
+    cancelBtn.addEventListener('click', cleanup);
+    backdrop.addEventListener('click', cleanup);
+    confirmBtn.addEventListener('click', () => {
+      quarantineState.moveUnlocked = true;
+      cleanup();
+      window.MovieRecordShell.toast('Mover a Cuarentena desbloqueado (sesión).', 'warn');
+      render(main);
+    });
+    actions.append(cancelBtn, confirmBtn);
+    body.appendChild(actions);
+    modal.appendChild(body);
+    document.body.append(backdrop, modal);
+    input.focus();
+  }
+
+  function openTripleDeleteModal(l, main) {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    for (let i = 0; i < 6; i++) {
+      code += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    const a = Math.floor(Math.random() * 8) + 2;
+    const b = Math.floor(Math.random() * 8) + 2;
+    const phrase = 'AUTORIZO BORRADO DEFINITIVO';
+
+    const backdrop = el('div', 'mr-st-modal-backdrop');
+    const modal = el('div', 'mr-st-modal mr-st-modal--danger');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+
+    const head = el('div', 'mr-st-modal__head');
+    head.appendChild(
+      el('h3', 'mr-st-modal__title text-danger', 'Triple verificación · Borrado definitivo'),
+    );
+    const xBtn = el('button', 'btn btn-sm btn-outline-secondary', '✕');
+    xBtn.type = 'button';
+    head.appendChild(xBtn);
+    modal.appendChild(head);
+
+    const body = el('div', 'mr-st-modal__body');
+
+    // Check 1: Offline SVG CAPTCHA
+    const c1 = el('div', 'mr-st-verify-box');
+    c1.appendChild(el('div', 'small fw-semibold', '1. Código CAPTCHA offline'));
+    c1.appendChild(makeOfflineCaptchaSvg(code));
+    const captchaIn = el('input', 'form-control form-control-sm mr-mono');
+    captchaIn.type = 'text';
+    captchaIn.placeholder = 'Introduce el código SVG';
+    c1.appendChild(captchaIn);
+
+    // Check 2: Exact phrase
+    const c2 = el('div', 'mr-st-verify-box');
+    c2.appendChild(el('div', 'small fw-semibold', '2. Frase exacta: ' + phrase));
+    const phraseIn = el('input', 'form-control form-control-sm mr-mono');
+    phraseIn.type = 'text';
+    phraseIn.placeholder = phrase;
+    c2.appendChild(phraseIn);
+
+    // Check 3: Arithmetic sum
+    const c3 = el('div', 'mr-st-verify-box');
+    c3.appendChild(
+      el('div', 'small fw-semibold', '3. Suma de control: ¿cuánto es ' + a + ' + ' + b + '?'),
+    );
+    const sumIn = el('input', 'form-control form-control-sm mr-mono');
+    sumIn.type = 'number';
+    sumIn.placeholder = 'Resultado';
+    c3.appendChild(sumIn);
+
+    const actions = el('div', 'd-flex justify-content-end gap-2');
+    const cancelBtn = el('button', 'btn btn-sm btn-outline-secondary', l.cancel);
+    cancelBtn.type = 'button';
+    const confirmBtn = el('button', 'btn btn-sm btn-danger', 'Desbloquear borrado físico');
+    confirmBtn.type = 'button';
+    confirmBtn.disabled = true;
+
+    const validate = () => {
+      const ok1 = captchaIn.value.trim().toUpperCase() === code;
+      const ok2 = phraseIn.value.trim() === phrase;
+      const ok3 = Number(sumIn.value.trim()) === a + b;
+      confirmBtn.disabled = !(ok1 && ok2 && ok3);
+    };
+    captchaIn.addEventListener('input', validate);
+    phraseIn.addEventListener('input', validate);
+    sumIn.addEventListener('input', validate);
+
+    const cleanup = () => {
+      backdrop.remove();
+      modal.remove();
+    };
+    xBtn.addEventListener('click', cleanup);
+    cancelBtn.addEventListener('click', cleanup);
+    backdrop.addEventListener('click', cleanup);
+    confirmBtn.addEventListener('click', () => {
+      quarantineState.deleteUnlocked = true;
+      cleanup();
+      window.MovieRecordShell.toast('Borrado físico definitivo desbloqueado (sesión).', 'error');
+      render(main);
+    });
+
+    actions.append(cancelBtn, confirmBtn);
+    body.append(c1, c2, c3, actions);
+    modal.appendChild(body);
+    document.body.append(backdrop, modal);
+    captchaIn.focus();
+  }
+
+  /* ---------------- Hub Tab 5: Storage Jobs Queue ---------------- */
+
+  function renderJobsTab(l) {
+    const card = el('section', 'mr-st-card');
+    const head = el('div', 'mr-st-card__head');
+    const hLeft = el('div');
+    hLeft.append(el('h2', 'mr-st-card__title', l.jobsStepTitle));
+    hLeft.append(el('p', 'small text-body-secondary mb-0', l.jobsStepSub));
+    const consoleLink = el('a', 'btn btn-sm btn-primary', l.openJobsConsole);
+    consoleLink.href = 'jobs.html?type=storage';
+    head.append(hLeft, consoleLink);
+    card.appendChild(head);
+
+    const storageJobs = window.MovieRecordShell.jobs
       .list()
-      .filter((j) => !j.type || String(j.type).startsWith('STORAGE_'));
+      .filter((j) => String(j.type || '').startsWith('STORAGE_'));
 
     if (!storageJobs.length) {
-      const empty = document.createElement('p');
-      empty.className = 'small text-body-secondary mb-0';
-      empty.textContent = l.noStorageJobs;
-      container.appendChild(empty);
-      return;
+      card.appendChild(el('p', 'text-body-secondary mb-0', l.noStorageJobs));
+    } else {
+      const list = el('div', 'mr-st-jobs-mini');
+      storageJobs.slice(0, 8).forEach((j) => {
+        const a = el('a', 'mr-st-job-mini');
+        a.href = 'jobs.html?type=storage&job=' + encodeURIComponent(j.id);
+        const top = el('div', 'mr-st-job-mini__top');
+        top.append(
+          el('span', 'mr-mono fw-semibold small', j.id + ' · ' + j.title),
+          el(
+            'span',
+            'mr-st-pill',
+            (j.status || 'queued') + ' · ' + (Number(j.progress) || 0) + '%',
+          ),
+        );
+        const prog = el('div', 'progress');
+        const bar = el(
+          'div',
+          'progress-bar ' +
+            (j.status === 'done'
+              ? 'mr-st-prog-bar--success'
+              : j.status === 'error'
+                ? 'mr-st-prog-bar--error'
+                : j.status === 'review' || j.status === 'paused'
+                  ? 'mr-st-prog-bar--warn'
+                  : 'mr-st-prog-bar--accent'),
+        );
+        bar.style.width = Math.max(0, Math.min(100, Number(j.progress) || 0)) + '%';
+        prog.appendChild(bar);
+        a.append(top, prog);
+        list.appendChild(a);
+      });
+      card.appendChild(list);
     }
 
-    const jWrap = document.createElement('div');
-    jWrap.className = 'mr-st-jobs-mini';
-    storageJobs.slice(0, 6).forEach((j) => {
-      const a = document.createElement('a');
-      a.className = 'mr-st-job-mini';
-      a.href = 'jobs.html?type=storage&job=' + encodeURIComponent(j.id);
+    return card;
+  }
 
-      const top = document.createElement('div');
-      top.className = 'mr-st-job-mini__top';
-      const left = document.createElement('span');
-      left.className = 'd-flex flex-wrap align-items-center gap-2';
-      const idEl = document.createElement('span');
-      idEl.className = 'mr-mono fw-semibold small';
-      idEl.textContent = j.id;
-      const tEl = document.createElement('span');
-      tEl.className = 'small fw-semibold';
-      tEl.textContent = j.title;
-      left.append(idEl, tEl);
+  /* ---------------- Wizard Step 1: Selection & Scan ---------------- */
 
-      const stPill = document.createElement('span');
-      stPill.className =
-        'mr-st-pill ' +
-        (j.status === 'done'
-          ? 'mr-st-pill--ok'
-          : j.status === 'running'
-            ? 'mr-st-pill--info'
-            : j.status === 'error' || j.status === 'cancelled'
-              ? 'mr-st-pill--error'
-              : 'mr-st-pill--warn');
-      stPill.textContent =
-        String(j.status || 'queued').toUpperCase() + ' · ' + (Number(j.progress) || 0) + '%';
-      top.append(left, stPill);
+  function renderScanStep(l, main) {
+    const card = el('section', 'mr-st-card');
+    const head = el('div', 'mr-st-card__head');
+    const hLeft = el('div');
+    hLeft.append(el('h2', 'mr-st-card__title', l.scanTitle));
+    hLeft.append(el('p', 'small text-body-secondary mb-0', l.scanSub));
+    head.appendChild(hLeft);
+    card.appendChild(head);
 
-      const pct = Math.max(0, Math.min(100, Number(j.progress) || 0));
-      const prog = document.createElement('div');
-      prog.className = 'progress';
-      prog.style.height = '6px';
-      const bar = document.createElement('div');
-      bar.className =
-        'progress-bar ' +
-        (j.status === 'done'
-          ? 'mr-st-prog-bar--success'
-          : j.status === 'error' || j.status === 'cancelled'
-            ? 'mr-st-prog-bar--error'
-            : j.status === 'running'
-              ? 'mr-st-prog-bar--accent'
-              : 'mr-st-prog-bar--warn');
-      bar.style.width = pct + '%';
-      prog.appendChild(bar);
+    if (flow.lastScanJobId) {
+      const callout = el('div', 'mr-st-callout mr-st-callout--ok');
+      callout.appendChild(el('span', 'mr-mono', l.scanCreated + flow.lastScanJobId));
+      const jump = el('a', 'btn btn-sm btn-outline-success', l.jumpToJob);
+      jump.href = 'jobs.html?type=storage&job=' + encodeURIComponent(flow.lastScanJobId);
+      callout.appendChild(jump);
+      card.appendChild(callout);
+    }
 
-      a.append(top, prog);
-      jWrap.appendChild(a);
+    const grid = el('div', 'mr-st-scan-grid');
+
+    // Target units
+    const uBox = el('div', 'mr-st-rule-box');
+    uBox.appendChild(el('h3', 'mr-st-rule-box__title', l.targetUnits));
+    const uList = el('div', 'mr-st-unit-pick');
+    units.forEach((u) => {
+      const disabled = u.status === 'offline';
+      const checked = !disabled && scanState.selectedUnits.includes(u.id);
+      const row = el(
+        'label',
+        'mr-st-unit-pick-row' + (checked ? ' is-selected' : '') + (disabled ? ' is-disabled' : ''),
+      );
+      const left = el('div', 'd-flex align-items-center gap-2');
+      const cb = el('input', 'form-check-input mt-0');
+      cb.type = 'checkbox';
+      cb.disabled = disabled;
+      cb.checked = checked;
+      cb.addEventListener('change', () => {
+        if (cb.checked) {
+          if (!scanState.selectedUnits.includes(u.id)) scanState.selectedUnits.push(u.id);
+        } else {
+          scanState.selectedUnits = scanState.selectedUnits.filter((id) => id !== u.id);
+        }
+        render(main);
+      });
+      left.append(cb, el('span', 'mr-mono small fw-semibold', u.name));
+      row.append(
+        left,
+        el(
+          'span',
+          'mr-st-pill ' + (disabled ? 'mr-st-pill--error' : 'mr-st-pill--ok'),
+          disabled ? l.statusOffline : l.statusOnline,
+        ),
+      );
+      uList.appendChild(row);
     });
-    container.appendChild(jWrap);
+    uBox.appendChild(uList);
+    grid.appendChild(uBox);
+
+    // Scope & deep inspection
+    const sBox = el('div', 'mr-st-rule-box');
+    sBox.appendChild(el('h3', 'mr-st-rule-box__title', l.scopeTitle));
+    [
+      ['full', l.scopeFull],
+      ['partial', l.scopePartial],
+      ['new', l.scopeNew],
+      ['subpath', l.scopeSubpath],
+    ].forEach(([val, txt]) => {
+      const lbl = el('label', 'form-check d-flex align-items-center gap-2');
+      const r = el('input', 'form-check-input mt-0');
+      r.type = 'radio';
+      r.name = 'mr-scan-scope';
+      r.checked = scanState.scope === val;
+      r.addEventListener('change', () => {
+        scanState.scope = val;
+        render(main);
+      });
+      lbl.append(r, el('span', 'small', txt));
+      sBox.appendChild(lbl);
+    });
+    if (scanState.scope === 'subpath') {
+      const spIn = el('input', 'form-control form-control-sm mr-mono');
+      spIn.type = 'text';
+      spIn.placeholder = l.subpathPlaceholder;
+      spIn.value = scanState.subpath;
+      spIn.addEventListener('input', () => {
+        scanState.subpath = spIn.value;
+      });
+      sBox.appendChild(spIn);
+    }
+
+    sBox.appendChild(el('h3', 'mr-st-rule-box__title mt-2', l.deepTitle));
+    [
+      ['ffprobe', l.ffprobeLbl],
+      ['mediainfo', l.mediainfoLbl],
+    ].forEach(([k, txt]) => {
+      const lbl = el('label', 'form-check form-switch d-flex align-items-center gap-2');
+      const cb = el('input', 'form-check-input mt-0');
+      cb.type = 'checkbox';
+      cb.checked = !!scanState[k];
+      cb.addEventListener('change', () => {
+        scanState[k] = cb.checked;
+      });
+      lbl.append(cb, el('span', 'small', txt));
+      sBox.appendChild(lbl);
+    });
+    grid.appendChild(sBox);
+
+    // Content types (integrated with mr.proto.masters when present)
+    const cBox = el('div', 'mr-st-rule-box');
+    cBox.appendChild(el('h3', 'mr-st-rule-box__title', l.contentTitle));
+    getScanContentTypes(l).forEach(({ key, label }) => {
+      const lbl = el('label', 'form-check d-flex align-items-center gap-2');
+      const cb = el('input', 'form-check-input mt-0');
+      cb.type = 'checkbox';
+      cb.checked = scanState.contentTypes[key] !== false;
+      cb.addEventListener('change', () => {
+        scanState.contentTypes[key] = cb.checked;
+      });
+      lbl.append(cb, el('span', 'small', label));
+      cBox.appendChild(lbl);
+    });
+    grid.appendChild(cBox);
+
+    // Visual CRON scheduler
+    const schBox = el('div', 'mr-st-rule-box');
+    schBox.appendChild(el('h3', 'mr-st-rule-box__title', l.schedTitle));
+    const freqRow = el('div', 'd-flex flex-wrap gap-1');
+    [
+      ['manual', l.freqManual],
+      ['daily', l.freqDaily],
+      ['weekly', l.freqWeekly],
+      ['monthly', l.freqMonthly],
+    ].forEach(([val, txt]) => {
+      const b = el(
+        'button',
+        'btn btn-sm ' + (scanState.cronFreq === val ? 'btn-primary' : 'btn-outline-secondary'),
+        txt,
+      );
+      b.type = 'button';
+      b.addEventListener('click', () => {
+        scanState.cronFreq = val;
+        render(main);
+      });
+      freqRow.appendChild(b);
+    });
+    schBox.appendChild(freqRow);
+
+    if (scanState.cronFreq !== 'manual') {
+      const tRow = el('div', 'mr-st-form-row');
+      const hIn = el('input', 'form-control form-control-sm mr-mono');
+      hIn.type = 'number';
+      hIn.min = '0';
+      hIn.max = '23';
+      hIn.value = scanState.cronHour;
+      hIn.addEventListener('input', () => {
+        scanState.cronHour = hIn.value;
+        updateCronPreview(l);
+      });
+      const mIn = el('input', 'form-control form-control-sm mr-mono');
+      mIn.type = 'number';
+      mIn.min = '0';
+      mIn.max = '59';
+      mIn.value = scanState.cronMin;
+      mIn.addEventListener('input', () => {
+        scanState.cronMin = mIn.value;
+        updateCronPreview(l);
+      });
+      const hWrap = el('div');
+      hWrap.append(el('label', 'form-label small mb-1', l.hourLbl), hIn);
+      const mWrap = el('div');
+      mWrap.append(el('label', 'form-label small mb-1', l.minLbl), mIn);
+      tRow.append(hWrap, mWrap);
+      schBox.appendChild(tRow);
+    }
+
+    if (scanState.cronFreq === 'weekly') {
+      const lang = window.MovieRecordShell.prefs.get().language;
+      const dayNames = DAYS[lang] || DAYS.es;
+      const pills = el('div', 'mr-st-day-pills');
+      CRON_DOW.forEach((dow, idx) => {
+        const active = scanState.cronDays.includes(dow);
+        const dp = el('button', 'mr-st-day-pill', dayNames[idx]);
+        dp.type = 'button';
+        dp.setAttribute('aria-pressed', String(active));
+        dp.addEventListener('click', () => {
+          if (active) {
+            if (scanState.cronDays.length > 1) {
+              scanState.cronDays = scanState.cronDays.filter((x) => x !== dow);
+            }
+          } else {
+            scanState.cronDays.push(dow);
+          }
+          render(main);
+        });
+        pills.appendChild(dp);
+      });
+      schBox.appendChild(pills);
+    }
+
+    if (scanState.cronFreq === 'monthly') {
+      const domIn = el('input', 'form-control form-control-sm mr-mono');
+      domIn.type = 'number';
+      domIn.min = '1';
+      domIn.max = '28';
+      domIn.value = scanState.cronDom;
+      domIn.addEventListener('input', () => {
+        scanState.cronDom = domIn.value;
+        updateCronPreview(l);
+      });
+      const dWrap = el('div');
+      dWrap.append(el('label', 'form-label small mb-1', l.domLbl), domIn);
+      schBox.appendChild(dWrap);
+    }
+
+    const preview = el('div', 'mr-st-cron-preview');
+    const sumEl = el('span', 'small', buildCronSummary(l));
+    sumEl.id = 'mr-st-cron-summary';
+    const exprEl = el('code', 'mr-st-cron-expr', 'CRON: ' + buildCronExpression());
+    exprEl.id = 'mr-st-cron-expr';
+    preview.append(sumEl, exprEl);
+    schBox.appendChild(preview);
+    grid.appendChild(schBox);
+
+    card.appendChild(grid);
+
+    // Multi-select Folder Tree Picker across registered roots
+    const treeBox = el('div', 'mr-st-rule-box');
+    const treeHead = el('div', 'mr-st-rule-box__head');
+    const treeLeft = el('div');
+    treeLeft.append(el('h3', 'mr-st-rule-box__title', l.folderTreeLbl));
+    treeLeft.append(el('p', 'small text-body-secondary mb-0', l.folderTreeHint));
+    const treeCountPill = el(
+      'span',
+      'mr-st-pill ' + (scanState.selectedPaths.length ? 'mr-st-pill--info' : ''),
+      l.folderTreeSelected(scanState.selectedPaths.length),
+    );
+    treeCountPill.id = 'mr-st-folder-count';
+    treeHead.append(treeLeft, treeCountPill);
+    treeBox.appendChild(treeHead);
+
+    const pickerSlot = el('div', 'mr-st-folder-picker-slot');
+    if (
+      window.MovieRecordFolderTreePicker &&
+      typeof window.MovieRecordFolderTreePicker.render === 'function'
+    ) {
+      window.MovieRecordFolderTreePicker.render(pickerSlot, {
+        tree: store().getTree(),
+        selectedPaths: scanState.selectedPaths,
+        onChange(paths) {
+          scanState.selectedPaths = Array.isArray(paths) ? paths.slice() : [];
+          const pill = document.getElementById('mr-st-folder-count');
+          if (pill) {
+            pill.textContent = l.folderTreeSelected(scanState.selectedPaths.length);
+            pill.className =
+              'mr-st-pill ' + (scanState.selectedPaths.length ? 'mr-st-pill--info' : '');
+          }
+        },
+      });
+    } else {
+      pickerSlot.appendChild(el('p', 'small text-body-secondary mb-0', l.folderTreeUnavailable));
+    }
+    treeBox.appendChild(pickerSlot);
+    card.appendChild(treeBox);
+
+    card.appendChild(
+      buildWizardFooter(l, main, {
+        nextLabel: l.runScan,
+        onNext: () => launchScanJob(l, main),
+      }),
+    );
+
+    return card;
+  }
+
+  function updateCronPreview(l) {
+    const s = document.getElementById('mr-st-cron-summary');
+    const e = document.getElementById('mr-st-cron-expr');
+    if (s) s.textContent = buildCronSummary(l);
+    if (e) e.textContent = 'CRON: ' + buildCronExpression();
+  }
+
+  function launchScanJob(l, main) {
+    const picked = units.filter(
+      (u) => u.status === 'online' && scanState.selectedUnits.includes(u.id),
+    );
+    if (!picked.length) {
+      window.MovieRecordShell.toast(l.selectOneUnit, 'warn');
+      return;
+    }
+    const perUnit = picked.map((u, idx) => {
+      const tot = Math.max(80, u.fileCount || 180 + idx * 60);
+      return {
+        unit: u.name,
+        progress: 12 + idx * 4,
+        itemsDone: Math.round(tot * 0.12),
+        itemsTotal: tot,
+        status: 'running',
+        speed: 140 - idx * 18 + ' files/s',
+      };
+    });
+    const totalItems = perUnit.reduce((s, p) => s + p.itemsTotal, 0);
+    const job = window.MovieRecordShell.jobs.add({
+      type: 'STORAGE_SCAN',
+      title: 'Escaneo ' + scanState.scope + ' · ' + picked.map((u) => u.name).join(', '),
+      source:
+        picked.map((u) => u.path).join(' + ') +
+        (scanState.cronFreq !== 'manual' ? ' · CRON ' + buildCronExpression() : ''),
+      status: 'running',
+      progress: 10,
+      stage: 1,
+      itemsTotal: totalItems,
+      itemsDone: Math.round(totalItems * 0.1),
+      ffprobe: scanState.ffprobe,
+      mediainfo: scanState.mediainfo,
+      contentTypes: Object.assign({}, scanState.contentTypes),
+      unitProgress: perUnit,
+      logs: [
+        '[' +
+          new Date().toISOString().slice(11, 19) +
+          '] INFO  Queued parallel scan on ' +
+          picked.length +
+          ' unit(s)',
+        '[' +
+          new Date().toISOString().slice(11, 19) +
+          '] INFO  Scope=' +
+          scanState.scope +
+          ' ffprobe=' +
+          scanState.ffprobe +
+          ' mediainfo=' +
+          scanState.mediainfo,
+      ],
+    });
+    flow.lastScanJobId = job.id;
+    flow.completed.scan = true;
+    saveFlow();
+    window.MovieRecordShell.toast(l.scanCreated + job.id, '');
+    navigateWizardStep('rules', main);
+  }
+
+  /* ---------------- Wizard Step 2: Run Rules (Inherited / Override) ---------------- */
+
+  function renderRuleBadge(overridden, key, l, main) {
+    const grp = el('div', 'd-flex align-items-center gap-1');
+    grp.appendChild(
+      el(
+        'span',
+        'mr-st-pill ' + (overridden ? 'mr-st-pill--override' : 'mr-st-pill--info'),
+        overridden ? l.overrideBadge : l.inheritedBadge,
+      ),
+    );
+    if (overridden) {
+      const rb = el('button', 'btn btn-sm btn-outline-secondary py-0 px-1', l.resetToGlobal);
+      rb.type = 'button';
+      rb.addEventListener('click', () => {
+        resetRunOverride(key);
+        render(main);
+      });
+      grp.appendChild(rb);
+    }
+    return grp;
+  }
+
+  function renderWizardRulesStep(l, main) {
+    const card = el('section', 'mr-st-card');
+    const head = el('div', 'mr-st-card__head');
+    const hLeft = el('div');
+    hLeft.append(el('h2', 'mr-st-card__title', l.rulesTitle));
+    hLeft.append(el('p', 'small text-body-secondary mb-0', l.rulesSub));
+    const gLink = el('button', 'btn btn-sm btn-outline-secondary', l.editGlobalLink);
+    gLink.type = 'button';
+    gLink.addEventListener('click', () => openConfigModal('global-rules', main));
+    head.append(hLeft, gLink);
+    card.appendChild(head);
+
+    const rulesGrid = el('div', 'mr-st-rules-grid');
+
+    // Layout & toggles
+    const effLayout = effectiveRule('layout');
+    const effEs = effectiveRule('esTitles');
+    const effTech = effectiveRule('keepTech');
+    const bLayout = el(
+      'div',
+      'mr-st-rule-box' +
+        (effLayout.overridden || effEs.overridden || effTech.overridden
+          ? ' mr-st-rule-box--override'
+          : ''),
+    );
+    const blHead = el('div', 'mr-st-rule-box__head');
+    blHead.append(
+      el('h3', 'mr-st-rule-box__title', l.layoutLbl),
+      renderRuleBadge(effLayout.overridden, 'layout', l, main),
+    );
+    bLayout.appendChild(blHead);
+    [
+      ['work', l.layoutWork],
+      ['flat', l.layoutFlat],
+    ].forEach(([v, txt]) => {
+      const lbl = el('label', 'form-check d-flex align-items-center gap-2');
+      const r = el('input', 'form-check-input mt-0');
+      r.type = 'radio';
+      r.name = 'mr-run-layout';
+      r.checked = effLayout.value === v;
+      r.addEventListener('change', () => {
+        setRunOverride('layout', v);
+        render(main);
+      });
+      lbl.append(r, el('span', 'small', txt));
+      bLayout.appendChild(lbl);
+    });
+
+    const esRow = el('div', 'd-flex align-items-center justify-content-between gap-2 pt-1');
+    const esLbl = el('label', 'form-check form-switch d-flex align-items-center gap-2 mb-0');
+    const esCb = el('input', 'form-check-input mt-0');
+    esCb.type = 'checkbox';
+    esCb.checked = !!effEs.value;
+    esCb.addEventListener('change', () => {
+      setRunOverride('esTitles', esCb.checked);
+      render(main);
+    });
+    esLbl.append(esCb, el('span', 'small', l.esTitlesLbl));
+    esRow.append(esLbl, renderRuleBadge(effEs.overridden, 'esTitles', l, main));
+    bLayout.appendChild(esRow);
+
+    const tcRow = el('div', 'd-flex align-items-center justify-content-between gap-2');
+    const tcLbl = el('label', 'form-check form-switch d-flex align-items-center gap-2 mb-0');
+    const tcCb = el('input', 'form-check-input mt-0');
+    tcCb.type = 'checkbox';
+    tcCb.checked = !!effTech.value;
+    tcCb.addEventListener('change', () => {
+      setRunOverride('keepTech', tcCb.checked);
+      render(main);
+    });
+    tcLbl.append(tcCb, el('span', 'small', l.keepTechLbl));
+    tcRow.append(tcLbl, renderRuleBadge(effTech.overridden, 'keepTech', l, main));
+    bLayout.appendChild(tcRow);
+    rulesGrid.appendChild(bLayout);
+
+    // Audio template & sidecars
+    const effAudio = effectiveRule('audioTemplate');
+    const effSide = effectiveRule('sidecarPolicy');
+    const bMeta = el(
+      'div',
+      'mr-st-rule-box' +
+        (effAudio.overridden || effSide.overridden ? ' mr-st-rule-box--override' : ''),
+    );
+    const baHead = el('div', 'mr-st-rule-box__head');
+    baHead.append(
+      el('h3', 'mr-st-rule-box__title', l.audioTplLbl),
+      renderRuleBadge(effAudio.overridden, 'audioTemplate', l, main),
+    );
+    bMeta.appendChild(baHead);
+    const aIn = el('input', 'form-control form-control-sm mr-mono');
+    aIn.type = 'text';
+    aIn.value = effAudio.value;
+    aIn.addEventListener('change', () => {
+      setRunOverride('audioTemplate', aIn.value.trim() || globalRules.audioTemplate);
+      render(main);
+    });
+    bMeta.appendChild(aIn);
+
+    const bsHead = el('div', 'mr-st-rule-box__head pt-2');
+    bsHead.append(
+      el('h3', 'mr-st-rule-box__title', l.sidecarLbl),
+      renderRuleBadge(effSide.overridden, 'sidecarPolicy', l, main),
+    );
+    bMeta.appendChild(bsHead);
+    const sSel = el('select', 'form-select form-select-sm');
+    [
+      ['move', l.sidecarMove],
+      ['review', l.sidecarReview],
+      ['leave', l.sidecarLeave],
+    ].forEach(([v, txt]) => {
+      const o = el('option', '', txt);
+      o.value = v;
+      if (effSide.value === v) o.selected = true;
+      sSel.appendChild(o);
+    });
+    sSel.addEventListener('change', () => {
+      setRunOverride('sidecarPolicy', sSel.value);
+      render(main);
+    });
+    bMeta.appendChild(sSel);
+    rulesGrid.appendChild(bMeta);
+
+    // Pinned aliases & Exclusions chips
+    const effAlias = effectiveRule('pinnedAliases');
+    const aliasBox = makeChipBox(
+      l.pinnedTitle,
+      l.aliasPh,
+      effAlias.value,
+      renderRuleBadge(effAlias.overridden, 'pinnedAliases', l, main),
+      (next) => {
+        setRunOverride('pinnedAliases', next);
+        render(main);
+      },
+    );
+    if (effAlias.overridden) aliasBox.classList.add('mr-st-rule-box--override');
+    rulesGrid.appendChild(aliasBox);
+
+    const effExcl = effectiveRule('exclusions');
+    const exclBox = makeChipBox(
+      l.exclTitle,
+      l.exclPh,
+      effExcl.value,
+      renderRuleBadge(effExcl.overridden, 'exclusions', l, main),
+      (next) => {
+        setRunOverride('exclusions', next);
+        render(main);
+      },
+    );
+    if (effExcl.overridden) exclBox.classList.add('mr-st-rule-box--override');
+    rulesGrid.appendChild(exclBox);
+
+    card.appendChild(rulesGrid);
+    card.appendChild(renderRuleChainEditor(l, main));
+    card.appendChild(
+      buildWizardFooter(l, main, {
+        onNext: () => {
+          flow.completed.rules = true;
+          saveFlow();
+          navigateWizardStep('suggestions', main);
+        },
+      }),
+    );
+    return card;
+  }
+
+  /* ---------------- Wizard Step 3: Suggestions Inbox & Duplicates ---------------- */
+
+  function renderSuggestionsAndDupsStep(l, main) {
+    const card = el('section', 'mr-st-card');
+    const head = el('div', 'mr-st-card__head');
+    const hLeft = el('div');
+    hLeft.append(el('h2', 'mr-st-card__title', l.sugDupTitle));
+    hLeft.append(el('p', 'small text-body-secondary mb-0', l.sugDupSub));
+    head.appendChild(hLeft);
+    card.appendChild(head);
+
+    // Suggestions Inbox
+    const inboxHead = el('div', 'mr-st-card__head');
+    inboxHead.appendChild(el('h3', 'mr-st-section-title border-0 pt-0 m-0', l.inboxTitle));
+    const bulkGrp = el('div', 'd-flex flex-wrap gap-2');
+    const bDet = el('button', 'btn btn-sm btn-outline-success', l.bulkApproveDet);
+    bDet.type = 'button';
+    bDet.addEventListener('click', () => {
+      flow.suggestions.forEach((s) => {
+        if (s.source === 'server' && s.status === 'pending') s.status = 'approved';
+      });
+      saveFlow();
+      window.MovieRecordShell.toast(l.bulkDone, '');
+      render(main);
+    });
+    const bAi = el('button', 'btn btn-sm btn-outline-warning', l.bulkDeferAi);
+    bAi.type = 'button';
+    bAi.addEventListener('click', () => {
+      flow.suggestions.forEach((s) => {
+        if (s.source === 'ai' && s.status === 'pending') s.status = 'deferred';
+      });
+      saveFlow();
+      window.MovieRecordShell.toast(l.bulkDone, 'warn');
+      render(main);
+    });
+    bulkGrp.append(bDet, bAi);
+    inboxHead.appendChild(bulkGrp);
+    card.appendChild(inboxHead);
+
+    const sList = el('div', 'mr-st-group-list');
+    flow.suggestions.forEach((s) => {
+      const sc = el(
+        'div',
+        'mr-st-suggestion-card' +
+          (s.source === 'ai' ? ' mr-st-suggestion-card--ai' : '') +
+          (s.status === 'approved' ? ' mr-st-suggestion-card--approved' : '') +
+          (s.status === 'rejected' ? ' mr-st-suggestion-card--rejected' : ''),
+      );
+      const top = el('div', 'd-flex flex-wrap align-items-center justify-content-between gap-2');
+      const tLeft = el('div', 'd-flex flex-wrap align-items-center gap-2');
+      tLeft.appendChild(
+        el(
+          'span',
+          'mr-st-pill ' + (s.source === 'ai' ? 'mr-st-pill--untrusted' : 'mr-st-pill--info'),
+          s.source === 'ai' ? l.aiBadge : l.serverBadge,
+        ),
+      );
+      tLeft.appendChild(el('strong', 'small', s.title));
+      top.appendChild(tLeft);
+      top.appendChild(
+        el(
+          'span',
+          'mr-st-pill ' +
+            (s.status === 'approved'
+              ? 'mr-st-pill--ok'
+              : s.status === 'rejected'
+                ? 'mr-st-pill--error'
+                : s.status === 'deferred'
+                  ? 'mr-st-pill--warn'
+                  : ''),
+          s.status === 'approved'
+            ? l.stApproved
+            : s.status === 'rejected'
+              ? l.stRejected
+              : s.status === 'deferred'
+                ? l.stDeferred
+                : l.stPending,
+        ),
+      );
+      sc.appendChild(top);
+
+      const diff = el('div', 'mr-st-group__files');
+      diff.append(
+        el('div', 'mr-st-diff-old', '− ' + s.from),
+        el('div', 'mr-st-diff-new', '+ ' + s.to),
+      );
+      sc.appendChild(diff);
+      sc.appendChild(el('div', 'small text-body-secondary', s.note));
+
+      if (editingSuggestionId === s.id) {
+        const editRow = el('div', 'd-flex flex-wrap gap-2');
+        const eIn = el('input', 'form-control form-control-sm mr-mono flex-grow-1');
+        eIn.type = 'text';
+        eIn.value = s.to;
+        const sv = el('button', 'btn btn-sm btn-primary', l.saveEdit);
+        sv.type = 'button';
+        sv.addEventListener('click', () => {
+          s.to = eIn.value.trim() || s.to;
+          s.status = 'approved';
+          editingSuggestionId = null;
+          saveFlow();
+          render(main);
+        });
+        const cn = el('button', 'btn btn-sm btn-outline-secondary', l.cancel);
+        cn.type = 'button';
+        cn.addEventListener('click', () => {
+          editingSuggestionId = null;
+          render(main);
+        });
+        editRow.append(eIn, sv, cn);
+        sc.appendChild(editRow);
+      } else {
+        const acts = el('div', 'mr-st-group__actions');
+        const bApp = el('button', 'btn btn-sm btn-outline-success', l.approve);
+        bApp.type = 'button';
+        bApp.addEventListener('click', () => {
+          s.status = 'approved';
+          saveFlow();
+          render(main);
+        });
+        const bRej = el('button', 'btn btn-sm btn-outline-danger', l.reject);
+        bRej.type = 'button';
+        bRej.addEventListener('click', () => {
+          s.status = 'rejected';
+          saveFlow();
+          render(main);
+        });
+        const bEd = el('button', 'btn btn-sm btn-outline-secondary', l.edit);
+        bEd.type = 'button';
+        bEd.addEventListener('click', () => {
+          editingSuggestionId = s.id;
+          render(main);
+        });
+        const bDef = el('button', 'btn btn-sm btn-outline-warning', l.defer);
+        bDef.type = 'button';
+        bDef.addEventListener('click', () => {
+          s.status = 'deferred';
+          saveFlow();
+          render(main);
+        });
+        acts.append(bApp, bRej, bEd, bDef);
+        sc.appendChild(acts);
+      }
+      sList.appendChild(sc);
+    });
+    card.appendChild(sList);
+
+    // Duplicates & Collisions
+    card.appendChild(el('h3', 'mr-st-section-title', l.dupsSectionTitle));
+    card.appendChild(el('div', 'mr-st-callout mr-st-callout--warn', l.safetyBanner));
+
+    const gList = el('div', 'mr-st-group-list');
+    flow.duplicates.forEach((d) => {
+      const done = d.resolution !== 'pending';
+      const grp = el(
+        'div',
+        'mr-st-group' +
+          (d.kind === 'exact' ? ' mr-st-group--exact' : '') +
+          (done ? ' mr-st-group--done' : ''),
+      );
+      const top = el('div', 'd-flex flex-wrap align-items-center justify-content-between gap-2');
+      const left = el('div', 'd-flex flex-wrap align-items-center gap-2');
+      left.appendChild(
+        el(
+          'span',
+          'mr-st-pill ' +
+            (d.kind === 'exact'
+              ? 'mr-st-pill--warn'
+              : d.kind === 'collision'
+                ? 'mr-st-pill--error'
+                : 'mr-st-pill--info'),
+          d.kind === 'exact'
+            ? l.exactBadge
+            : d.kind === 'collision'
+              ? l.collisionBadge
+              : l.probableBadge,
+        ),
+      );
+      left.appendChild(el('strong', 'small', d.label));
+      top.append(left, el('span', 'mr-st-pill', d.size));
+      grp.appendChild(top);
+
+      const fBox = el('div', 'mr-st-group__files');
+      d.files.forEach((fp) => fBox.appendChild(el('div', '', fp)));
+      grp.appendChild(fBox);
+
+      const acts = el('div', 'mr-st-group__actions');
+      [
+        ['keepBoth', l.keepBoth, 'btn-outline-info'],
+        ['quarantine', l.quarantine, 'btn-outline-warning'],
+        ['resolved', l.resolve, 'btn-outline-success'],
+      ].forEach(([val, txt, cls]) => {
+        const b = el('button', 'btn btn-sm ' + (d.resolution === val ? 'btn-primary' : cls), txt);
+        b.type = 'button';
+        b.addEventListener('click', () => {
+          d.resolution = val;
+          saveFlow();
+          render(main);
+        });
+        acts.appendChild(b);
+      });
+      if (done) {
+        const rb = el('button', 'btn btn-sm btn-outline-secondary ms-auto', l.reset);
+        rb.type = 'button';
+        rb.addEventListener('click', () => {
+          d.resolution = 'pending';
+          saveFlow();
+          render(main);
+        });
+        acts.appendChild(rb);
+      }
+      grp.appendChild(acts);
+      gList.appendChild(grp);
+    });
+    card.appendChild(gList);
+
+    card.appendChild(
+      buildWizardFooter(l, main, {
+        onNext: () => {
+          flow.completed.suggestions = true;
+          saveFlow();
+          navigateWizardStep('plan', main);
+        },
+      }),
+    );
+    return card;
+  }
+
+  /* ---------------- Wizard Step 4: Before -> After Plan & Launch ---------------- */
+
+  function buildPlanRows(l) {
+    const effLayout = effectiveRule('layout');
+    const effExcl = effectiveRule('exclusions');
+    const exclList = Array.isArray(effExcl.value) ? effExcl.value : [];
+    const rows = [];
+
+    flow.suggestions.forEach((s) => {
+      if (s.status === 'rejected') return;
+      const isExcluded = exclList.some((pat) => {
+        const clean = String(pat).replace(/\*/g, '').toLowerCase();
+        return clean && s.from.toLowerCase().includes(clean);
+      });
+      const safety = isExcluded ? 'excluded' : s.status === 'approved' ? 'ready' : 'blocked';
+      const origin =
+        s.source === 'ai'
+          ? l.originAi
+          : s.status === 'approved'
+            ? l.originServer
+            : effLayout.overridden
+              ? l.originRun
+              : l.originGlobal;
+      rows.push({
+        id: s.id,
+        before: s.from,
+        after: isExcluded ? '—' : s.to,
+        origin,
+        safety,
+      });
+    });
+
+    flow.duplicates.forEach((d) => {
+      if (d.resolution === 'quarantine') {
+        const base = dupConfig.quarantinePath.replace(/\/+$/, '');
+        rows.push({
+          id: d.id,
+          before: d.files[1] || d.files[0],
+          after: base + '/' + (d.files[1] || d.files[0]).split(/[\\/]/).pop(),
+          origin: effLayout.overridden ? l.originRun : l.originGlobal,
+          safety: 'quarantine',
+        });
+      }
+    });
+
+    return rows;
+  }
+
+  function renderPlanStep(l, main) {
+    const card = el('section', 'mr-st-card');
+    const head = el('div', 'mr-st-card__head');
+    const hLeft = el('div');
+    hLeft.append(el('h2', 'mr-st-card__title', l.planTitle));
+    hLeft.append(el('p', 'small text-body-secondary mb-0', l.planSub));
+    head.appendChild(hLeft);
+    card.appendChild(head);
+
+    card.appendChild(el('div', 'mr-st-callout mr-st-callout--warn', l.safetyBanner));
+
+    const planRows = buildPlanRows(l);
+    const counts = {
+      ready: planRows.filter((r) => r.safety === 'ready').length,
+      blocked: planRows.filter((r) => r.safety === 'blocked').length,
+      excluded: planRows.filter((r) => r.safety === 'excluded').length,
+      quarantine: planRows.filter((r) => r.safety === 'quarantine').length,
+    };
+
+    const strip = el('div', 'mr-st-summary-strip');
+    strip.append(
+      el('span', '', l.opsLbl + ' ' + planRows.length),
+      el('span', 'text-success', l.readyLbl + ' ' + counts.ready),
+      el('span', 'text-danger', l.blockedLbl + ' ' + counts.blocked),
+      el('span', 'text-body-secondary', l.excludedLbl + ' ' + counts.excluded),
+      el('span', 'text-warning', l.quarLbl + ' ' + counts.quarantine),
+    );
+    card.appendChild(strip);
+
+    const gridWrap = el('div');
+    card.appendChild(gridWrap);
+    window.MovieRecordDataGrid.create(gridWrap, {
+      rows: planRows,
+      pageSize: 10,
+      showSearch: false,
+      getRowId: (r) => r.id,
+      columns: [
+        {
+          key: 'before',
+          label: l.colBefore,
+          render: (r) => el('span', 'mr-st-diff-old', r.before),
+        },
+        {
+          key: 'after',
+          label: l.colAfter,
+          render: (r) =>
+            el('span', r.safety === 'blocked' ? 'mr-st-diff-blocked' : 'mr-st-diff-new', r.after),
+        },
+        {
+          key: 'origin',
+          label: l.colOrigin,
+          render: (r) => el('span', 'mr-st-pill mr-st-pill--info', r.origin),
+        },
+        {
+          key: 'safety',
+          label: l.colSafety,
+          render: (r) =>
+            el(
+              'span',
+              'mr-st-pill ' +
+                (r.safety === 'ready'
+                  ? 'mr-st-pill--ok'
+                  : r.safety === 'quarantine'
+                    ? 'mr-st-pill--warn'
+                    : r.safety === 'blocked'
+                      ? 'mr-st-pill--error'
+                      : ''),
+              r.safety === 'ready'
+                ? l.safeReady
+                : r.safety === 'quarantine'
+                  ? l.safeQuarantine
+                  : r.safety === 'blocked'
+                    ? l.safeBlocked
+                    : l.safeExcluded,
+            ),
+        },
+      ],
+    });
+
+    card.appendChild(
+      buildWizardFooter(l, main, {
+        nextLabel: l.launchNormalize,
+        nextClass: 'btn-success',
+        onNext: () => {
+          const job = window.MovieRecordShell.jobs.add({
+            type: 'STORAGE_NORMALIZE',
+            title:
+              'Normalización · ' + counts.ready + ' ops (' + counts.quarantine + ' cuarentena)',
+            source: 'Plan v5.1 · Global + Overrides',
+            status: 'running',
+            progress: 8,
+            stage: 2,
+            itemsTotal: Math.max(1, planRows.length),
+            itemsDone: 0,
+            warnings: counts.blocked + counts.quarantine,
+            errors: 0,
+            logs: [
+              '[' +
+                new Date().toISOString().slice(11, 19) +
+                '] INFO  Approved plan queued (' +
+                planRows.length +
+                ' ops)',
+              '[' +
+                new Date().toISOString().slice(11, 19) +
+                '] INFO  Pipeline: Staging -> Verify (SHA-256) -> Journal',
+            ],
+          });
+          flow.completed.plan = true;
+          saveFlow();
+          window.MovieRecordShell.toast(l.normCreated + job.id, '');
+          window.location.href = 'jobs.html?type=storage&job=' + encodeURIComponent(job.id);
+        },
+      }),
+    );
+
+    return card;
+  }
+
+  /* ---------------- Main Render ---------------- */
+
+  function renderHub(l, main) {
+    const wrapper = el('div', 'mr-st-flow');
+
+    // Open horizontal role="tablist" bar (zero locks, direct click access)
+    const tablist = el('div', 'mr-st-hub-tabs');
+    tablist.setAttribute('role', 'tablist');
+    tablist.setAttribute('aria-label', l.title);
+
+    const tabDefs = [
+      { id: 'units', label: l.tabUnits },
+      { id: 'explorer', label: l.tabExplorer },
+      { id: 'jobs', label: l.tabJobs },
+    ];
+
+    const tabButtons = [];
+    tabDefs.forEach((td, idx) => {
+      const selected = state.activeTab === td.id;
+      const btn = el('button', 'mr-st-hub-tab');
+      btn.type = 'button';
+      btn.id = 'mr-st-tab-' + td.id;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', String(selected));
+      btn.setAttribute('aria-controls', 'mr-st-panel-' + td.id);
+      btn.tabIndex = selected ? 0 : -1;
+      btn.appendChild(document.createTextNode(td.label));
+      if (td.badge) {
+        btn.appendChild(el('span', 'mr-st-pill mr-st-pill--override', td.badge));
+      }
+      btn.addEventListener('click', () => openHubTab(td.id, main));
+      btn.addEventListener('keydown', (ev) => {
+        let nextIdx = -1;
+        if (ev.key === 'ArrowRight') nextIdx = (idx + 1) % tabDefs.length;
+        else if (ev.key === 'ArrowLeft') nextIdx = (idx - 1 + tabDefs.length) % tabDefs.length;
+        else if (ev.key === 'Home') nextIdx = 0;
+        else if (ev.key === 'End') nextIdx = tabDefs.length - 1;
+        if (nextIdx >= 0) {
+          ev.preventDefault();
+          openHubTab(tabDefs[nextIdx].id, main);
+          const nextEl = document.getElementById('mr-st-tab-' + tabDefs[nextIdx].id);
+          if (nextEl) nextEl.focus();
+        }
+      });
+      tabButtons.push(btn);
+      tablist.appendChild(btn);
+    });
+    wrapper.appendChild(tablist);
+
+    // Post-add inline banner offering immediate guided scan
+    if (state.postAddUnit) {
+      const added = state.postAddUnit;
+      const banner = el('div', 'mr-st-post-add-banner');
+      banner.setAttribute('role', 'status');
+      banner.appendChild(el('span', 'fw-semibold small', l.postAddPrompt(added.name)));
+      const bActs = el('div', 'd-flex flex-wrap gap-2');
+      const goBtn = el('button', 'btn btn-sm btn-primary', l.postAddCta);
+      goBtn.type = 'button';
+      goBtn.addEventListener('click', () => launchWizard(main, added.id, 'scan'));
+      const disBtn = el('button', 'btn btn-sm btn-outline-secondary', l.dismiss);
+      disBtn.type = 'button';
+      disBtn.addEventListener('click', () => {
+        state.postAddUnit = null;
+        render(main);
+      });
+      bActs.append(goBtn, disBtn);
+      banner.appendChild(bActs);
+      wrapper.appendChild(banner);
+    }
+
+    const panel = el('div');
+    panel.id = 'mr-st-panel-' + state.activeTab;
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', 'mr-st-tab-' + state.activeTab);
+
+    if (state.activeTab === 'units') panel.appendChild(renderUnitsTab(l, main));
+    else if (state.activeTab === 'explorer') panel.appendChild(renderExplorerTab(l, main));
+    else panel.appendChild(renderJobsTab(l));
+
+    wrapper.appendChild(panel);
+    return wrapper;
+  }
+
+  function renderWizard(l, main) {
+    if (!isWizardStepUnlocked(state.wizardStep, l)) {
+      state.wizardStep = 'scan';
+    }
+
+    const panel = el('div', 'mr-st-wizard-panel');
+
+    // Top return bar with selected units badge + back CTA
+    const bar = el('div', 'mr-st-wizard-bar');
+    const barLeft = el('div', 'd-flex flex-wrap align-items-center gap-2');
+    barLeft.appendChild(el('span', 'small fw-semibold', l.wizardUnitsLbl));
+    const selectedNames = units
+      .filter((u) => u.status === 'online' && scanState.selectedUnits.includes(u.id))
+      .map((u) => u.name);
+    if (selectedNames.length) {
+      selectedNames.forEach((n) =>
+        barLeft.appendChild(el('span', 'mr-st-pill mr-st-pill--info', n)),
+      );
+    } else {
+      barLeft.appendChild(el('span', 'mr-st-pill mr-st-pill--warn', l.wizardNoUnits));
+    }
+
+    const backBtn = el('button', 'btn btn-sm btn-outline-secondary', l.wizardBack);
+    backBtn.type = 'button';
+    backBtn.addEventListener('click', () => {
+      state.viewMode = 'hub';
+      syncUrl();
+      render(main);
+    });
+    bar.append(barLeft, backBtn);
+    panel.appendChild(bar);
+
+    const stepperHost = el('div');
+    window.MovieRecordStepper.render(stepperHost, {
+      steps: getWizardStepDefinitions(l),
+      activeId: state.wizardStep,
+      demoFreeJump: flow.demoFreeJump,
+      demoLabel: l.demoUnlock,
+      onSelect: (id) => navigateWizardStep(id, main),
+      onToggleDemo: (checked) => {
+        flow.demoFreeJump = checked;
+        saveFlow();
+        render(main);
+      },
+    });
+    panel.appendChild(stepperHost);
+
+    if (state.wizardStep === 'scan') panel.appendChild(renderScanStep(l, main));
+    else if (state.wizardStep === 'rules') panel.appendChild(renderWizardRulesStep(l, main));
+    else if (state.wizardStep === 'suggestions')
+      panel.appendChild(renderSuggestionsAndDupsStep(l, main));
+    else panel.appendChild(renderPlanStep(l, main));
+
+    return panel;
   }
 
   function render(main) {
-    const shell = window.MovieRecordShell;
-    const lang = shell.prefs.get().language;
-    const l = TXT[lang] || TXT.es;
-
+    const l = l10n();
     main.textContent = '';
 
-    const bc = document.createElement('nav');
-    bc.className = 'mr-breadcrumbs';
+    const bc = el('nav', 'mr-breadcrumbs');
     bc.setAttribute('aria-label', 'Breadcrumb');
-    const homeA = document.createElement('a');
+    const homeA = el('a', '', l.crumbHome);
     homeA.href = 'panel.html';
-    homeA.textContent = l.crumbHome;
-    const sep = document.createElement('span');
-    sep.textContent = ' / ';
-    const cur = document.createElement('span');
-    cur.textContent = l.crumb;
-    bc.append(homeA, sep, cur);
+    bc.append(homeA, el('span', '', ' / '), el('span', '', l.crumb));
     main.appendChild(bc);
 
-    const head = document.createElement('div');
-    head.className = 'mr-page-head';
-    const hLeft = document.createElement('div');
-    const h1 = document.createElement('h1');
-    h1.className = 'mr-page-head__title';
-    h1.textContent = l.title;
-    const sub = document.createElement('p');
-    sub.className = 'mr-page-head__sub';
-    sub.textContent = l.sub;
-    hLeft.append(h1, sub);
-    const hRight = document.createElement('div');
-    hRight.className = 'mr-page-head__actions';
-    const simBadge = document.createElement('span');
-    simBadge.className = 'mr-st-pill mr-st-pill--warn';
-    simBadge.textContent = l.simBadge;
-    hRight.appendChild(simBadge);
+    const head = el('div', 'mr-page-head');
+    const hLeft = el('div');
+    hLeft.append(el('h1', 'mr-page-head__title', l.title), el('p', 'mr-page-head__sub', l.sub));
+    const hRight = el('div', 'mr-st-quick-actions');
+
+    if (state.viewMode === 'hub') {
+      const qaAdd = el('button', 'btn btn-sm btn-outline-secondary', l.qaAddUnit);
+      qaAdd.type = 'button';
+      qaAdd.addEventListener('click', () => openUnitModal(null, main));
+
+      const qaRules = el('button', 'btn btn-sm btn-outline-secondary', l.qaGlobalRules);
+      qaRules.type = 'button';
+      qaRules.addEventListener('click', () => openConfigModal('global-rules', main));
+
+      const qaDup = el('button', 'btn btn-sm btn-outline-secondary', l.qaDupConfig);
+      qaDup.type = 'button';
+      qaDup.addEventListener('click', () => openConfigModal('dup-config', main));
+
+      const qaWiz = el('button', 'btn btn-sm btn-primary', l.qaLaunchWizard);
+      qaWiz.type = 'button';
+      qaWiz.addEventListener('click', () => launchWizard(main, null, 'scan'));
+
+      hRight.append(qaAdd, qaRules, qaDup, qaWiz);
+    }
+
     head.append(hLeft, hRight);
     main.appendChild(head);
 
-    const normPending =
-      state.duplicates.filter((d) => d.decision === 'pending').length +
-      state.queue.filter((q) => q.status === 'pending').length;
-
-    const tabs = document.createElement('div');
-    tabs.className = 'mr-st-tabs';
-    tabs.setAttribute('role', 'tablist');
-    [
-      ['1', 'units', l.tabUnits, String(state.units.length)],
-      ['2', 'scan', l.tabScan, String(state.scan.selectedUnits.length)],
-      ['3', 'explorer', l.tabExplorer, String((getCurrentNode().children || []).length)],
-      ['4', 'normalize', l.tabNormalize, String(normPending)],
-      ['5', 'plan', l.tabPlan, String(buildPlanRows().length)],
-    ].forEach(([stepNum, id, lbl, count]) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'mr-st-tab';
-      btn.setAttribute('role', 'tab');
-      btn.setAttribute('aria-selected', String(state.activeTab === id));
-      const num = document.createElement('span');
-      num.className = 'mr-st-tab__step';
-      num.textContent = stepNum;
-      const txt = document.createElement('span');
-      txt.textContent = lbl;
-      const cnt = document.createElement('span');
-      cnt.className = 'mr-st-tab__count';
-      cnt.textContent = count;
-      btn.append(num, txt, cnt);
-      btn.addEventListener('click', () => {
-        state.activeTab = id;
-        render(main);
+    // Admin-only UI notice (UI visibility != server authorization)
+    const currentRole = window.MovieRecordShell.prefs.get().role;
+    if (currentRole !== 'admin') {
+      const notice = el('div', 'mr-st-admin-notice mb-3');
+      notice.setAttribute('role', 'status');
+      const nLeft = el('div');
+      nLeft.appendChild(el('strong', 'd-block small', l.adminOnlyTitle));
+      nLeft.appendChild(el('span', 'small text-body-secondary', l.adminOnlyDesc));
+      const swBtn = el('button', 'btn btn-sm btn-outline-primary', l.switchAdminBtn);
+      swBtn.type = 'button';
+      swBtn.addEventListener('click', () => {
+        window.MovieRecordShell.prefs.set({ role: 'admin' });
       });
-      tabs.appendChild(btn);
-    });
-    main.appendChild(tabs);
+      notice.append(nLeft, swBtn);
+      main.appendChild(notice);
+    }
 
-    const panel = document.createElement('section');
-    panel.className = 'mr-st-card';
-    panel.setAttribute('role', 'tabpanel');
-    if (state.activeTab === 'units') renderUnits(panel, l, main);
-    else if (state.activeTab === 'scan') renderScan(panel, l, lang, main);
-    else if (state.activeTab === 'explorer') renderExplorer(panel, l, main);
-    else if (state.activeTab === 'normalize') renderNormalize(panel, l, main);
-    else renderPlan(panel, l);
-    main.appendChild(panel);
+    if (state.viewMode === 'wizard') {
+      main.appendChild(renderWizard(l, main));
+    } else {
+      main.appendChild(renderHub(l, main));
+    }
+
+    if (state.activeModal) {
+      refreshConfigModal(main);
+    }
+  }
+
+  /* ---------------- Boot & Deep-Link Mapping ---------------- */
+
+  function applyDeepLinks() {
+    const params = new URLSearchParams(window.location.search);
+    const qMode = params.get('mode');
+    const qStep = params.get('step');
+    const qTab = params.get('tab');
+
+    if (qMode === 'wizard') {
+      state.viewMode = 'wizard';
+      state.wizardStep = qStep && WIZARD_STEP_IDS.includes(qStep) ? qStep : 'scan';
+    } else if (qStep === 'scan' || qStep === 'plan' || qStep === 'suggestions') {
+      state.viewMode = 'wizard';
+      state.wizardStep = qStep;
+    } else if (qStep === 'rules' || qTab === 'global-rules') {
+      state.viewMode = 'hub';
+      state.activeTab = 'units';
+      state.activeModal = 'global-rules';
+    } else if (qStep === 'dup-config' || qTab === 'dup-config') {
+      state.viewMode = 'hub';
+      state.activeTab = 'units';
+      state.activeModal = 'dup-config';
+    } else if (qStep && HUB_TABS.includes(qStep)) {
+      state.viewMode = 'hub';
+      state.activeTab = qStep;
+    } else if (qTab && HUB_TABS.includes(qTab)) {
+      state.viewMode = 'hub';
+      state.activeTab = qTab;
+    }
+
+    if (state.viewMode === 'wizard') {
+      const targetIdx = WIZARD_STEP_IDS.indexOf(state.wizardStep);
+      for (let i = 0; i < targetIdx; i++) {
+        flow.completed[WIZARD_STEP_IDS[i]] = true;
+      }
+      saveFlow();
+    }
   }
 
   document.addEventListener('DOMContentLoaded', async () => {
     const res = await window.MovieRecordShell.mountShell({ page: 'storage' });
+    await store().ensureRuntimeLoaded();
+
+    units = loadUnits();
+    scanState.selectedUnits = units.filter((u) => u.status === 'online').map((u) => u.id);
+
+    applyDeepLinks();
+    const initialModal = state.activeModal;
+    state.activeModal = null;
     render(res.main);
+    if (initialModal) {
+      openConfigModal(initialModal, res.main);
+    }
+
     window.MovieRecordShell.prefs.subscribe(() => render(res.main));
-    tryRuntimeFetch(res.main);
+    document.addEventListener('mr:catalog-change', () => {
+      if (!readJson(UNITS_KEY, null)) {
+        units = loadUnits();
+      }
+      render(res.main);
+    });
   });
 })();

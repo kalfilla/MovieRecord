@@ -17,6 +17,7 @@
     "group": "ops",
     "order": 20,
     "moduleState": "active",
+    "requiresRole": "admin",
     "component": "StoragePage"
   },
   {
@@ -27,6 +28,7 @@
     "group": "ops",
     "order": 30,
     "moduleState": "active",
+    "requiresRole": "admin",
     "component": "JobsPage"
   },
   {
@@ -38,6 +40,36 @@
     "order": 40,
     "moduleState": "active",
     "component": "LibrariesPage"
+  },
+  {
+    "id": "collections",
+    "labelKey": "navCollections",
+    "icon": "libraries",
+    "href": "collections.html",
+    "group": "ops",
+    "order": 42,
+    "moduleState": "active",
+    "component": "CollectionsPage"
+  },
+  {
+    "id": "viewer",
+    "labelKey": "navViewer",
+    "icon": "home",
+    "href": "viewer.html",
+    "group": "ops",
+    "order": 45,
+    "moduleState": "active",
+    "component": "ViewerPage"
+  },
+  {
+    "id": "viewer-detail",
+    "labelKey": "navViewer",
+    "icon": "home",
+    "href": "viewer-detail.html",
+    "group": "hidden",
+    "order": 98,
+    "moduleState": "active",
+    "component": "ViewerDetailPage"
   },
   {
     "id": "profile",
@@ -69,6 +101,28 @@
     "moduleState": "active",
     "requiresRole": "admin",
     "component": "UsersPage"
+  },
+  {
+    "id": "masters",
+    "labelKey": "navMasters",
+    "icon": "palette",
+    "href": "masters.html",
+    "group": "admin",
+    "order": 65,
+    "moduleState": "active",
+    "requiresRole": "admin",
+    "component": "MastersPage"
+  },
+  {
+    "id": "system-health",
+    "labelKey": "navSystemHealth",
+    "icon": "jobs",
+    "href": "system-health.html",
+    "group": "admin",
+    "order": 68,
+    "moduleState": "active",
+    "requiresRole": "admin",
+    "component": "SystemHealthPage"
   },
   {
     "id": "design-system",

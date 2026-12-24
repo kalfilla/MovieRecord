@@ -515,3 +515,13 @@ We focus on real-world usability instead of formal certification checklists:
   - Switch `es` / `en` / `ca` to spot label overflow or wrapping issues.
   - Test all 20 effects in the **Starfield Glitch Logo Playground** under both `dark` and `light` themes.
   - Resize down to mobile (`< 860px` / `< 480px`) and verify table overflow stays local.
+
+---
+
+## V6.4 Updates (Z-Index, Sidebar Footer, Normalized Components & Optimus UI)
+
+- **Z-index contract:** `--mr-z-backdrop: 90` is strictly below `--mr-z-modal: 100` (never use raw numeric fallback `1040`).
+- **Sidebar footer & portal tooltips:** `.mr-sidebar__toggle` is pinned to the bottom (`margin-top: auto`), shows an expand icon when collapsed, keeps horizontal group dividers visible, and renders tooltips in a fixed portal layer (`#mr-shell-tooltip`, `z-index: var(--mr-z-tooltip)`).
+- **Tabs & subtitles:** all tab controls use rounded top corners (`var(--mr-radius-sm) var(--mr-radius-sm) 0 0`); every page renders a concise section subtitle under `<h1>`.
+- **Normalized component suite:** `MovieRecordDataGrid` (`10/25/50/100`, icon-only actions), flat `TreeTable` + `MovieRecordSorter`, `MovieRecordTagPicker` (`InputTags` w/ `+` popover & Master confirm dialog), 3-group `MovieRecordFilterBar`, `MovieRecordFolderTreePicker`, `MovieRecordPreviewDrawer` (embedded compact player), and `TripleConfirm`.
+- **Design System Showroom:** secondary sticky sidebar menu inside `<main>` with search, `#hash` deep-links, PrimeNG-style `Props / Options` tables inside `Props y Uso`, and 7 proposed **Optimus UI (`@openng/optimus-ui`)** component entries (`Splitter`, `Timeline`, `PickList`, `Knob`, `Rating`, `Fieldset`, `Toolbar`).

@@ -116,15 +116,30 @@
       });
 
       const sortCol = columns.find((c) => c.key === state.sortKey);
-      if (sortCol && sortCol.sortable !== false) {
+      const useDirsFirst =
+        !!options.dirsFirst &&
+        global.MovieRecordSorter &&
+        typeof global.MovieRecordSorter.isDirectory === 'function';
+      const cmpNatural =
+        global.MovieRecordSorter && typeof global.MovieRecordSorter.compareNatural === 'function'
+          ? global.MovieRecordSorter.compareNatural
+          : (x, y) => String(x == null ? '' : x).localeCompare(String(y == null ? '' : y));
+
+      if ((sortCol && sortCol.sortable !== false) || useDirsFirst) {
         list = list.slice().sort((a, b) => {
+          if (useDirsFirst) {
+            const aDir = global.MovieRecordSorter.isDirectory(a) ? 0 : 1;
+            const bDir = global.MovieRecordSorter.isDirectory(b) ? 0 : 1;
+            if (aDir !== bDir) return aDir - bDir;
+          }
+          if (!sortCol || sortCol.sortable === false) return 0;
           const va = sortCol.sortValue ? sortCol.sortValue(a) : a[sortCol.key];
           const vb = sortCol.sortValue ? sortCol.sortValue(b) : b[sortCol.key];
           let cmp = 0;
           if (typeof va === 'number' && typeof vb === 'number') {
             cmp = va - vb;
           } else {
-            cmp = String(va == null ? '' : va).localeCompare(String(vb == null ? '' : vb));
+            cmp = cmpNatural(va, vb);
           }
           return state.sortDir === 'desc' ? -cmp : cmp;
         });

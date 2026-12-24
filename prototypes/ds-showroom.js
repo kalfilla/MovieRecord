@@ -30,16 +30,23 @@
 
   var STRINGS = {
     es: {
-      pageTitle: 'Design System · Showroom Vivo',
+      pageTitle: 'Design System · MovieRecord v1.0b (proto 6.2)',
       pageSub:
-        'Starfield × MovieRecord + Bootstrap 5.3.9. Cada bloque incluye Vista previa, Código copiable y Uso.',
+        'Catálogo vivo estilo PrimeNG/Bootstrap · Starfield × MovieRecord. Cada bloque incluye Vista previa, Código generado y Props / Uso.',
       tabFoundations: 'Fundamentos y Marca',
       tabControls: 'Controles y Estados',
       tabForms: 'Formularios MovieRecord',
       tabGrids: 'Grids, Listas y Overlays',
       miniPreview: 'Vista previa',
       miniCode: 'Código',
-      miniUsage: 'Uso y notas',
+      miniUsage: 'Props y Uso',
+      sidebarSearch: 'Filtrar componentes…',
+      sidebarEmpty: 'Sin coincidencias.',
+      propsHeading: 'Props / Options',
+      propColName: 'Prop / Option',
+      propColType: 'Tipo',
+      propColDefault: 'Defecto',
+      propColDesc: 'Descripción',
       copy: 'Copiar',
       copied: 'Copiado',
       progressTitle: 'Progreso (barra rayada, apilada, indeterminada y simulación)',
@@ -114,16 +121,23 @@
       uiPage: 'UI (1-based)',
     },
     en: {
-      pageTitle: 'Design System · Living Showroom',
+      pageTitle: 'Design System · MovieRecord v1.0b (proto 6.2)',
       pageSub:
-        'Starfield × MovieRecord + Bootstrap 5.3.9. Every block ships with Preview, copyable Code, and Usage.',
+        'PrimeNG/Bootstrap-style living catalog · Starfield × MovieRecord. Every block ships with Preview, live-generated Code, and Props / Usage.',
       tabFoundations: 'Foundations & Brand',
       tabControls: 'Controls & States',
       tabForms: 'MovieRecord Forms',
       tabGrids: 'Grids, Lists & Overlays',
       miniPreview: 'Preview',
       miniCode: 'Code',
-      miniUsage: 'Usage & notes',
+      miniUsage: 'Props & Usage',
+      sidebarSearch: 'Filter components…',
+      sidebarEmpty: 'No matches.',
+      propsHeading: 'Props / Options',
+      propColName: 'Prop / Option',
+      propColType: 'Type',
+      propColDefault: 'Default',
+      propColDesc: 'Description',
       copy: 'Copy',
       copied: 'Copied',
       progressTitle: 'Progress (striped, stacked, indeterminate & simulation)',
@@ -196,16 +210,23 @@
       uiPage: 'UI (1-based)',
     },
     ca: {
-      pageTitle: 'Design System · Showroom Viu',
+      pageTitle: 'Design System · MovieRecord v1.0b (proto 6.2)',
       pageSub:
-        'Starfield × MovieRecord + Bootstrap 5.3.9. Cada bloc inclou Vista prèvia, Codi copiable i Ús.',
+        'Catàleg viu estil PrimeNG/Bootstrap · Starfield × MovieRecord. Cada bloc inclou Vista prèvia, Codi generat i Props / Ús.',
       tabFoundations: 'Fonaments i Marca',
       tabControls: 'Controls i Estats',
       tabForms: 'Formularis MovieRecord',
       tabGrids: 'Grids, Llistes i Overlays',
       miniPreview: 'Vista prèvia',
       miniCode: 'Codi',
-      miniUsage: 'Ús i notes',
+      miniUsage: 'Props i Ús',
+      sidebarSearch: 'Filtrar components…',
+      sidebarEmpty: 'Sense coincidències.',
+      propsHeading: 'Props / Options',
+      propColName: 'Prop / Option',
+      propColType: 'Tipus',
+      propColDefault: 'Defecte',
+      propColDesc: 'Descripció',
       copy: 'Copiar',
       copied: 'Copiat',
       progressTitle: 'Progrés (barra ratllada, apilada, indeterminada i simulació)',
@@ -666,10 +687,276 @@
       .join(' · ');
   }
 
+  var SIDEBAR_GROUPS = [
+    {
+      label: { es: 'Fundamentos', en: 'Foundations', ca: 'Fonaments' },
+      items: [
+        { id: 'f-glitch', label: 'Glitch Logo', hash: 'f-glitch' },
+        { id: 'f-palette', label: 'Palette', hash: 'f-palette' },
+        { id: 'f-surfaces', label: 'Surfaces', hash: 'f-surfaces' },
+        { id: 'f-charts', label: 'Charts', hash: 'f-charts' },
+        { id: 'f-type', label: 'Typography', hash: 'f-type' },
+        { id: 'f-tokens', label: 'Tokens', hash: 'f-tokens' },
+      ],
+    },
+    {
+      label: { es: 'Navegación', en: 'Navigation', ca: 'Navegació' },
+      items: [
+        { id: 'c-nav', label: 'Tabs rounded-top', hash: 'tabs' },
+        { id: 'g-overlays', label: 'Sidebar Footer + Tooltips', hash: 'tooltips' },
+        { id: 'c-nav', label: 'Breadcrumbs', hash: 'breadcrumbs' },
+      ],
+    },
+    {
+      label: { es: 'Datos y Tablas', en: 'Data & Tables', ca: 'Dades i Taules' },
+      items: [
+        { id: 'c-datagrid', label: 'DataGrid', hash: 'datagrid' },
+        { id: 'g-grid', label: 'TreeTable flat', hash: 'treetable' },
+        { id: 'g-grid', label: 'Sorter Windows', hash: 'sorter' },
+        { id: 'g-grid', label: 'Pagination', hash: 'pagination' },
+      ],
+    },
+    {
+      label: { es: 'Formularios y Entradas', en: 'Forms & Inputs', ca: 'Formularis i Entrades' },
+      items: [
+        { id: 'c-buttons', label: 'Buttons', hash: 'buttons' },
+        { id: 'c-inputs', label: 'Inputs', hash: 'inputs' },
+        { id: 'c-selects', label: 'Selects', hash: 'selects' },
+        { id: 'c-selects', label: 'TagPicker InputTags', hash: 'tagpicker' },
+        { id: 'g-grid', label: 'FilterBar 3-group', hash: 'filterbar' },
+        { id: 'fm-1', label: 'Form 1 · Storage', hash: 'fm-1' },
+        { id: 'fm-2', label: 'Form 2 · Metadata', hash: 'fm-2' },
+        { id: 'fm-3', label: 'Form 3 · Account', hash: 'fm-3' },
+      ],
+    },
+    {
+      label: { es: 'Feedback y Overlays', en: 'Feedback & Overlays', ca: 'Feedback i Overlays' },
+      items: [
+        { id: 'c-progress', label: 'Progress / Meter', hash: 'progress' },
+        { id: 'c-feedback', label: 'Feedback', hash: 'feedback' },
+        { id: 'g-overlays', label: 'Modals', hash: 'modals' },
+        { id: 'g-overlays', label: 'TripleConfirm', hash: 'tripleconfirm' },
+        { id: 'c-nav', label: 'Accordion', hash: 'accordion' },
+      ],
+    },
+    {
+      label: { es: 'Dominio MovieRecord', en: 'MovieRecord Domain', ca: 'Domini MovieRecord' },
+      items: [{ id: 'c-feedback', label: 'Icons', hash: 'icons' }],
+    },
+    {
+      label: {
+        es: 'Optimus UI (propuestos)',
+        en: 'Optimus UI (proposed)',
+        ca: 'Optimus UI (proposats)',
+      },
+      items: [
+        { id: 'c-optimus', label: 'Splitter', hash: 'opt-splitter' },
+        { id: 'c-optimus', label: 'Timeline', hash: 'opt-timeline' },
+        { id: 'c-optimus', label: 'PickList', hash: 'opt-picklist' },
+        { id: 'c-optimus', label: 'Knob', hash: 'opt-knob' },
+        { id: 'c-optimus', label: 'Rating', hash: 'opt-rating' },
+        { id: 'c-optimus', label: 'Fieldset', hash: 'opt-fieldset' },
+        { id: 'c-optimus', label: 'Toolbar', hash: 'opt-toolbar' },
+      ],
+    },
+  ];
+
+  var PROPS_TABLES = {
+    'c-optimus': [
+      {
+        title: 'Optimus UI — Splitter / Timeline / PickList / Knob / Rating / Fieldset / Toolbar',
+        rows: [
+          [
+            'Splitter',
+            'layout',
+            '50% / 50%',
+            'Two-pane split preview for Explorer + Preview Drawer',
+          ],
+          [
+            'Timeline',
+            'event[]',
+            'vertical',
+            'Chronological steps for durable jobs & Library revisions',
+          ],
+          [
+            'PickList',
+            'source[] / target[]',
+            'dual-list',
+            'Transfer & reorder items for Access Groups or Playlists',
+          ],
+          [
+            'Knob',
+            'number (0..100)',
+            '64',
+            'Circular SVG gauge for Stack Health CPU / RAM / disk quota',
+          ],
+          [
+            'Rating',
+            'number (1..5)',
+            '4',
+            'Interactive star rating for Movies, Series, Anime, Games',
+          ],
+          ['Fieldset', 'toggleable', 'true', 'Collapsible grouped container for Advanced Filters'],
+          [
+            'Toolbar',
+            'start / center / end',
+            'flex',
+            'Standardized action bar with consistent button height',
+          ],
+        ],
+      },
+    ],
+    'c-nav': [
+      {
+        title: 'Tabs (rounded-top)',
+        rows: [
+          ['role', 'string', '"tablist" / "tab"', 'ARIA semantics for keyboard navigation'],
+          ['aria-selected', 'boolean', 'false', 'Marks the active tab panel trigger'],
+          ['data-doc-tab', 'string', '—', 'Format "<cardId>:<preview|code|usage>"'],
+        ],
+      },
+      {
+        title: 'Accordion',
+        rows: [
+          ['aria-expanded', 'boolean', 'false', 'Tracks open/closed state of the header trigger'],
+          ['data-ds-acc', 'string', '—', 'Unique panel identifier toggled on click'],
+          ['open', 'boolean', 'false', 'Only one panel expands in single-open mode'],
+        ],
+      },
+    ],
+    'c-selects': [
+      {
+        title: 'TagPicker (InputTags)',
+        rows: [
+          ['tags', 'string[]', '[]', 'Selected normalized tag values'],
+          ['placeholder', 'string', '""', 'Hint shown when input is empty'],
+          ['allowCustom', 'boolean', 'true', 'Allows creating tags with Enter'],
+          ['onChange(tags)', 'function', '—', 'Callback fired on add/remove'],
+        ],
+      },
+    ],
+    'c-feedback': [
+      {
+        title: 'Icons',
+        rows: [
+          ['name', 'string', 'required', 'Key from window.MovieRecordIcons registry'],
+          ['size', 'number', '16', 'Width/height in px (scales with density)'],
+          ['aria-hidden', 'boolean', 'true', 'Decorative unless paired with aria-label'],
+        ],
+      },
+    ],
+    'g-grid': [
+      {
+        title: 'TreeTable (flat)',
+        rows: [
+          ['rows', 'Array<Row>', '[]', 'Flat list ordered with parentId / depth'],
+          ['expandedKeys', 'Set<string>', 'new Set()', 'Controls visible child branches'],
+          ['onToggle(id)', 'function', '—', 'Expands or collapses a node row'],
+        ],
+      },
+      {
+        title: 'Sorter (Windows)',
+        rows: [
+          ['sortKey', 'string', '"title"', 'Active column key for comparison'],
+          ['sortDir', '"asc"|"desc"', '"asc"', 'Natural Windows-style alphanumeric order'],
+          ['onSort(key,dir)', 'function', '—', 'Triggered on header click or Enter'],
+        ],
+      },
+      {
+        title: 'FilterBar (3-group Advanced)',
+        rows: [
+          ['query', 'string', '""', 'Free-text filter for title, path, or rule'],
+          ['statusFilter', 'string', '"all"', 'Facet chip group (ready, review, done, blocked)'],
+          ['originFilter', 'string', '"all"', 'Secondary facet group (rule, ai, blocked)'],
+          ['onReset()', 'function', '—', 'Clears all 3 filter groups to defaults'],
+        ],
+      },
+      {
+        title: 'Pagination (0-based wire / 1-based UI)',
+        rows: [
+          ['page', 'number', '0', 'Zero-based wire index sent to backend API'],
+          ['pageSize', 'number', '25', 'Allowed values: 10, 25, 50, 100'],
+          ['total', 'number', '0', 'Total matching records from server'],
+          ['uiPage', 'number', 'page + 1', 'One-based page number displayed in UI'],
+        ],
+      },
+    ],
+    'g-overlays': [
+      {
+        title: 'TripleConfirm',
+        rows: [
+          ['step', '1 | 2 | 3', '1', 'Progressive confirmation gate for destructive ops'],
+          ['expectedText', 'string', '""', 'Exact identifier user must type on step 3'],
+          ['onConfirm()', 'function', '—', 'Executed only after all 3 gates pass'],
+        ],
+      },
+      {
+        title: 'Tooltips (Sidebar Footer + Collapsed)',
+        rows: [
+          [
+            'title / data-tooltip',
+            'string',
+            '""',
+            'Accessible label displayed when sidebar is collapsed',
+          ],
+          [
+            'placement',
+            '"right"|"top"',
+            '"right"',
+            'Preferred anchor side relative to icon trigger',
+          ],
+          ['delayMs', 'number', '150', 'Hover/focus delay before showing tooltip'],
+        ],
+      },
+    ],
+  };
+
+  function renderPropsTables(ctx, id) {
+    var tables = PROPS_TABLES[id];
+    if (!tables || !tables.length) return '';
+    var s = S(ctx);
+    return tables
+      .map(function (tbl) {
+        return (
+          '<div class="mr-ds-props-wrap">' +
+          '<h4 class="h6 mr-mono text-uppercase text-secondary mt-3 mb-1">' +
+          esc(s.propsHeading + ' · ' + tbl.title) +
+          '</h4>' +
+          '<table class="mr-ds-props-table"><thead><tr>' +
+          '<th>' +
+          esc(s.propColName) +
+          '</th><th>' +
+          esc(s.propColType) +
+          '</th><th>' +
+          esc(s.propColDefault) +
+          '</th><th>' +
+          esc(s.propColDesc) +
+          '</th></tr></thead><tbody>' +
+          tbl.rows
+            .map(function (r) {
+              return (
+                '<tr><td><code>' +
+                esc(r[0]) +
+                '</code></td><td><code>' +
+                esc(r[1]) +
+                '</code></td><td><code>' +
+                esc(r[2]) +
+                '</code></td><td>' +
+                esc(r[3]) +
+                '</td></tr>'
+              );
+            })
+            .join('') +
+          '</tbody></table></div>'
+        );
+      })
+      .join('');
+  }
+
   function renderUsage(ctx, id) {
     var s = S(ctx);
     var u = USAGE[id];
-    if (!u) return '';
+    if (!u) return renderPropsTables(ctx, id);
     var t = u[langOf(ctx)] || u.es;
     var composeTitle = u.compose ? s[TITLE_KEYS[u.compose]] || u.compose : '';
     return (
@@ -691,6 +978,7 @@
               '</a>',
           ])
         : '') +
+      renderPropsTables(ctx, id) +
       '</div>'
     );
   }
@@ -806,11 +1094,12 @@
     'fm-3': 'form3Title',
     'g-grid': 'gridTitle',
     'c-datagrid': 'datagridTitle',
+    'c-optimus': 'optimusTitle',
     'g-overlays': 'overlaysTitle',
   };
 
   function tabOfCard(id) {
-    if (id === 'c-datagrid') return 'grids';
+    if (id === 'c-datagrid' || id === 'c-optimus') return 'grids';
     if (id.indexOf('c-') === 0) return 'controls';
     if (id.indexOf('fm-') === 0) return 'forms';
     if (id.indexOf('g-') === 0) return 'grids';
@@ -3801,8 +4090,104 @@
         id: 'g-overlays',
         title: s.overlaysTitle,
         html: overlaysPreview,
+      }) +
+      renderDocBlock(ctx, {
+        id: 'c-optimus',
+        title: 'Optimus UI (propuestos)',
+        subtitle: 'Splitter, Timeline, PickList, Knob, Rating, Fieldset y Toolbar',
+        html:
+          '<div class="d-grid gap-3">' +
+          '<div id="opt-splitter" class="d-grid" style="grid-template-columns:1fr 6px 1fr;gap:4px;border:1px solid var(--mr-border);border-radius:var(--mr-radius-sm);overflow:hidden;">' +
+          '<div class="p-2" style="background:var(--mr-surface-raised);font-size:var(--mr-font-xs);"><strong>Splitter · Panel A</strong><div class="text-secondary">Explorador</div></div>' +
+          '<div style="background:var(--mr-border-strong);"></div>' +
+          '<div class="p-2" style="background:var(--mr-surface-sunken);font-size:var(--mr-font-xs);"><strong>Panel B</strong><div class="text-secondary">Preview Drawer</div></div>' +
+          '</div>' +
+          '<div id="opt-timeline" class="d-grid gap-1" style="border-left:2px solid var(--mr-accent);padding-left:12px;font-size:var(--mr-font-xs);">' +
+          '<div><strong>01 · Discovery</strong> — OK</div>' +
+          '<div><strong>02 · Scan</strong> — 64%</div>' +
+          '<div><strong>03 · Publish</strong> — Pendiente</div>' +
+          '</div>' +
+          '<div id="opt-picklist" class="d-grid" style="grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;font-size:var(--mr-font-xs);">' +
+          '<div class="p-2" style="border:1px solid var(--mr-border);border-radius:var(--mr-radius-sm);background:var(--mr-surface-sunken);">Invitado · Anime</div>' +
+          '<span class="mr-mono">⇄</span>' +
+          '<div class="p-2" style="border:1px solid var(--mr-accent-border);border-radius:var(--mr-radius-sm);background:var(--mr-accent-soft);">Familia · Infantil</div>' +
+          '</div>' +
+          '<div id="opt-knob" class="d-flex align-items-center gap-3" style="font-size:var(--mr-font-xs);">' +
+          '<svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--mr-border)" stroke-width="6"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--mr-accent)" stroke-width="6" stroke-dasharray="108 163" stroke-linecap="round" transform="rotate(-90 32 32)"/><text x="32" y="36" text-anchor="middle" fill="var(--mr-text)" font-size="13" font-family="var(--mr-font-mono)">66%</text></svg>' +
+          '<div><strong>Knob</strong><div class="text-secondary">CPU / RAM / Cuota de disco</div></div>' +
+          '</div>' +
+          '<div id="opt-rating" class="d-flex align-items-center gap-2" style="font-size:var(--mr-font-md);color:var(--mr-warn);">' +
+          '<span>★★★★☆</span><span class="small text-secondary mr-mono">4 / 5 · Rating</span>' +
+          '</div>' +
+          '<fieldset id="opt-fieldset" style="border:1px solid var(--mr-border);border-radius:var(--mr-radius-sm);padding:8px 12px;background:var(--mr-surface-raised);">' +
+          '<legend style="font-size:var(--mr-font-xs);font-family:var(--mr-font-mono);color:var(--mr-accent-secondary);margin:0;">Fieldset</legend>' +
+          '<div class="small text-secondary">Contenedor agrupado colapsable para filtros avanzados.</div>' +
+          '</fieldset>' +
+          '<div id="opt-toolbar" class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-2" style="border:1px solid var(--mr-border);border-radius:var(--mr-radius-sm);background:var(--mr-surface-raised);">' +
+          '<button type="button" class="btn btn-sm btn-primary">+ Nuevo</button>' +
+          '<span class="small text-secondary mr-mono">Toolbar · start / center / end</span>' +
+          '<button type="button" class="btn btn-sm btn-outline-secondary">Exportar</button>' +
+          '</div>' +
+          '</div>',
       })
     );
+  }
+
+  function renderSidebar(ctx, activeHash) {
+    var s = S(ctx);
+    var l = langOf(ctx);
+    var query = (localState.sidebarQuery || '').trim().toLowerCase();
+    var html =
+      '<aside class="mr-ds-sidebar" aria-label="Design System components">' +
+      '<input type="search" class="mr-ds-sidebar__search" data-ds-sidebar-search="1" ' +
+      'value="' +
+      esc(localState.sidebarQuery || '') +
+      '" placeholder="' +
+      esc(s.sidebarSearch) +
+      '" aria-label="' +
+      esc(s.sidebarSearch) +
+      '" />';
+    var totalShown = 0;
+    SIDEBAR_GROUPS.forEach(function (grp) {
+      var groupLabel = grp.label[l] || grp.label.es;
+      var items = grp.items.filter(function (it) {
+        if (!query) return true;
+        return (
+          it.label.toLowerCase().indexOf(query) !== -1 ||
+          groupLabel.toLowerCase().indexOf(query) !== -1
+        );
+      });
+      if (!items.length) return;
+      totalShown += items.length;
+      html +=
+        '<div><h3 class="mr-ds-sidebar__group-title">' +
+        esc(groupLabel) +
+        '</h3><ul class="mr-ds-sidebar__list">' +
+        items
+          .map(function (it) {
+            var isActive = activeHash === it.hash;
+            return (
+              '<li><a class="mr-ds-sidebar__link' +
+              (isActive ? ' is-active' : '') +
+              '" href="#' +
+              esc(it.hash) +
+              '" data-ds-nav-id="' +
+              esc(it.id) +
+              '" data-ds-nav-hash="' +
+              esc(it.hash) +
+              '">' +
+              esc(it.label) +
+              '</a></li>'
+            );
+          })
+          .join('') +
+        '</ul></div>';
+    });
+    if (!totalShown) {
+      html += '<p class="small text-secondary mb-0">' + esc(s.sidebarEmpty) + '</p>';
+    }
+    html += '</aside>';
+    return html;
   }
 
   function render(ctx) {
@@ -3810,6 +4195,7 @@
     cardRegistry = {};
     codeStore = {};
     var activeTab = (ctx && ctx.state && ctx.state.dsTab) || 'foundations';
+    var activeHash = (location.hash || '').replace(/^#/, '');
     var tabs = [
       { id: 'foundations', label: '◈ ' + s.tabFoundations },
       { id: 'controls', label: '◫ ' + s.tabControls },
@@ -3852,8 +4238,11 @@
         })
         .join('') +
       '</div>' +
+      '<div class="mr-ds-layout">' +
+      renderSidebar(ctx, activeHash) +
       '<div id="ds-showroom-body">' +
       content +
+      '</div>' +
       '</div>'
     );
   }
@@ -3892,6 +4281,44 @@
 
   function bind(root, ctx) {
     if (!root) return;
+
+    // Secondary sticky sidebar search filter
+    var sidebarSearch = root.querySelector('[data-ds-sidebar-search]');
+    if (sidebarSearch) {
+      sidebarSearch.addEventListener('input', function () {
+        localState.sidebarQuery = sidebarSearch.value || '';
+        var pos = sidebarSearch.selectionStart || 0;
+        rerender(root, ctx);
+        var nextInput = root.querySelector('[data-ds-sidebar-search]');
+        if (nextInput) {
+          nextInput.focus();
+          try {
+            nextInput.setSelectionRange(pos, pos);
+          } catch (e) {}
+        }
+      });
+    }
+
+    // Secondary sticky sidebar #hash deep-links
+    root.querySelectorAll('[data-ds-nav-id]').forEach(function (link) {
+      link.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var cardId = link.getAttribute('data-ds-nav-id');
+        var hash = link.getAttribute('data-ds-nav-hash') || cardId;
+        var targetTab = tabOfCard(cardId);
+        if (ctx && ctx.state) ctx.state.dsTab = targetTab;
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', '#' + hash);
+        } else {
+          location.hash = '#' + hash;
+        }
+        rerender(root, ctx);
+        var cardEl = root.querySelector('[data-doc-id="' + cardId + '"]');
+        if (cardEl && typeof cardEl.scrollIntoView === 'function') {
+          cardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
 
     // 4 main sub-tabs
     root.querySelectorAll('[data-ds-main-tab]').forEach(function (btn) {

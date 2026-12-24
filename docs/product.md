@@ -133,3 +133,34 @@ The current checkout contains a single-process development slice under `kalfilla
 - **Prototypes & examples:** Browse `http://localhost:4200/prototypes/` (directory index via NGINX) or open `http://localhost:4200/prototypes/panel.html` (`pnpm run prototypes` loopback helper on port `4205` if `nginx` is not running). Run `node --test examples/*.test.mjs` for executable synthetic design examples. Brand sources live in [brand/](../brand/).
 
 ![Manager prototype with sidebar, status cards, and job list](assets/manager-prototype.webp)
+
+---
+
+## Local Discovery Client (Proposed — `v1.0b`)
+
+To discover and manage local drives directly without mounting network shares (SMB/NFS) into the server container, MovieRecord plans a lightweight, language-agnostic **Local Discovery Client** (Java or .NET):
+
+- **Outbound-only HTTPS:** the agent initiates connections to the backend over HTTPS (zero inbound ports on desktop hosts).
+- **Enrollment & auth:** small revocable token stored in a local `.ini` file (optionally bootstrapped via a tiny single-screen local welcome page).
+- **Least privilege:** `allow_mutations = false` by default (read-only scanning until the operator explicitly enables file operations per host).
+- **Job protocol:** HTTP claim/heartbeat/complete (`POST /api/v1/jobs/claim`) with PostgreSQL atomic leases and monotonic fencing tokens.
+
+---
+
+## 3-Tier Collections, Viewer Profiles & Shared Playlists (Proposed — `v1.0b`)
+
+- **Libraries (admin-managed, dynamic):** generalist views defined by selected storage roots/folders, Content Types, and granted **Access Groups/Tags** (`Familia`, `Infantil`). Non-admins view read-only.
+- **Collections (personal, materialized `Rev #N`):** three scopes: **Mine** (private), **Shared with me** (RO default, optional RW from owner), and **Public** (RO for all except owner and owner-authorized users). Admins can inspect all users' collections on the same screen via an `Owner` filter. **All reads strictly intersect with the active user's granted Libraries.**
+- **Viewer Profiles (streaming-style):** each user can manage viewing profiles with **Favorites** and **Playlists** (`Private`, `Shared`, `Public`) to drive future recommendations. For **Shared Playlists**, watched state is stored on `(playlist_id, media_item_id)` so co-watching syncs across members without overwriting personal histories; item detail views show a **`Visto en lista: "<nombre>"`** badge with an optional 1-click copy to personal history. A future **unified watch-history report** aggregates watched state across personal history and all playlists (admins see all in this domestic app; regular users see their own).
+
+### Functional Design Decisions (`v1.0b · proto 6.4`)
+
+- **Offline removable drives in Viewer:** items remain visible with an `Offline drive` badge, disabled playback button, and disk label prompt.
+- **Automatic `METADATA_ENRICH` precedence:** user edits > local sidecar (`.nfo`/tags) > external provider (never overwriting manually locked fields).
+- **Series/Anime episode gaps (`SERIES_GAP_REPORT` job):** reports missing episodes in main seasons (`S01+`) as an expandable tree; `S00`/OVAs appear separately as informational items.
+- **Games/ROMs grouping:** selectable grouping mode (`By game` / `By region` / `By file`) with `InputTags` filters for region/revision (no emulator).
+- **Audio hierarchy:** selectable (`Artist → Album → Tracks` default, or flat track list / physical folders) when performance allows.
+- **Recommendations:** local deterministic rules (genres, tags, sagas, directors) with optional re-ranking via local Ollama when available.
+- **Kids → Adult PIN switching:** requires a 4-digit PIN on every switch from a restricted profile to an adult profile, with optional auto-return after inactivity.
+- **Useful variants in Duplicates:** `4K HDR` + `1080p SDR` or distinct audio-language releases group as **Useful Variants** (not conflicts); duplicate alerts target byte-exact hash or equivalent spec matches.
+- **Configurable log purge (`LOG_PURGE` job):** routine job logs are retained until an admin runs a purge job with a selectable retention window (`30 / 90 / 180 / 365 days`); security/quarantine/deletion audit records remain preserved.

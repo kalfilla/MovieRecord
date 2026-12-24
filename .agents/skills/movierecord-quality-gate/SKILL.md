@@ -29,6 +29,7 @@ Run the checks matching every area you modified (and both toolchains for shared 
 - Keep `/evolWars` and `/starfield` ignored in `.gitignore` and `.prettierignore`.
 - In Markdown tables, never write raw unescaped `||` inside a table cell (Prettier splits it into extra columns).
 - Inspect `git status --short` before handoff to ensure no secrets, private paths, generated reports, or local media fixtures are present.
+- **Verify external dependency compatibility with official docs** before claiming a library (e.g., Spring Boot Admin `4.2.0` on Spring Boot `4.2.x`) is incompatible or missing.
 
 ## Independent Review & Documentation Sync
 

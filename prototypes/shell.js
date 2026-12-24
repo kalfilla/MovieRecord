@@ -27,7 +27,12 @@
     StoragePage: 'storage.html',
     JobsPage: 'jobs.html',
     LibrariesPage: 'libraries.html',
+    CollectionsPage: 'collections.html',
+    ViewerPage: 'viewer.html',
+    ViewerDetailPage: 'viewer-detail.html',
     ViewerProfilesPage: 'viewer-profiles.html',
+    MastersPage: 'masters.html',
+    SystemHealthPage: 'system-health.html',
     UsersPage: 'users.html',
     ProfilePage: 'profile.html',
     DesignSystemPage: 'design-system.html',
@@ -133,6 +138,8 @@
     lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
     collapse:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="m14 9-3 3 3 3"/></svg>',
+    expand:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="m13 9 3 3-3 3"/></svg>',
   };
 
   const DEFAULT_PREFS = {
@@ -149,6 +156,102 @@
   };
 
   const DEFAULT_JOBS = [
+    {
+      id: 'JOB-2053',
+      type: 'QUARANTINE_PURGE',
+      title: 'Borrado definitivo desde Cuarentena (Triple verificación)',
+      source: 'Cuarentena → 3 duplicados exactos verificados',
+      status: 'done',
+      progress: 100,
+      stage: 4,
+      createdAt: '2026-12-24T00:25:00Z',
+      leaseOwner: 'completed (fence #426)',
+      itemsTotal: 3,
+      itemsDone: 3,
+      warnings: 0,
+      errors: 0,
+      logs: [
+        '[00:25:01] INFO  Step-up triple verification passed (CAPTCHA + phrase + sum)',
+        '[00:25:02] INFO  Removed 3 quarantined exact duplicates (audit record persisted)',
+      ],
+    },
+    {
+      id: 'JOB-2052',
+      type: 'METADATA_ENRICH',
+      title: 'Enriquecimiento de metadatos externos (opt-in)',
+      source: 'Películas · 42 obras (sin rutas privadas)',
+      status: 'review',
+      progress: 100,
+      stage: 3,
+      createdAt: '2026-12-24T00:18:00Z',
+      leaseOwner: 'released (fence #424)',
+      itemsTotal: 42,
+      itemsDone: 42,
+      warnings: 6,
+      errors: 0,
+      logs: [
+        '[00:18:01] INFO  Sanitized title/year/type tokens only (zero local paths sent)',
+        '[00:18:09] INFO  Applied precedence: Manual > Local .nfo > External provider',
+        '[00:18:10] WARN  6 title conflicts queued for review',
+      ],
+    },
+    {
+      id: 'JOB-2051',
+      type: 'COLLECTION_REFRESH',
+      title: 'Materializar colección · Cine Sci-Fi',
+      source: 'Colección personal → Rev #2 → #3',
+      status: 'done',
+      progress: 100,
+      stage: 4,
+      createdAt: '2026-12-24T00:12:00Z',
+      leaseOwner: 'completed (fence #422)',
+      itemsTotal: 38,
+      itemsDone: 38,
+      warnings: 0,
+      errors: 0,
+      logs: [
+        '[00:12:01] INFO  Evaluating saved filter rules over granted Libraries',
+        '[00:12:02] INFO  Materialized Rev #3 (+4 added, -1 removed)',
+      ],
+    },
+    {
+      id: 'JOB-2049',
+      type: 'SERIES_GAP_REPORT',
+      title: 'Reporte de episodios faltantes · Series y Anime',
+      source: 'Catalog → S01+ gaps (S00/OVAs separate)',
+      status: 'done',
+      progress: 100,
+      stage: 4,
+      createdAt: '2026-12-23T23:10:00Z',
+      leaseOwner: 'completed (fence #421)',
+      itemsTotal: 3,
+      itemsDone: 3,
+      warnings: 2,
+      errors: 0,
+      logs: [
+        '[23:10:01] INFO  Scanning sequence gaps across Series and Anime',
+        '[23:10:03] WARN  One Piece S20: missing E1018, E1019 (S00/OVAs excluded)',
+        '[23:10:03] WARN  Andor S01: missing E04',
+        '[23:10:04] INFO  Tree report ready',
+      ],
+    },
+    {
+      id: 'JOB-2050',
+      type: 'LOG_PURGE',
+      title: 'Purga configurable de logs rutinarios',
+      source: 'PostgreSQL job logs (> 90 días)',
+      status: 'queued',
+      progress: 0,
+      stage: 0,
+      olderThanDays: 90,
+      createdAt: '2026-12-24T00:05:00Z',
+      leaseOwner: 'pending',
+      itemsTotal: 1240,
+      itemsDone: 0,
+      warnings: 0,
+      errors: 0,
+      logs: ['[00:05:00] INFO  Scheduled manual log purge preview (> 90 days, audit logs kept)'],
+    },
     {
       id: 'JOB-2048',
       title: 'Escaneo + Normalización · NAS-MEDIA',
@@ -432,7 +535,16 @@
       const raw = global.localStorage.getItem(JOBS_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length) return parsed;
+        if (Array.isArray(parsed) && parsed.length) {
+          const seen = new Set(parsed.map((j) => j && j.id));
+          const merged = parsed.slice();
+          DEFAULT_JOBS.forEach((dj) => {
+            if (!seen.has(dj.id)) {
+              merged.push(Object.assign({}, dj, { logs: dj.logs.slice() }));
+            }
+          });
+          return merged;
+        }
       }
     } catch (_e) {
       // ignore
@@ -537,30 +649,34 @@
     }
   }
 
+  function showShellTooltip(target, text) {
+    if (!currentPrefs.sidebarCollapsed || !text) return;
+    let tip = document.getElementById('mr-shell-tooltip');
+    if (!tip) {
+      tip = document.createElement('div');
+      tip.id = 'mr-shell-tooltip';
+      tip.className = 'mr-shell-tooltip';
+      tip.setAttribute('role', 'tooltip');
+      document.body.appendChild(tip);
+    }
+    const r = target.getBoundingClientRect();
+    tip.textContent = text;
+    tip.style.left = Math.round(r.right + 10) + 'px';
+    tip.style.top = Math.round(r.top + r.height / 2) + 'px';
+    tip.style.transform = 'translateY(-50%)';
+    tip.hidden = false;
+  }
+
+  function hideShellTooltip() {
+    const tip = document.getElementById('mr-shell-tooltip');
+    if (tip) tip.hidden = true;
+  }
+
   function renderSidebar(pageId) {
     const sidebar = document.getElementById('mr-sidebar');
     if (!sidebar) return;
     sidebar.textContent = '';
-
-    const toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.className = 'mr-sidebar__toggle';
-    toggle.setAttribute('aria-expanded', String(!currentPrefs.sidebarCollapsed));
-    toggle.innerHTML =
-      '<span class="mr-nav-item__icon">' +
-      ICONS.collapse +
-      '</span><span class="mr-sidebar__toggle-lbl"></span>';
-    toggle.querySelector('.mr-sidebar__toggle-lbl').textContent = currentPrefs.sidebarCollapsed
-      ? t('expand')
-      : t('collapse');
-    toggle.addEventListener('click', () => {
-      if (global.innerWidth < 768) {
-        setMobileSidebarOpen(false);
-      } else {
-        prefsApi.set({ sidebarCollapsed: !currentPrefs.sidebarCollapsed });
-      }
-    });
-    sidebar.appendChild(toggle);
+    hideShellTooltip();
 
     const groups = [
       { id: 'ops', title: t('groupOps') },
@@ -591,7 +707,12 @@
         if (!disabled) link.href = item.href;
         if (item.id === pageId) link.setAttribute('aria-current', 'page');
         if (disabled) link.setAttribute('aria-disabled', 'true');
-        link.title = t(item.labelKey);
+        const labelText = t(item.labelKey);
+        link.setAttribute('aria-label', labelText);
+        link.addEventListener('mouseenter', () => showShellTooltip(link, labelText));
+        link.addEventListener('mouseleave', hideShellTooltip);
+        link.addEventListener('focusin', () => showShellTooltip(link, labelText));
+        link.addEventListener('focusout', hideShellTooltip);
 
         const icon = document.createElement('span');
         icon.className = 'mr-nav-item__icon';
@@ -600,7 +721,7 @@
 
         const lbl = document.createElement('span');
         lbl.className = 'mr-nav-item__label';
-        lbl.textContent = t(item.labelKey);
+        lbl.textContent = labelText;
         link.appendChild(lbl);
 
         if (disabled) {
@@ -624,6 +745,31 @@
       });
       sidebar.appendChild(wrap);
     });
+
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'mr-sidebar__toggle';
+    const toggleLbl = currentPrefs.sidebarCollapsed ? t('expand') : t('collapse');
+    toggle.setAttribute('aria-expanded', String(!currentPrefs.sidebarCollapsed));
+    toggle.setAttribute('aria-label', toggleLbl);
+    toggle.innerHTML =
+      '<span class="mr-nav-item__icon">' +
+      (currentPrefs.sidebarCollapsed ? ICONS.expand : ICONS.collapse) +
+      '</span><span class="mr-sidebar__toggle-lbl"></span>';
+    toggle.querySelector('.mr-sidebar__toggle-lbl').textContent = toggleLbl;
+    toggle.addEventListener('mouseenter', () => showShellTooltip(toggle, toggleLbl));
+    toggle.addEventListener('mouseleave', hideShellTooltip);
+    toggle.addEventListener('focusin', () => showShellTooltip(toggle, toggleLbl));
+    toggle.addEventListener('focusout', hideShellTooltip);
+    toggle.addEventListener('click', () => {
+      hideShellTooltip();
+      if (global.innerWidth < 768) {
+        setMobileSidebarOpen(false);
+      } else {
+        prefsApi.set({ sidebarCollapsed: !currentPrefs.sidebarCollapsed });
+      }
+    });
+    sidebar.appendChild(toggle);
 
     const workspace = document.getElementById('mr-workspace');
     if (workspace) workspace.classList.toggle('is-collapsed', currentPrefs.sidebarCollapsed);
@@ -844,7 +990,7 @@
   }
 
   async function mountShell(opts) {
-    const options = opts || {};
+    const options = typeof opts === 'string' ? { page: opts } : opts || {};
     activePageId = options.page || 'dashboard';
     document.body.classList.add('mr-shell-body');
     applyPrefsToDocument(currentPrefs);
@@ -894,10 +1040,6 @@
 
     const right = document.createElement('div');
     right.className = 'mr-shell-header__right';
-    const badge = document.createElement('span');
-    badge.className = 'mr-proto-pill';
-    badge.innerHTML = '<span class="mr-proto-pill__dot" aria-hidden="true"></span><span></span>';
-    badge.lastChild.textContent = t('protoBadge');
 
     const account = document.createElement('div');
     account.className = 'mr-account';
@@ -915,22 +1057,10 @@
     menuEl.hidden = true;
     account.appendChild(avatarBtn);
     account.appendChild(menuEl);
-    right.appendChild(badge);
     right.appendChild(account);
 
     header.appendChild(brand);
     header.appendChild(right);
-
-    const banner = document.createElement('div');
-    banner.className = 'mr-cap-banner';
-    const bannerLeft = document.createElement('span');
-    bannerLeft.innerHTML = '<span class="mr-cap-banner__tag">SIMULATION</span> ';
-    bannerLeft.appendChild(document.createTextNode(t('capBanner')));
-    const bannerRight = document.createElement('span');
-    bannerRight.className = 'mr-mono';
-    bannerRight.textContent = 'Shell v3';
-    banner.appendChild(bannerLeft);
-    banner.appendChild(bannerRight);
 
     const workspace = document.createElement('div');
     workspace.className = 'mr-workspace';
@@ -962,7 +1092,6 @@
     document.body.textContent = '';
     document.body.appendChild(skip);
     document.body.appendChild(header);
-    document.body.appendChild(banner);
     document.body.appendChild(workspace);
     document.body.appendChild(backdrop);
     document.body.appendChild(footer);
@@ -1031,8 +1160,6 @@
       avatarBtn.textContent = currentPrefs.avatar.slice(-2);
       cmdTitle.textContent = t('cmdTitle');
       cmdSub.firstChild.textContent = t('cmdSub');
-      badge.lastChild.textContent = t('protoBadge');
-      bannerLeft.lastChild.textContent = t('capBanner');
       footer.textContent = t('footerCopy');
       skip.textContent = t('skip');
       renderSidebar(activePageId);
@@ -1050,7 +1177,7 @@
   }
 
   global.MovieRecordShell = {
-    version: '3.0.0',
+    version: '1.0b-proto-6.4',
     prefs: prefsApi,
     capabilities: capabilitiesApi,
     jobs: jobsApi,

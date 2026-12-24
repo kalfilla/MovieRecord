@@ -1,0 +1,79 @@
+/* MovieRecord Prototype Studio v5 — Reusable Gated Pipeline Stepper */
+
+.mr-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mr-space-1-5);
+  padding: var(--mr-space-2-5);
+  border: 1px solid var(--mr-border);
+  border-radius: var(--mr-radius);
+  background: var(--mr-surface);
+}
+
+.mr-step {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mr-space-2);
+  min-height: var(--mr-control-height-sm);
+  padding: var(--mr-space-1-5) var(--mr-space-3);
+  border: 1px solid var(--mr-border);
+  border-radius: var(--mr-radius-sm);
+  background: var(--mr-surface-raised);
+  color: var(--mr-text-muted);
+  font-family: var(--mr-font-mono);
+  font-size: var(--mr-font-xs);
+  cursor: pointer;
+}
+
+.mr-step__num {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font-size: 11px;
+  font-weight: 700;
+  flex: none;
+}
+
+.mr-step:hover:not(:disabled) {
+  border-color: var(--mr-accent);
+  color: var(--mr-text);
+}
+
+.mr-step--active {
+  border-color: var(--mr-accent);
+  background: var(--mr-accent-soft);
+  color: var(--mr-accent);
+  font-weight: 700;
+}
+
+.mr-step--done {
+  border-color: var(--mr-success);
+  color: var(--mr-success);
+}
+
+.mr-step--blocked,
+.mr-step:disabled {
+  opacity: var(--mr-state-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.mr-stepper__sep {
+  color: var(--mr-border-strong);
+  font-family: var(--mr-font-mono);
+  font-size: var(--mr-font-xs);
+}
+
+.mr-stepper__demo {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mr-font-mono);
+  font-size: 11px;
+  color: var(--mr-text-muted);
+  cursor: pointer;
+}

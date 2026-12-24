@@ -193,3 +193,29 @@ flowchart LR
 - [ ] Backup/restore, single Flyway migration owner, health/readiness, and rollback plan verified.
 - [ ] Unattended Windows/WSL/Docker reboot recovery and volume availability verified on KALSERVER.
 - [ ] Explicit human approval obtained before production deployment or publication.
+
+---
+
+## V6.4 Domain & Local Discovery Client Extension (Proposed)
+
+```mermaid
+erDiagram
+  STORAGE_AGENT ||--o{ STORAGE_VOLUME : "registers"
+  STORAGE_VOLUME ||--o{ LIBRARY_ROOT : "scoped in"
+  LIBRARY_ROOT }o--|| DYNAMIC_LIBRARY : "defines"
+  MASTER_ACCESS_GROUP }o--o{ DYNAMIC_LIBRARY : "grants"
+  MASTER_ACCESS_GROUP }o--o{ USER_ACCOUNT : "assigned to"
+  MASTER_SIDECAR_EXTENSION }o--o{ STORAGE_ENTRY : "classifies file_role"
+  USER_ACCOUNT ||--o{ COLLECTION : "owns (PRIVATE/SHARED/PUBLIC)"
+  COLLECTION ||--o{ COLLECTION_MEMBER : "RO/RW"
+  COLLECTION ||--o{ COLLECTION_REVISION : "materializes Rev #N"
+  USER_ACCOUNT ||--o{ VIEWER_PROFILE : "owns"
+  VIEWER_PROFILE ||--o{ PROFILE_FAVORITE : "bookmarks"
+  VIEWER_PROFILE ||--o{ PLAYLIST : "owns (PRIVATE/SHARED/PUBLIC)"
+  PLAYLIST ||--o{ PLAYLIST_ITEM : "orders"
+  PLAYLIST ||--o{ PLAYLIST_ITEM_WATCH_STATE : "syncs co-watching"
+```
+
+- **Local Discovery Client:** outbound-only HTTPS agent configured via a revocable token in a local `.ini` file (optional tiny single-screen local welcome page), `allow_mutations = false` by default, polling `POST /api/v1/jobs/claim` with PostgreSQL atomic leases and monotonic fencing tokens.
+- **Unified watch-history reporting:** aggregates personal `profile_watch_state` and shared `playlist_item_watch_state` (admins see all in this domestic app; regular users see their own).
+- **Maintenance & report jobs:** `SERIES_GAP_REPORT` (missing episodes tree for `S01+`, `S00`/OVAs informational) and `LOG_PURGE` (configurable retention window for routine job logs; audit logs preserved).

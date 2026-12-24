@@ -26,6 +26,7 @@
       colType: 'Tipo',
       colStatus: 'Estado',
       colProgress: 'Progreso',
+      colActions: 'Acciones',
       searchPlaceholder: 'Filtrar trabajos…',
       noJob: 'Selecciona un trabajo de la cola.',
       overallProgress: 'Progreso global',
@@ -48,6 +49,7 @@
       btnPause: 'Pausar',
       btnRetry: 'Reintentar',
       btnCancel: 'Cancelar',
+      btnOpenOrigin: 'Abrir origen',
       stRunning: 'En ejecución',
       stPaused: 'Pausado',
       stQueued: 'En cola',
@@ -75,6 +77,7 @@
       colType: 'Type',
       colStatus: 'Status',
       colProgress: 'Progress',
+      colActions: 'Actions',
       searchPlaceholder: 'Filter jobs…',
       noJob: 'Select a job from the queue.',
       overallProgress: 'Overall progress',
@@ -97,6 +100,7 @@
       btnPause: 'Pause',
       btnRetry: 'Retry',
       btnCancel: 'Cancel',
+      btnOpenOrigin: 'Open origin',
       stRunning: 'Running',
       stPaused: 'Paused',
       stQueued: 'Queued',
@@ -124,6 +128,7 @@
       colType: 'Tipus',
       colStatus: 'Estat',
       colProgress: 'Progrés',
+      colActions: 'Accions',
       searchPlaceholder: 'Filtra treballs…',
       noJob: 'Selecciona un treball de la cua.',
       overallProgress: 'Progrés global',
@@ -146,6 +151,7 @@
       btnPause: 'Pausa',
       btnRetry: 'Reintenta',
       btnCancel: 'Cancel·la',
+      btnOpenOrigin: 'Obre origen',
       stRunning: 'En execució',
       stPaused: 'Pausat',
       stQueued: 'En cua',
@@ -436,6 +442,126 @@
       return box;
     }
 
+    if (type === 'SERIES_GAP_REPORT') {
+      const title = document.createElement('h3');
+      title.className = 'mr-job-special__title';
+      title.textContent = 'Reporte de episodios faltantes (S01+)';
+      box.appendChild(title);
+
+      const tree = document.createElement('div');
+      tree.className = 'd-grid gap-2';
+      [
+        ['One Piece · Temporada 20', 'Faltan: E1018, E1019', 'mr-job-pill--warn'],
+        ['Andor · Temporada 01', 'Falta: E04', 'mr-job-pill--warn'],
+        ['Severance · Temporada 01', 'Completa', 'mr-job-pill--ok'],
+        [
+          'S00 / OVAs (informativo)',
+          '3 especiales (no cuentan como faltantes)',
+          'mr-job-pill--info',
+        ],
+      ].forEach(([lbl, detail, cls]) => {
+        const row = document.createElement('div');
+        row.className = 'd-flex flex-wrap align-items-center justify-content-between gap-2 p-2';
+        row.style.cssText =
+          'border:1px solid var(--mr-border);border-radius:var(--mr-radius-sm);background:var(--mr-surface-raised);font-size:var(--mr-font-xs);';
+        const name = document.createElement('strong');
+        name.className = 'mr-mono';
+        name.textContent = lbl;
+        const badge = document.createElement('span');
+        badge.className = 'mr-job-pill ' + cls;
+        badge.textContent = detail;
+        row.append(name, badge);
+        tree.appendChild(row);
+      });
+      box.appendChild(tree);
+      return box;
+    }
+
+    if (type === 'LOG_PURGE') {
+      const title = document.createElement('h3');
+      title.className = 'mr-job-special__title';
+      title.textContent = 'Purga configurable de logs rutinarios';
+      box.appendChild(title);
+
+      const row = document.createElement('div');
+      row.className = 'd-flex flex-wrap align-items-center gap-2';
+      const sel = document.createElement('select');
+      sel.className = 'form-select form-select-sm';
+      sel.style.width = 'auto';
+      [30, 90, 180, 365].forEach((days) => {
+        const o = document.createElement('option');
+        o.value = String(days);
+        o.textContent = '> ' + days + ' días';
+        if ((active.olderThanDays || 90) === days) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.addEventListener('change', () => {
+        shell.jobs.update(active.id, {
+          olderThanDays: Number(sel.value),
+          source: 'PostgreSQL job logs (> ' + sel.value + ' días)',
+        });
+      });
+      const note = document.createElement('span');
+      note.className = 'small text-body-secondary';
+      note.textContent = 'Logs de auditoría, cuarentena y borrados definitivos no se purgan.';
+      row.append(sel, note);
+      box.appendChild(row);
+      return box;
+    }
+
+    if (type === 'COLLECTION_REFRESH') {
+      const title = document.createElement('h3');
+      title.className = 'mr-job-special__title';
+      title.textContent = 'Materialización de colección (snapshot)';
+      box.appendChild(title);
+
+      const rev = document.createElement('div');
+      rev.className = 'mr-job-rev';
+      const rOld = document.createElement('span');
+      rOld.className = 'mr-job-rev__box';
+      rOld.textContent = 'Rev #2';
+      const arrow = document.createElement('span');
+      arrow.className = 'text-body-secondary fw-bold';
+      arrow.textContent = '→';
+      const rNew = document.createElement('span');
+      rNew.className = 'mr-job-rev__box mr-job-rev__box--new';
+      rNew.textContent = 'Rev #3 (+4 / −1)';
+      rev.append(rOld, arrow, rNew);
+      box.appendChild(rev);
+      return box;
+    }
+
+    if (type === 'METADATA_ENRICH') {
+      const title = document.createElement('h3');
+      title.className = 'mr-job-special__title';
+      title.textContent = 'Enriquecimiento de metadatos externos (opt-in)';
+      box.appendChild(title);
+
+      const note = document.createElement('p');
+      note.className = 'small text-body-secondary mb-0';
+      note.textContent =
+        'Precedencia automática: Edición manual > Sidecar local (.nfo) > Proveedor externo. Solo se enviaron tokens saneados (título/año/tipo), nunca rutas locales.';
+      box.appendChild(note);
+      return box;
+    }
+
+    if (type === 'QUARANTINE_PURGE') {
+      const title = document.createElement('h3');
+      title.className = 'mr-job-special__title';
+      title.textContent = 'Borrado definitivo desde Cuarentena';
+      box.appendChild(title);
+
+      const badge = document.createElement('span');
+      badge.className = 'mr-job-pill mr-job-pill--ok';
+      badge.textContent = 'Auditado · Triple verificación superada';
+      const note = document.createElement('p');
+      note.className = 'small text-body-secondary mb-0 mt-2';
+      note.textContent =
+        '3 archivos eliminados permanentemente de Cuarentena. El registro de auditoría no se purga.';
+      box.append(badge, note);
+      return box;
+    }
+
     // LIBRARY_PUBLISH
     const title = document.createElement('h3');
     title.className = 'mr-job-special__title';
@@ -646,6 +772,23 @@
     });
 
     ctrls.append(btnStart, btnPause, btnRetry, btnCancel);
+
+    const originHref =
+      type === 'STORAGE_SCAN'
+        ? 'storage.html?step=explorer'
+        : type.startsWith('STORAGE_')
+          ? 'storage.html?step=plan'
+          : type.startsWith('LIBRARY_')
+            ? 'libraries.html'
+            : null;
+    if (originHref) {
+      const originLink = document.createElement('a');
+      originLink.className = 'btn btn-sm btn-outline-info ms-auto';
+      originLink.href = originHref;
+      originLink.textContent = l.btnOpenOrigin + ' ↗';
+      ctrls.appendChild(originLink);
+    }
+
     dCard.appendChild(ctrls);
 
     // Log console
@@ -723,10 +866,7 @@
     sub.className = 'mr-page-head__sub';
     sub.textContent = l.sub;
     hLeft.append(h1, sub);
-    const simBadge = document.createElement('span');
-    simBadge.className = 'mr-job-pill mr-job-pill--warn';
-    simBadge.textContent = l.simBadge;
-    head.append(hLeft, simBadge);
+    head.append(hLeft);
     main.appendChild(head);
 
     // Filter pills
@@ -818,6 +958,120 @@
           mono: true,
           sortValue: (j) => Number(j.progress) || 0,
           render: (j) => (Number(j.progress) || 0) + '%',
+        },
+        {
+          key: 'actions',
+          label: l.colActions,
+          sortable: false,
+          render: (j) => {
+            const icons = window.MovieRecordIcons;
+            const wrap = document.createElement('div');
+            wrap.className = 'd-inline-flex align-items-center gap-1';
+            const type = inferJobType(j);
+            if (j.status === 'running') {
+              wrap.appendChild(
+                icons.button({
+                  icon: 'pause',
+                  label: l.btnPause,
+                  variant: 'btn-outline-warning',
+                  onClick: () => {
+                    shell.jobs.update(j.id, {
+                      status: 'paused',
+                      logs: (j.logs || []).concat(['[' + nowTime() + '] WARN  Paused by operator']),
+                    });
+                    shell.toast(l.toastPaused + j.id, 'warn');
+                    render(main);
+                  },
+                }),
+              );
+            } else if (j.status !== 'done') {
+              wrap.appendChild(
+                icons.button({
+                  icon: 'play',
+                  label: l.btnStart,
+                  variant: 'btn-outline-primary',
+                  onClick: () => {
+                    shell.jobs.update(j.id, {
+                      status: 'running',
+                      leaseOwner: 'runner-01 (fence #422)',
+                      logs: (j.logs || []).concat([
+                        '[' + nowTime() + '] INFO  Job started/resumed',
+                      ]),
+                    });
+                    shell.toast(l.toastStarted + j.id, '');
+                    render(main);
+                  },
+                }),
+              );
+            }
+            wrap.appendChild(
+              icons.button({
+                icon: 'refresh',
+                label: l.btnRetry,
+                variant: 'btn-outline-secondary',
+                onClick: () => {
+                  const retryPatch = {
+                    status: 'running',
+                    progress: 4,
+                    stage: 0,
+                    itemsDone: 0,
+                    errors: 0,
+                    leaseOwner: 'runner-02 (fence #425)',
+                    logs: (j.logs || []).concat([
+                      '[' + nowTime() + '] INFO  Retrying from stage 01 Discovery',
+                    ]),
+                  };
+                  if (Array.isArray(j.unitProgress)) {
+                    retryPatch.unitProgress = j.unitProgress.map((up) =>
+                      Object.assign({}, up, { progress: 4, itemsDone: 0, status: 'running' }),
+                    );
+                  }
+                  shell.jobs.update(j.id, retryPatch);
+                  shell.toast(l.toastRetried + j.id, '');
+                  render(main);
+                },
+              }),
+            );
+            if (j.status !== 'done' && j.status !== 'cancelled') {
+              wrap.appendChild(
+                icons.button({
+                  icon: 'x',
+                  label: l.btnCancel,
+                  variant: 'btn-outline-danger',
+                  onClick: () => {
+                    shell.jobs.update(j.id, {
+                      status: 'cancelled',
+                      leaseOwner: 'released (cancelled)',
+                      logs: (j.logs || []).concat([
+                        '[' + nowTime() + '] ERROR Cancelled by operator — source untouched',
+                      ]),
+                    });
+                    shell.toast(l.toastCancelled + j.id, 'error');
+                    render(main);
+                  },
+                }),
+              );
+            }
+            const originHref =
+              type === 'STORAGE_SCAN'
+                ? 'storage.html?step=explorer'
+                : type.startsWith('STORAGE_')
+                  ? 'storage.html?step=plan'
+                  : type.startsWith('LIBRARY_')
+                    ? 'libraries.html'
+                    : null;
+            if (originHref) {
+              const link = icons.link({
+                icon: 'externalLink',
+                label: l.btnOpenOrigin,
+                variant: 'btn-outline-info',
+                href: originHref,
+              });
+              link.addEventListener('click', (ev) => ev.stopPropagation());
+              wrap.appendChild(link);
+            }
+            return wrap;
+          },
         },
       ],
     });

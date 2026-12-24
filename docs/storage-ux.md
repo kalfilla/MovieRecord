@@ -10,10 +10,10 @@ tags:
   - scheduler
 ---
 
-# Storage UX/UI & 5-Step Pipeline Proposal
+# Storage UX/UI — Hub V5.1 & Detached Guided Wizard
 
 > [!NOTE]
-> **Status:** `Proposed` — interactively prototyped in `prototypes/storage.html` and `prototypes/jobs.html`. No production filesystem operations execute from the UI; all actions operate on synthetic data or browser-only runtime fixtures (`tests/mockdata-filesystem.json` loaded strictly in browser memory).
+> **Status:** `Proposed` (Prototype Studio **V5.1**) — interactively prototyped in `prototypes/storage.html` and `prototypes/jobs.html`. No production filesystem operations execute from the UI; all actions operate on synthetic data or browser-only runtime fixtures (`tests/mockdata-filesystem.json` loaded strictly in browser memory).
 
 ## 1. Domain Relationships
 
@@ -88,3 +88,12 @@ flowchart TD
 - Unknown destination quota blocks cross-volume moves.
 - Cross-volume moves always follow `copy to staging → verify → confirm → journal`.
 - AI suggestions remain **untrusted** and read-only.
+
+---
+
+## V6.4 Updates (Flat TreeTable, Quarantine Ladder & Useful Variants)
+
+- **No `"Enfoque multimedia"` on Storage Units:** Storage manages origins/drives only. Clicking the entire unit card opens Explorer scoped to that unit.
+- **Flat `TreeTable` aligned with `MovieRecordDataGrid`:** sticky sortable header, flat border-bottom rows, restored vertical tree guide line, Table → TreeTable path sync, and Windows natural dirs-first sorting (`MovieRecordSorter`).
+- **Quarantine-first delete ladder:** automated pipelines remain strictly `"never auto-delete"`. Manual moves to Quarantine require 1-step confirmation; permanent unlink inside Quarantine requires triple verification (offline SVG CAPTCHA + exact phrase `AUTORIZO BORRADO DEFINITIVO` + arithmetic sum).
+- **Useful Variants:** `4K HDR` + `1080p SDR` or distinct audio-language releases group as **Useful Variants** rather than duplicate conflicts.
