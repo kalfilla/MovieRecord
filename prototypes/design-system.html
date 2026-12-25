@@ -11,191 +11,34 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>MovieRecord · Design System Showroom (Prototype v3)</title>
     <link rel="stylesheet" href="vendor/bootstrap.min.css" />
-    <link rel="stylesheet" href="tokens.css" />
-    <link rel="stylesheet" href="bootstrap-starfield.css" />
+    <link rel="stylesheet" href="layout/tokens.css" />
+    <link rel="stylesheet" href="layout/bootstrap-theme.css" />
     <link rel="stylesheet" href="panel.css" />
-    <link rel="stylesheet" href="shell.css" />
-    <link rel="stylesheet" href="brand-logo.css" />
-    <link rel="stylesheet" href="components/data-grid.css" />
-    <link rel="stylesheet" href="components/filter-bar.css" />
-    <link rel="stylesheet" href="components/tag-picker.css" />
+    <link rel="stylesheet" href="layout/shell.css" />
+    <link rel="stylesheet" href="layout/brand-logo.css" />
+    <link rel="stylesheet" href="shared/data-grid.css" />
+    <link rel="stylesheet" href="shared/multi-select.css" />
+    <link rel="stylesheet" href="shared/filter-bar.css" />
+    <link rel="stylesheet" href="shared/tag-picker.css" />
+    <link rel="stylesheet" href="shared/time-range-picker.css" />
+    <link rel="stylesheet" href="shared/selectable-explorer.css" />
+    <link rel="stylesheet" href="features/design-system/design-system.css" />
     <link rel="icon" type="image/svg+xml" href="brand/favicon.svg" />
-    <style>
-      .mr-ds-dialog {
-        width: min(560px, calc(100vw - 2 * var(--mr-space-4)));
-        max-height: 85vh;
-        margin: auto;
-        padding: 0;
-        border: 1px solid var(--mr-border-strong);
-        border-radius: var(--mr-radius-lg);
-        background: var(--mr-surface-overlay);
-        color: var(--mr-text);
-        box-shadow: var(--mr-shadow-lg, 0 24px 64px rgb(0 0 0 / 55%));
-      }
-      .mr-ds-dialog::backdrop {
-        background: rgb(0 0 0 / 60%);
-        backdrop-filter: blur(2px);
-      }
-      .mr-ds-dialog--offcanvas {
-        margin: 0 0 0 auto;
-        height: 100vh;
-        height: 100dvh;
-        max-height: 100dvh;
-        width: min(440px, 92vw);
-        border-radius: var(--mr-radius-lg) 0 0 var(--mr-radius-lg);
-      }
-      .mr-ds-dialog__head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: var(--mr-space-3);
-        padding: var(--mr-space-4);
-        border-bottom: 1px solid var(--mr-border);
-      }
-      .mr-ds-dialog__title {
-        margin: 0;
-        font-family: var(--mr-font-display);
-        font-size: var(--mr-font-lg);
-        color: var(--mr-text);
-      }
-      .mr-ds-dialog__body {
-        padding: var(--mr-space-4);
-        overflow: auto;
-      }
-      .mr-ds-dialog__foot {
-        display: flex;
-        justify-content: flex-end;
-        gap: var(--mr-space-2);
-        padding: var(--mr-space-3) var(--mr-space-4);
-        border-top: 1px solid var(--mr-border);
-      }
-      #ds-showroom-host {
-        min-width: 0;
-        display: grid;
-        gap: var(--mr-space-4);
-      }
-      .mr-ds-layout {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: var(--mr-space-4);
-        align-items: start;
-      }
-      @media (min-width: 960px) {
-        .mr-ds-layout {
-          grid-template-columns: 260px minmax(0, 1fr);
-        }
-      }
-      .mr-ds-sidebar {
-        position: sticky;
-        top: var(--mr-space-4);
-        align-self: start;
-        max-height: calc(100dvh - 2 * var(--mr-space-4));
-        overflow-y: auto;
-        border: 1px solid var(--mr-border);
-        border-radius: var(--mr-radius-lg);
-        background: var(--mr-surface-raised);
-        padding: var(--mr-space-3);
-        display: grid;
-        gap: var(--mr-space-3);
-      }
-      .mr-ds-sidebar__search {
-        width: 100%;
-        padding: var(--mr-space-2) var(--mr-space-3);
-        border: 1px solid var(--mr-border-strong);
-        border-radius: var(--mr-radius-md);
-        background: var(--mr-surface-base);
-        color: var(--mr-text);
-        font-size: var(--mr-font-sm);
-      }
-      .mr-ds-sidebar__search:focus-visible {
-        outline: 2px solid var(--mr-accent);
-        outline-offset: 2px;
-      }
-      .mr-ds-sidebar__group-title {
-        margin: 0 0 var(--mr-space-1) 0;
-        font-family: var(--mr-font-mono);
-        font-size: var(--mr-font-xs);
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: var(--mr-text-muted);
-      }
-      .mr-ds-sidebar__list {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: grid;
-        gap: 2px;
-      }
-      .mr-ds-sidebar__link {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: var(--mr-space-2);
-        padding: var(--mr-space-1) var(--mr-space-2);
-        border-radius: var(--mr-radius-sm);
-        color: var(--mr-text);
-        text-decoration: none;
-        font-size: var(--mr-font-sm);
-        transition:
-          background-color 120ms ease,
-          color 120ms ease;
-      }
-      .mr-ds-sidebar__link:hover {
-        background: var(--mr-surface-hover);
-        color: var(--mr-text);
-      }
-      .mr-ds-sidebar__link.is-active {
-        background: var(--mr-surface-hover);
-        color: var(--mr-accent);
-        border-left: 2px solid var(--mr-accent);
-        font-weight: 600;
-      }
-      .mr-ds-props-wrap {
-        margin-top: var(--mr-space-3);
-        overflow-x: auto;
-      }
-      .mr-ds-props-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: var(--mr-font-sm);
-        border: 1px solid var(--mr-border);
-      }
-      .mr-ds-props-table th,
-      .mr-ds-props-table td {
-        text-align: left;
-        padding: var(--mr-space-2) var(--mr-space-3);
-        border-bottom: 1px solid var(--mr-border);
-        vertical-align: top;
-      }
-      .mr-ds-props-table th {
-        font-family: var(--mr-font-mono);
-        font-size: var(--mr-font-xs);
-        text-transform: uppercase;
-        color: var(--mr-text-muted);
-        background: var(--mr-surface-base);
-      }
-      .mr-ds-props-table code {
-        font-family: var(--mr-font-mono);
-        font-size: var(--mr-font-xs);
-        color: var(--mr-accent);
-      }
-      #ds-showroom-body {
-        min-width: 0;
-        display: grid;
-        gap: var(--mr-space-4);
-      }
-    </style>
   </head>
   <body>
     <main id="main-content"></main>
-    <script src="brand-logo-glitch.js"></script>
-    <script src="i18n.js"></script>
-    <script src="shell.js"></script>
-    <script src="components/icons.js"></script>
-    <script src="components/sorter.js"></script>
-    <script src="components/tag-picker.js"></script>
-    <script src="components/filter-bar.js"></script>
-    <script src="ds-showroom.js"></script>
+    <script src="layout/brand-logo-glitch.js"></script>
+    <script src="core/i18n.js"></script>
+    <script src="layout/shell.js"></script>
+    <script src="shared/icons.js"></script>
+    <script src="shared/sorter.js"></script>
+    <script src="shared/tag-picker.js"></script>
+    <script src="shared/multi-select.js"></script>
+    <script src="shared/filter-bar.js"></script>
+    <script src="shared/time-range-picker.js"></script>
+    <script src="shared/selectable-explorer.js"></script>
+    <script src="features/design-system/ds-catalog.js"></script>
+    <script src="features/design-system/ds-showroom.js"></script>
     <script>
       (function () {
         'use strict';

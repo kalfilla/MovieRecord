@@ -1,5 +1,5 @@
 /* MovieRecord Command Center Prototype Shell (Wave 3)
- * Integrates live-SVG 20-effect Starfield Glitch Logo, Bootstrap 5.3.9 Starfield bridge,
+ * Integrates live-SVG 20-effect MovieRecord Glitch Logo, Bootstrap 5.3.9 MovieRecord bridge,
  * 4-tab Design System Showroom, TreeSize/Baobab Storage Explorer, and Extra Domain Views.
  * Synthetic data only. Zero external requests. Persists studio preferences in localStorage.
  */
@@ -119,13 +119,13 @@ const I18N = {
     kids: 'Infantil',
     fullscreen: 'Pantalla completa',
     tvGuide: 'Usa ← → para navegar y pulsa una ficha para ver el detalle.',
-    dsSub: 'Showroom vivo de 4 pestañas con tokens Starfield × MovieRecord + Bootstrap 5.3.9.',
+    dsSub: 'Showroom vivo de 4 pestañas con tokens MovieRecord × MovieRecord + Bootstrap 5.3.9.',
     glitchFx: 'Glitch FX',
     glitchRandom: 'Aleatorio',
     glitchAuto: 'Auto',
     glitchPlayTitle: 'Lanzar efecto glitch',
     copied: 'Copiado',
-    footerStatus: 'Starfield Command Center · Sintético',
+    footerStatus: 'MovieRecord Command Center · Sintético',
     yearNote: '2026',
   },
   en: {
@@ -221,13 +221,13 @@ const I18N = {
     kids: 'Kids',
     fullscreen: 'Fullscreen',
     tvGuide: 'Use ← → to navigate and select a card to preview details.',
-    dsSub: '4-tab living showroom with Starfield × MovieRecord + Bootstrap 5.3.9 tokens.',
+    dsSub: '4-tab living showroom with MovieRecord × MovieRecord + Bootstrap 5.3.9 tokens.',
     glitchFx: 'Glitch FX',
     glitchRandom: 'Random',
     glitchAuto: 'Auto',
     glitchPlayTitle: 'Launch glitch effect',
     copied: 'Copied',
-    footerStatus: 'Starfield Command Center · Synthetic',
+    footerStatus: 'MovieRecord Command Center · Synthetic',
     yearNote: '2026',
   },
   ca: {
@@ -323,13 +323,13 @@ const I18N = {
     kids: 'Infantil',
     fullscreen: 'Pantalla completa',
     tvGuide: 'Fes servir ← → per navegar i selecciona una fitxa.',
-    dsSub: 'Showroom viu de 4 pestanyes amb tokens Starfield × MovieRecord + Bootstrap 5.3.9.',
+    dsSub: 'Showroom viu de 4 pestanyes amb tokens MovieRecord × MovieRecord + Bootstrap 5.3.9.',
     glitchFx: 'Glitch FX',
     glitchRandom: 'Aleatori',
     glitchAuto: 'Auto',
     glitchPlayTitle: 'Llança efecte glitch',
     copied: 'Copiat',
-    footerStatus: 'Starfield Command Center · Sintètic',
+    footerStatus: 'MovieRecord Command Center · Sintètic',
     yearNote: '2026',
   },
 };

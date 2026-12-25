@@ -1,0 +1,157 @@
+/* MovieRecord Standalone Local Agent Mini-Frontend (127.0.0.1:4820)
+ * Strictly consumes tokens.css (--mr-*) with zero hardcoded colors.
+ */
+
+.mr-ag-body {
+  background: var(--mr-bg);
+  color: var(--mr-text);
+  min-height: 100vh;
+  margin: 0;
+}
+
+.mr-ag-container {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: var(--mr-space-4);
+  display: grid;
+  gap: var(--mr-space-4);
+}
+
+.mr-ag-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mr-space-3);
+  padding: var(--mr-space-3) var(--mr-space-4);
+  border: 1px solid var(--mr-border);
+  border-radius: var(--mr-radius);
+  background: var(--mr-surface);
+}
+
+.mr-ag-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--mr-space-3);
+}
+
+.mr-ag-card {
+  padding: var(--mr-space-4);
+  border: 1px solid var(--mr-border);
+  border-radius: var(--mr-radius);
+  background: var(--mr-surface);
+  display: grid;
+  gap: var(--mr-space-3);
+}
+
+.mr-ag-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mr-space-2);
+}
+
+.mr-ag-card__title {
+  margin: 0;
+  font-size: var(--mr-font-md);
+  font-weight: 600;
+}
+
+.mr-ag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--mr-radius-pill);
+  font-family: var(--mr-font-mono);
+  font-size: 11px;
+  border: 1px solid var(--mr-border-strong);
+  background: var(--mr-surface-raised);
+  color: var(--mr-text);
+  white-space: nowrap;
+}
+
+.mr-ag-pill--ok {
+  border-color: var(--mr-success);
+  color: var(--mr-success);
+  background: var(--mr-success-soft);
+}
+
+.mr-ag-pill--warn {
+  border-color: var(--mr-warn);
+  color: var(--mr-warn);
+  background: var(--mr-warn-soft);
+}
+
+.mr-ag-pill--error {
+  border-color: var(--mr-error);
+  color: var(--mr-error);
+  background: var(--mr-error-soft);
+}
+
+.mr-ag-ini {
+  margin: 0;
+  padding: var(--mr-space-3);
+  border: 1px solid var(--mr-border);
+  border-radius: var(--mr-radius);
+  background: var(--mr-surface-sunken, var(--mr-bg));
+  font-family: var(--mr-font-mono);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.mr-ag-root-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mr-space-2);
+  padding: 6px 10px;
+  border: 1px solid var(--mr-border);
+  border-radius: var(--mr-radius);
+  background: var(--mr-surface-raised);
+}
+
+.mr-ag-helper {
+  color: var(--mr-text-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.mr-ag-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: var(--mr-space-3);
+}
+
+.mr-ag-field {
+  display: grid;
+  gap: 4px;
+}
+
+.mr-ag-field__label {
+  font-size: 12px;
+  color: var(--mr-text-muted);
+}
+
+.mr-ag-toast-stack {
+  position: fixed;
+  right: var(--mr-space-4);
+  bottom: var(--mr-space-4);
+  z-index: 1080;
+  display: grid;
+  gap: var(--mr-space-2);
+  pointer-events: none;
+}
+
+.mr-ag-toast {
+  padding: 10px 14px;
+  border-radius: var(--mr-radius);
+  border: 1px solid var(--mr-success);
+  background: var(--mr-surface-raised);
+  color: var(--mr-text);
+  font-size: 13px;
+  box-shadow: var(--mr-shadow-md, 0 8px 24px rgba(0, 0, 0, 0.35));
+}

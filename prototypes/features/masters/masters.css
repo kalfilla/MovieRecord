@@ -1,0 +1,289 @@
+/* MovieRecord Prototype Studio — Master Data Manager Styles */
+
+.mr-mst-selector {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mr-space-2);
+  padding: var(--mr-space-2-5) var(--mr-space-3);
+  border: 1px solid var(--mr-border);
+  border-radius: var(--mr-radius-sm);
+  background: var(--mr-surface-raised);
+}
+
+.mr-mst-selector__label {
+  font-family: var(--mr-font-mono);
+  font-size: var(--mr-font-xs);
+  color: var(--mr-text-muted);
+  margin: 0;
+  white-space: nowrap;
+}
+
+.mr-mst-selector__select {
+  width: auto;
+  min-width: 220px;
+  max-width: 360px;
+  font-family: var(--mr-font-mono);
+  font-size: var(--mr-font-xs);
+}
+
+.mr-mst-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mr-space-2);
+  align-items: center;
+}
+
+.mr-mst-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mr-space-1-5);
+  min-height: var(--mr-control-height-sm);
+  padding: 0 var(--mr-space-3);
+  border: 1px solid var(--mr-border);
+  border-radius: var(--mr-radius-sm) var(--mr-radius-sm) 0 0;
+  background: var(--mr-surface);
+  color: var(--mr-text);
+  font-family: var(--mr-font-mono);
+  font-size: var(--mr-font-xs);
+  cursor: pointer;
+}
+
+.mr-mst-tab:hover {
+  border-color: var(--mr-accent);
+  color: var(--mr-accent);
+}
+
+.mr-mst-tab.is-active {
+  background: var(--mr-state-selected);
+  border-color: var(--mr-accent-border);
+  color: var(--mr-accent);
+  font-weight: 600;
+}
+
+.mr-mst-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--mr-radius-pill);
+  background: var(--mr-surface-raised);
+  border: 1px solid var(--mr-border);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mr-mst-note {
+  padding: var(--mr-space-2-5) var(--mr-space-3);
+  border: 1px solid var(--mr-border);
+  border-left: 3px solid var(--mr-accent);
+  border-radius: var(--mr-radius-sm);
+  background: var(--mr-surface);
+  color: var(--mr-text-muted);
+  font-size: var(--mr-font-sm);
+}
+
+.mr-mst-guard {
+  display: grid;
+  gap: var(--mr-space-3);
+  padding: var(--mr-space-5);
+  border: 1px solid var(--mr-warn);
+  border-radius: var(--mr-radius);
+  background: var(--mr-surface);
+  max-width: 64ch;
+}
+
+.mr-mst-guard__title {
+  margin: 0;
+  font-family: var(--mr-font-display);
+  font-size: var(--mr-font-h2);
+  color: var(--mr-warn);
+}
+
+.mr-mst-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mr-space-2);
+}
+
+.mr-mst-search {
+  flex: 1 1 220px;
+  max-width: 340px;
+  min-width: 180px;
+}
+
+.mr-mst-crumb-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mr-accent-secondary);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.mr-mst-crumb-btn:hover {
+  text-decoration: underline;
+}
+
+.mr-mst-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--mr-radius-pill);
+  font-family: var(--mr-font-mono);
+  font-size: 11px;
+  border: 1px solid var(--mr-border-strong);
+  white-space: nowrap;
+}
+
+.mr-mst-pill--ok {
+  border-color: var(--mr-ok);
+  color: var(--mr-ok);
+}
+
+.mr-mst-pill--off {
+  border-color: var(--mr-text-muted);
+  color: var(--mr-text-muted);
+}
+
+.mr-mst-actions {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--mr-space-1-5);
+}
+
+.mr-mst-tree-bc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mr-space-1-5);
+  padding: var(--mr-space-2) var(--mr-space-3);
+  border: 1px solid var(--mr-border);
+  border-radius: var(--mr-radius-sm);
+  background: var(--mr-surface-raised);
+  font-family: var(--mr-font-mono);
+  font-size: var(--mr-font-xs);
+  color: var(--mr-text-muted);
+}
+
+.mr-mst-tree-bc__sep {
+  opacity: 0.65;
+}
+
+.mr-mst-tree-bc__cur {
+  color: var(--mr-text);
+  font-weight: 600;
+}
+
+.mr-mst-row {
+  cursor: pointer;
+}
+
+.mr-mst-row:hover td {
+  background: var(--mr-state-hover);
+}
+
+.mr-mst-editable {
+  cursor: text;
+}
+
+.mr-mst-editable:hover {
+  text-decoration: underline dashed var(--mr-accent-border);
+  text-underline-offset: 3px;
+}
+
+.mr-mst-inline-row td {
+  background: var(--mr-state-selected);
+}
+
+.mr-mst-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--mr-z-modal);
+  background: var(--mr-backdrop);
+  display: grid;
+  place-items: center;
+  padding: var(--mr-space-4);
+}
+
+.mr-mst-modal {
+  width: min(560px, 96vw);
+  max-height: 92dvh;
+  overflow-y: auto;
+  border: 1px solid var(--mr-border-strong);
+  border-radius: var(--mr-radius);
+  background: var(--mr-surface-overlay);
+  box-shadow: var(--mr-shadow-elevated);
+  display: flex;
+  flex-direction: column;
+}
+
+.mr-mst-modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mr-space-2);
+  padding: var(--mr-space-3) var(--mr-space-4);
+  border-bottom: 1px solid var(--mr-border);
+}
+
+.mr-mst-modal__title {
+  margin: 0;
+  font-size: var(--mr-font-md);
+  font-weight: 600;
+}
+
+.mr-mst-modal__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mr-space-2);
+  padding: var(--mr-space-2) var(--mr-space-4);
+  background: var(--mr-surface-raised);
+  border-bottom: 1px solid var(--mr-border);
+  font-family: var(--mr-font-mono);
+  font-size: var(--mr-font-xs);
+  color: var(--mr-text-muted);
+}
+
+.mr-mst-modal__body {
+  padding: var(--mr-space-4);
+  display: grid;
+  gap: var(--mr-space-3);
+}
+
+.mr-mst-field {
+  display: grid;
+  gap: 4px;
+  font-size: var(--mr-font-sm);
+}
+
+.mr-mst-field__lbl {
+  font-family: var(--mr-font-mono);
+  font-size: var(--mr-font-xs);
+  color: var(--mr-text-muted);
+}
+
+.mr-mst-modal__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mr-space-2);
+  padding: var(--mr-space-3) var(--mr-space-4);
+  border-top: 1px solid var(--mr-border);
+}
+
+.mr-mst-err {
+  padding: var(--mr-space-2) var(--mr-space-3);
+  border: 1px solid var(--mr-error);
+  border-radius: var(--mr-radius-sm);
+  color: var(--mr-error);
+  font-size: var(--mr-font-xs);
+}

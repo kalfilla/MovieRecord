@@ -1,0 +1,185 @@
+/* MovieRecord Design System — Selectable TreeTable Explorer
+ * MovieRecord tokens only. Matches Storage Explorer look & feel.
+ */
+
+.mr-sexp {
+  display: grid;
+  border: 1px solid var(--mr-border);
+  border-radius: var(--mr-radius-sm);
+  background: var(--mr-surface-sunken);
+  overflow: hidden;
+  font-family: var(--mr-font-mono);
+  font-size: var(--mr-font-xs);
+}
+
+.mr-sexp__scroll {
+  max-height: 360px;
+  overflow: auto;
+}
+
+.mr-sexp__table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--mr-text);
+}
+
+.mr-sexp__table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  text-align: left;
+  padding: var(--mr-space-2) var(--mr-space-2-5);
+  background: var(--mr-surface-raised);
+  border-bottom: 1px solid var(--mr-border-strong);
+  color: var(--mr-text-muted);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.mr-sexp__table tbody td {
+  padding: 5px var(--mr-space-2-5);
+  border-bottom: 1px solid var(--mr-border);
+  vertical-align: middle;
+}
+
+.mr-sexp__row:hover td {
+  background: var(--mr-state-hover);
+}
+
+.mr-sexp__row.is-selected td {
+  background: var(--mr-state-selected);
+}
+
+.mr-sexp__name-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mr-sexp__twist {
+  border: 0;
+  background: transparent;
+  color: var(--mr-text-muted);
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  cursor: pointer;
+  flex: none;
+}
+
+.mr-sexp__twist:hover {
+  color: var(--mr-accent);
+}
+
+.mr-sexp__icon {
+  flex: none;
+  color: var(--mr-accent-secondary);
+}
+
+.mr-sexp__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mr-sexp__name-stack {
+  display: grid;
+  min-width: 0;
+}
+
+.mr-sexp__relpath {
+  font-size: 10px;
+  color: var(--mr-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mr-sexp__lib-badge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 1px 7px;
+  border: 1px solid var(--mr-border-strong);
+  border-radius: var(--mr-radius-pill);
+  background: var(--mr-surface-raised);
+  color: var(--mr-accent-secondary);
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mr-sexp__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+}
+
+.mr-sexp.is-readonly .mr-sexp__table input[type='checkbox'] {
+  cursor: not-allowed;
+  opacity: var(--mr-state-disabled-opacity);
+}
+
+.mr-sexp__preview-btn {
+  border: 1px solid var(--mr-border-strong);
+  border-radius: var(--mr-radius-xs);
+  background: var(--mr-surface);
+  color: var(--mr-text);
+  font-family: var(--mr-font-mono);
+  font-size: 10.5px;
+  padding: 2px 7px;
+  cursor: pointer;
+}
+
+.mr-sexp__preview-btn:hover {
+  border-color: var(--mr-accent);
+  color: var(--mr-accent);
+}
+
+.mr-sexp__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mr-space-2);
+  padding: var(--mr-space-2) var(--mr-space-2-5);
+  border-top: 1px solid var(--mr-border);
+  background: var(--mr-surface-raised);
+  color: var(--mr-text-muted);
+  font-size: 11px;
+}
+
+.mr-sexp__pager {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mr-space-1-5);
+}
+
+.mr-sexp__pager select,
+.mr-sexp__pager button {
+  min-height: var(--mr-minimum-target);
+  padding: 2px 7px;
+  border: 1px solid var(--mr-border-strong);
+  border-radius: var(--mr-radius-xs);
+  background: var(--mr-surface);
+  color: var(--mr-text);
+  font-family: var(--mr-font-mono);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.mr-sexp__pager button:disabled {
+  opacity: var(--mr-state-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.mr-sexp__empty {
+  padding: var(--mr-space-4);
+  text-align: center;
+  color: var(--mr-text-muted);
+}
