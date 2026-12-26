@@ -1,3 +1,47 @@
 :host {
   display: block;
 }
+
+.mr-storage-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--mr-space-3);
+}
+
+.mr-storage-kpi {
+  display: grid;
+  gap: var(--mr-space-1);
+  padding: var(--mr-space-3);
+  border: 1px solid var(--mr-border);
+  border-top: 3px solid var(--mr-accent);
+  border-radius: var(--mr-radius-sm);
+  background: var(--mr-surface-raised);
+}
+
+.mr-storage-kpi--ok {
+  border-top-color: var(--mr-success);
+}
+
+.mr-storage-kpi--warn {
+  border-top-color: var(--mr-warn);
+}
+
+.mr-storage-kpi--info {
+  border-top-color: var(--mr-accent-secondary);
+}
+
+.mr-storage-kpi__label {
+  font-family: var(--mr-font-mono);
+  font-size: var(--mr-font-xs);
+  color: var(--mr-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.mr-storage-kpi__val {
+  font-family: var(--mr-font-display);
+  font-size: var(--mr-font-kpi);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--mr-text);
+}

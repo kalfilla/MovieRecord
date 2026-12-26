@@ -100,7 +100,13 @@ export class AuthService {
       this.authError.set('');
       const current = safeReturnUrl(location.pathname + location.search);
       sessionStorage.setItem('manager-return', current);
-      await manager.signinRedirect();
+      await manager.signinRedirect({
+        extraQueryParams: {
+          ui_locales: this.preferences.language(),
+          mr_theme: this.preferences.theme(),
+          mr_density: this.preferences.density(),
+        },
+      });
     } catch {
       this.authError.set(this.i18n.t().error);
     }

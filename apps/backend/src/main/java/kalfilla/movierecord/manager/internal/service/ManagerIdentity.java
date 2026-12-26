@@ -1,7 +1,7 @@
 package kalfilla.movierecord.manager.internal.service;
 
 import com.nimbusds.jose.JWSAlgorithm;
-import com.nimbusds.jose.jwk.source.RemoteJWKSet;
+import com.nimbusds.jose.jwk.source.JWKSourceBuilder;
 import com.nimbusds.jose.proc.JWSVerificationKeySelector;
 import com.nimbusds.jose.proc.SecurityContext;
 import com.nimbusds.jwt.JWTClaimsSet;
@@ -10,9 +10,9 @@ import java.net.URI;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import kalfilla.movierecord.manager.ManagerApiException;
 import kalfilla.movierecord.manager.internal.config.ManagerProperties;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
 public final class ManagerIdentity {
   public record Config(String issuer, String client, String base, String primeUiLicense) {}
@@ -48,7 +48,8 @@ public final class ManagerIdentity {
           "Configure trusted Manager OIDC endpoints and application origin");
     }
     verifier.setJWSKeySelector(
-        new JWSVerificationKeySelector<>(JWSAlgorithm.RS256, new RemoteJWKSet<>(jwks.toURL())));
+        new JWSVerificationKeySelector<>(
+            JWSAlgorithm.RS256, JWKSourceBuilder.create(jwks.toURL()).build()));
   }
 
   private static String required(String value, String key) {
@@ -68,13 +69,15 @@ public final class ManagerIdentity {
 
   public JWTClaimsSet requireIdentity(String authorization) {
     if (authorization == null || !authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
-      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+      throw new ManagerApiException(
+          HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Missing or invalid bearer token", Map.of());
     }
     JWTClaimsSet claims;
     try {
       claims = verifier.process(authorization.substring(7), null);
     } catch (Exception ex) {
-      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+      throw new ManagerApiException(
+          HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Invalid or expired bearer token", Map.of());
     }
     if (!"Bearer".equals(claims.getClaim("typ"))
         || !config.issuer().equals(claims.getIssuer())
@@ -84,7 +87,8 @@ public final class ManagerIdentity {
         || claims.getSubject().isBlank()
         || claims.getExpirationTime() == null
         || !claims.getExpirationTime().toInstant().isAfter(Instant.now())) {
-      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+      throw new ManagerApiException(
+          HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Invalid token claims", Map.of());
     }
     return claims;
   }
@@ -106,7 +110,8 @@ public final class ManagerIdentity {
     if (!(claims.getClaim("realm_access") instanceof Map<?, ?> realm)
         || !(realm.get("roles") instanceof List<?> roles)
         || !roles.contains("movierecord-user-admin")) {
-      throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+      throw new ManagerApiException(
+          HttpStatus.FORBIDDEN, "FORBIDDEN", "Catalog administrator role required", Map.of());
     }
   }
 }

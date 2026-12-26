@@ -18,5 +18,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run format:check
       - run: bash scripts/java-format.sh check
-      - run: node --test examples/*.test.mjs
-      - run: bash scripts/build-tv.sh
+      - run: cd apps/backend && mvn -B test
+      - run: cd apps/agent && mvn -B test
+      - run: pnpm --filter movierecord-web test
+      - run: pnpm --filter movierecord-web typecheck
+      - run: pnpm --filter movierecord-web build
+      - run: python3 scripts/check-devcontainer-config.py
+      - run: bash scripts/test-devcontainer-ca.sh
+      - run: python3 scripts/check-agents.py

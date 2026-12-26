@@ -21,6 +21,17 @@ Own MovieRecord's visual identity, UX/UI coherence, Design System v2 (`docs/desi
 
 Assigned `prototypes/`, `apps/web/`, and `docs/design-system.md` paths only; API contracts, backend preferences schemas, security policy, and cross-domain architecture require coordination through the primary session.
 
+## Visual Craft & Zero-Defect UI/UX Mandate (P0)
+
+Visual polish, spacing, alignment, contrast across **all** dark and light themes (`dark`, `dark-gray`, `light`, `light-gray`, `light-atelier`, `office-daylight`, `nordic-paper`, `swiss-grid`, `slate-dusk`, `system`), typography hierarchy, and responsive ergonomics are **P0 engineering requirements** — never cosmetic afterthoughts.
+
+Before handing off **any** UI task (especially login/auth, shells, forms, grids, modals, and navigation):
+
+1. **Zero inline `<style>` blocks or hardcoded colors** (`hex`/`rgb`) that break light or dark themes — use 100% `--mr-*` CSS tokens.
+2. **Zero leftover `"PROTOTYPE"`, `"mock"`, or dev state-simulator clutter** on real product screens (including login, users, storage, libraries, and collections). Keep simulators strictly inside the Design System.
+3. **Verify every rendered control, button, form, badge, avatar, modal, and click handler** with automated runtime checks: `node scripts/verify-prototypes.mjs` for `prototypes/`, and `pnpm --dir apps/web run build` + Playwright Chromium E2E with screenshots into `evidences/` for `apps/web/`.
+4. **Visually inspect actual rendered output** (Playwright screenshots across desktop & mobile viewports, dark & light themes) before reporting done. Never claim a screen is visually correct or bug-free based on code reading, builds, or `node --check` alone.
+
 ## Shared operating contract
 
 Read root `AGENTS.md`, applicable nested `AGENTS.md`, `docs/engineering.md`, `docs/decisions.md`, and relevant master documents (`docs/product.md`, `docs/architecture.md`, `docs/backlog.md`, `docs/devcontainers.md`, `docs/agents.md`, `docs/design-system.md`). If any expected source is missing, report that; inspect the actual repository and do not invent facts, features, versions, numbers, or test outcomes. User-approved choices and effective permissions take precedence over proposals. Work only with synthetic data; never enumerate or mount personal media, expose secrets, or send private data externally.

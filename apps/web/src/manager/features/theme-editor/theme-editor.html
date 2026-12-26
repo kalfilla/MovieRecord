@@ -1,0 +1,183 @@
+<mr-page-heading
+  [title]="t().navThemeEditor"
+  [subtitle]="t().themeEditorSubtitle"
+/>
+
+<p-tabs value="viewer">
+  <p-tablist>
+    <p-tab value="viewer">{{ t().themeEditorTabViewer }}</p-tab>
+    <p-tab value="editor">{{ t().themeEditorTabEditor }}</p-tab>
+  </p-tablist>
+
+  <p-tabpanels>
+    <p-tabpanel value="viewer">
+      <div class="mt-4">
+        <div class="mr-mono mb-2 text-xs font-semibold uppercase tracking-wider text-mr-text-muted">
+          {{ t().themeEditorBuiltinHeading }} ({{ builtinThemes.length }})
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          @for (theme of builtinThemes; track theme) {
+            <p-card>
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-sm font-semibold text-mr-text">{{ t().themeNames[theme] }}</div>
+                  <div class="mr-literal text-[11px] text-mr-text-muted">{{ theme }}</div>
+                </div>
+                @if (preferences.theme() === theme) {
+                  <p-tag [value]="t().active" severity="success" />
+                } @else {
+                  <button
+                    type="button"
+                    pButton
+                    size="small"
+                    severity="secondary"
+                    [outlined]="true"
+                    (click)="preferences.update({ theme })"
+                  >
+                    <span>{{ t().themeEditorApply }}</span>
+                  </button>
+                }
+              </div>
+            </p-card>
+          }
+        </div>
+
+        <div class="mr-mono mb-2 mt-6 text-xs font-semibold uppercase tracking-wider text-mr-text-muted">
+          {{ t().themeEditorCustomHeading }} ({{ customThemes().length }})
+        </div>
+        @if (customThemes().length === 0) {
+          <div class="rounded-lg border border-mr-border bg-mr-surface p-4 text-sm text-mr-text-muted">
+            {{ t().themeEditorNoCustom }}
+          </div>
+        } @else {
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            @for (ct of customThemes(); track ct.id) {
+              <p-card>
+                <div class="flex flex-col gap-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <div>
+                      <div class="text-sm font-semibold text-mr-text">{{ ct.name }}</div>
+                      <div class="mr-literal text-[11px] text-mr-text-muted">{{ ct.id }}</div>
+                    </div>
+                    <div class="flex gap-1">
+                      <span class="h-4 w-4 rounded-full border border-mr-border" [style.background]="ct.tokens['--mr-bg']"></span>
+                      <span class="h-4 w-4 rounded-full border border-mr-border" [style.background]="ct.tokens['--mr-surface']"></span>
+                      <span class="h-4 w-4 rounded-full border border-mr-border" [style.background]="ct.tokens['--mr-accent']"></span>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    @if (preferences.theme() === ct.id) {
+                      <p-tag [value]="t().active" severity="success" />
+                    } @else {
+                      <button
+                        type="button"
+                        pButton
+                        size="small"
+                        (click)="preferences.update({ theme: ct.id })"
+                      >
+                        <span>{{ t().themeEditorApply }}</span>
+                      </button>
+                    }
+                    <button type="button" pButton size="small" severity="secondary" [outlined]="true" (click)="loadIntoEditor(ct)">
+                      <span>{{ t().edit }}</span>
+                    </button>
+                    <button type="button" pButton size="small" severity="danger" [outlined]="true" (click)="deleteCustomTheme(ct.id)">
+                      <span>{{ t().themeEditorDelete }}</span>
+                    </button>
+                  </div>
+                </div>
+              </p-card>
+            }
+          </div>
+        }
+      </div>
+    </p-tabpanel>
+
+    <p-tabpanel value="editor">
+      <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <p-card [header]="t().themeEditorTokensHeader">
+          <div class="flex flex-col gap-3">
+            <div class="flex flex-col gap-1">
+              <label for="mr-theme-name" class="mr-mono text-xs uppercase text-mr-text-muted">{{ t().themeEditorThemeName }}</label>
+              <input id="mr-theme-name" pInputText [ngModel]="themeName()" (ngModelChange)="themeName.set($event)" />
+              <span class="mr-literal text-[11px] text-mr-text-muted">{{ t().themeEditorSlug }}: {{ generatedSlug() }}</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <label class="flex flex-col gap-1 text-xs">
+                <span class="mr-mono text-mr-text-muted">--mr-bg</span>
+                <input type="color" [ngModel]="themeBg()" (ngModelChange)="themeBg.set($event)" class="h-9 w-full cursor-pointer rounded border border-mr-border bg-transparent" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs">
+                <span class="mr-mono text-mr-text-muted">--mr-surface</span>
+                <input type="color" [ngModel]="themeSurface()" (ngModelChange)="themeSurface.set($event)" class="h-9 w-full cursor-pointer rounded border border-mr-border bg-transparent" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs">
+                <span class="mr-mono text-mr-text-muted">--mr-surface-raised</span>
+                <input type="color" [ngModel]="themeSurfaceRaised()" (ngModelChange)="themeSurfaceRaised.set($event)" class="h-9 w-full cursor-pointer rounded border border-mr-border bg-transparent" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs">
+                <span class="mr-mono text-mr-text-muted">--mr-border</span>
+                <input type="color" [ngModel]="themeBorder()" (ngModelChange)="themeBorder.set($event)" class="h-9 w-full cursor-pointer rounded border border-mr-border bg-transparent" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs">
+                <span class="mr-mono text-mr-text-muted">--mr-text</span>
+                <input type="color" [ngModel]="themeText()" (ngModelChange)="themeText.set($event)" class="h-9 w-full cursor-pointer rounded border border-mr-border bg-transparent" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs">
+                <span class="mr-mono text-mr-text-muted">--mr-text-muted</span>
+                <input type="color" [ngModel]="themeTextMuted()" (ngModelChange)="themeTextMuted.set($event)" class="h-9 w-full cursor-pointer rounded border border-mr-border bg-transparent" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs">
+                <span class="mr-mono text-mr-text-muted">--mr-accent</span>
+                <input type="color" [ngModel]="themeAccent()" (ngModelChange)="themeAccent.set($event)" class="h-9 w-full cursor-pointer rounded border border-mr-border bg-transparent" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs">
+                <span class="mr-mono text-mr-text-muted">--mr-accent-secondary</span>
+                <input type="color" [ngModel]="themeAccentSecondary()" (ngModelChange)="themeAccentSecondary.set($event)" class="h-9 w-full cursor-pointer rounded border border-mr-border bg-transparent" />
+              </label>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-2">
+              <button type="button" pButton size="small" (click)="saveCustomTheme()">
+                <span>{{ t().save }}</span>
+              </button>
+              <button type="button" pButton size="small" severity="secondary" [outlined]="true" (click)="exportCss()">
+                <span>{{ t().themeEditorExportCss }}</span>
+              </button>
+              <button type="button" pButton size="small" severity="secondary" [outlined]="true" (click)="exportJson()">
+                <span>{{ t().themeEditorExportJson }}</span>
+              </button>
+            </div>
+          </div>
+        </p-card>
+
+        <div class="flex flex-col gap-4">
+          <div
+            class="rounded-lg border p-5"
+            [style.background]="themeBg()"
+            [style.border-color]="themeBorder()"
+            [style.color]="themeText()"
+          >
+            <div class="mb-3 flex items-center justify-between">
+              <span class="mr-display text-sm tracking-wider">{{ themeName() }}</span>
+              <span class="mr-mono rounded px-2 py-0.5 text-[10px] font-semibold" [style.background]="themeAccent()" [style.color]="themeBg()">{{ t().themeEditorPreviewBadge }}</span>
+            </div>
+            <div class="rounded border p-3" [style.background]="themeSurface()" [style.border-color]="themeBorder()">
+              <div class="text-sm font-semibold">{{ t().themeEditorPreviewSurface }}</div>
+              <div class="mt-1 text-xs" [style.color]="themeTextMuted()">{{ t().themeEditorPreviewMuted }}</div>
+              <div class="mt-3 flex gap-2">
+                <span class="mr-mono rounded px-2.5 py-1 text-[11px] font-semibold" [style.background]="themeSurfaceRaised()" [style.color]="themeAccent()">{{ t().dsPrimary }}</span>
+                <span class="mr-mono rounded px-2.5 py-1 text-[11px] font-semibold" [style.background]="themeSurfaceRaised()" [style.color]="themeAccentSecondary()">{{ t().dsSecondary }}</span>
+              </div>
+            </div>
+          </div>
+
+          @if (exportedText()) {
+            <pre class="mr-literal overflow-x-auto rounded-lg border border-mr-border bg-mr-surface-sunken p-3 text-xs text-mr-text">{{ exportedText() }}</pre>
+          }
+        </div>
+      </div>
+    </p-tabpanel>
+  </p-tabpanels>
+</p-tabs>

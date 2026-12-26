@@ -4,7 +4,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
 import java.util.Locale;
 import java.util.Map;
-import kalfilla.movierecord.manager.internal.service.ManagerApiException;
+import kalfilla.movierecord.manager.ManagerApiException;
+import kalfilla.movierecord.storage.StorageApiException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -27,7 +28,13 @@ public final class ManagerExceptionHandler {
   @ExceptionHandler(ManagerApiException.class)
   public ResponseEntity<ProblemDetail> handleManagerApi(
       ManagerApiException ex, HttpServletRequest request) {
-    return build(ex.status(), ex.code(), ex.detail(), ex.errors(), request);
+    return build(ex.status(), ex.code(), ex.detail(), ex.errors(), ex.headers(), request);
+  }
+
+  @ExceptionHandler(StorageApiException.class)
+  public ResponseEntity<ProblemDetail> handleStorageApi(
+      StorageApiException ex, HttpServletRequest request) {
+    return build(ex.status(), ex.code(), ex.detail(), Map.of(), request);
   }
 
   @ExceptionHandler(ResponseStatusException.class)
@@ -103,7 +110,18 @@ public final class ManagerExceptionHandler {
       String detail,
       Map<String, String> errors,
       HttpServletRequest request) {
-    return build(status.value(), status.getReasonPhrase(), code, detail, errors, request);
+    return build(status.value(), status.getReasonPhrase(), code, detail, errors, Map.of(), request);
+  }
+
+  private static ResponseEntity<ProblemDetail> build(
+      HttpStatus status,
+      String code,
+      String detail,
+      Map<String, String> errors,
+      Map<String, String> headers,
+      HttpServletRequest request) {
+    return build(
+        status.value(), status.getReasonPhrase(), code, detail, errors, headers, request);
   }
 
   private static ResponseEntity<ProblemDetail> build(
@@ -112,6 +130,17 @@ public final class ManagerExceptionHandler {
       String code,
       String detail,
       Map<String, String> errors,
+      HttpServletRequest request) {
+    return build(statusValue, title, code, detail, errors, Map.of(), request);
+  }
+
+  private static ResponseEntity<ProblemDetail> build(
+      int statusValue,
+      String title,
+      String code,
+      String detail,
+      Map<String, String> errors,
+      Map<String, String> headers,
       HttpServletRequest request) {
     ProblemDetail problem =
         ProblemDetail.forStatusAndDetail(HttpStatusCode.valueOf(statusValue), detail);
@@ -123,9 +152,12 @@ public final class ManagerExceptionHandler {
     if (errors != null && !errors.isEmpty()) {
       problem.setProperty("errors", errors);
     }
-    return ResponseEntity.status(statusValue)
-        .contentType(MediaType.APPLICATION_PROBLEM_JSON)
-        .body(problem);
+    ResponseEntity.BodyBuilder response =
+        ResponseEntity.status(statusValue).contentType(MediaType.APPLICATION_PROBLEM_JSON);
+    if (headers != null && !headers.isEmpty()) {
+      headers.forEach(response::header);
+    }
+    return response.body(problem);
   }
 
   private static URI safeInstance(String rawUri) {

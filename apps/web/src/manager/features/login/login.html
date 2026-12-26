@@ -1,25 +1,65 @@
-<div class="flex min-h-screen items-center justify-center bg-mr-bg p-4">
-  <section
-    class="flex w-full max-w-md flex-col items-center gap-6 rounded-xl border border-mr-border bg-mr-surface p-8 text-center shadow-lg"
-  >
-    <mr-brand-logo size="hero" />
+<div class="mr-login-page">
+  <div class="mr-login-shell">
+    <header class="mr-login-brand">
+      <mr-brand-logo size="hero" class="mr-login-logo" />
+      <span class="mr-login-kicker">COMMAND CENTER · OIDC</span>
+    </header>
 
-    <div class="flex flex-col gap-1">
-      <h1 class="mr-display m-0 text-2xl font-normal tracking-wide text-mr-text">
-        {{ t().managerTitle }}
-      </h1>
-      <p class="m-0 text-sm text-mr-text-muted">{{ t().signInPrompt }}</p>
-    </div>
+    <section class="mr-login-card">
+      <div class="mr-login-card-header">
+        <h1 class="mr-display mr-login-title">{{ t().managerTitle }}</h1>
+        <p class="mr-login-subtitle">{{ t().signInPrompt }}</p>
+      </div>
 
-    @if (auth.authError()) {
-      <p-message severity="error" styleClass="w-full">{{ auth.authError() }}</p-message>
-    }
+      <div class="mr-login-prefs">
+        <div class="mr-login-field">
+          <label for="login-theme-select" class="mr-login-label">{{ t().themeLabel }}</label>
+          <p-select
+            inputId="login-theme-select"
+            [options]="themeOptions()"
+            optionLabel="label"
+            optionValue="value"
+            [ngModel]="preferences.theme()"
+            (ngModelChange)="setTheme($event)"
+            class="w-full"
+          />
+        </div>
 
-    <p-button
-      [label]="t().login"
-      icon="pi pi-sign-in"
-      styleClass="w-full"
-      (onClick)="auth.login()"
-    />
-  </section>
+        <div class="mr-login-field">
+          <label for="login-density-select" class="mr-login-label">{{ t().densityLabel }}</label>
+          <p-select
+            inputId="login-density-select"
+            [options]="densityOptions()"
+            optionLabel="label"
+            optionValue="value"
+            [ngModel]="preferences.density()"
+            (ngModelChange)="setDensity($event)"
+            class="w-full"
+          />
+        </div>
+
+        <div class="mr-login-field">
+          <label for="login-language-select" class="mr-login-label">{{ t().language }}</label>
+          <p-select
+            inputId="login-language-select"
+            [options]="languageOptions"
+            optionLabel="label"
+            optionValue="value"
+            [ngModel]="preferences.language()"
+            (ngModelChange)="setLanguage($event)"
+            class="w-full"
+          />
+        </div>
+      </div>
+
+      @if (auth.authError()) {
+        <p-message severity="error" class="w-full">{{ auth.authError() }}</p-message>
+      }
+
+      <button type="button" pButton [fluid]="true" class="mr-login-submit" (click)="auth.login()">
+        <i class="pi pi-sign-in" aria-hidden="true"></i>
+        <span>{{ t().login }}</span>
+      </button>
+    </section>
+  </div>
 </div>

@@ -1,38 +1,39 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { ButtonModule } from 'primeng/button';
-import { TableModule } from 'primeng/table';
-import { TabsModule } from 'primeng/tabs';
-import { TagModule } from 'primeng/tag';
+import { ButtonDirective } from 'primeng/button';
+import { Table } from 'primeng/table';
+import { Tag } from 'primeng/tag';
+import { CollectionDto, ManagerApiService } from '../../core/api/manager-api.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { BreadcrumbsService } from '../../core/navigation/breadcrumbs.service';
+import { NotificationService } from '../../core/navigation/notification.service';
 import { PageHeading } from '../../shared/page-heading/page-heading';
 
-interface CollectionRow {
-  id: string;
-  name: string;
-  tier: 'PRIVATE' | 'SHARED' | 'PUBLIC';
-  access: 'RO' | 'RW';
-  rev: number;
-  items: number;
-}
+export type CollectionTierFilter = 'all' | 'PRIVATE' | 'SHARED' | 'PUBLIC';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'mr-collections',
-  imports: [PageHeading, TabsModule, TableModule, TagModule, ButtonModule],
+  imports: [PageHeading, Table, Tag, ButtonDirective],
   templateUrl: './collections.html',
   styleUrl: './collections.css',
 })
 export class Collections {
+  private readonly api = inject(ManagerApiService);
   private readonly breadcrumbs = inject(BreadcrumbsService);
+  private readonly notifications = inject(NotificationService);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
 
-  protected readonly collections = signal<CollectionRow[]>([
-    { id: 'col-1', name: 'Studio Ghibli', tier: 'PUBLIC', access: 'RO', rev: 14, items: 22 },
-    { id: 'col-2', name: 'Familia · Fin de Semana', tier: 'SHARED', access: 'RW', rev: 6, items: 15 },
-    { id: 'col-3', name: 'Mis Pendientes', tier: 'PRIVATE', access: 'RW', rev: 3, items: 9 },
-  ]);
+  protected readonly t = this.i18n.t;
+  protected readonly collections = signal<CollectionDto[]>([]);
+  protected readonly tierFilter = signal<CollectionTierFilter>('all');
+
+  protected readonly filteredCollections = computed(() => {
+    const tier = this.tierFilter();
+    if (tier === 'all') return this.collections();
+    return this.collections().filter((col) => col.tier.toUpperCase() === tier);
+  });
 
   constructor() {
     effect(() => {
@@ -40,18 +41,29 @@ export class Collections {
       this.breadcrumbs.setItems(
         [
           { key: 'home', label: dict.home },
-          { key: 'collections', label: 'Collections', current: true },
+          { key: 'collections', label: dict.navCollections, current: true },
         ],
         (key) => {
           if (key === 'home') void this.router.navigateByUrl('/manager');
         },
       );
     });
+    void this.load();
   }
 
-  protected publish(col: CollectionRow): void {
-    this.collections.update((rows) =>
-      rows.map((r) => (r.id === col.id ? { ...r, rev: r.rev + 1 } : r)),
-    );
+  protected async load(): Promise<void> {
+    this.collections.set(await this.api.getCollections());
+  }
+
+  protected async publish(col: CollectionDto): Promise<void> {
+    try {
+      const res = await this.api.publishCollection(col.id);
+      this.notifications.showNotice(
+        this.t().collectionsPublishedNotice.replace('{rev}', String(res.revisionNumber)),
+      );
+      await this.load();
+    } catch {
+      this.notifications.setError(this.t().error);
+    }
   }
 }

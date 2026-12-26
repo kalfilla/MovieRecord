@@ -14,14 +14,20 @@ Use this checklist before closing any non-trivial MovieRecord change. See [AGENT
 
 Run the checks matching every area you modified (and both toolchains for shared contracts):
 
-| Changed area                                      | Required checks                                                                                                                                                                      |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `apps/backend/**`                                 | `bash scripts/java-format.sh check`, `mvn -f apps/backend/pom.xml test` (includes `ModulithArchitectureTest`), `mvn -f apps/backend/pom.xml package -DskipTests`                     |
-| `apps/web/**`                                     | `pnpm --dir apps/web run build`, `pnpm --dir apps/web exec playwright test` (Chromium E2E into git-ignored `evidences/`), Prettier on touched files                                                                |
-| `prototypes/**`, `scripts/serve-prototypes.mjs`   | `node --check` on all touched `prototypes/**/*.js` and `scripts/serve-prototypes.mjs`, Prettier on touched files, verify `Vista previa === Código` (`textContent`) on showroom edits |
-| `.devcontainer/**`, `scripts/check-devcontainer*` | `python3 scripts/check-devcontainer-config.py`, `bash scripts/test-devcontainer-ca.sh` (when CA scripts change)                                                                      |
-| `.agents/**`, `docs/**`, `AGENTS.md`              | `python3 scripts/check-agents.py`, Prettier on touched Markdown files                                                                                                                |
-| Shared / examples / domain logic                  | `node --test examples/*.test.mjs`                                                                                                                                                    |
+| Changed area                                      | Required checks                                                                                                                                                                                               |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/backend/**`                                 | `bash scripts/java-format.sh check`, `mvn -f apps/backend/pom.xml test` (includes `ModulithArchitectureTest`), `mvn -f apps/backend/pom.xml package -DskipTests`                                              |
+| `apps/web/**`                                     | `pnpm --dir apps/web run build`, `pnpm --dir apps/web exec playwright test` (Chromium E2E into git-ignored `evidences/`), Prettier on touched files                                                           |
+| `prototypes/**`, `scripts/serve-prototypes.mjs`   | `node scripts/verify-prototypes.mjs` (syntax + local assets + HTTP `200` + real VM boot across all pages/tabs), Prettier on touched files, verify `Vista previa === Código` (`textContent`) on showroom edits |
+| `.devcontainer/**`, `scripts/check-devcontainer*` | `python3 scripts/check-devcontainer-config.py`, `bash scripts/test-devcontainer-ca.sh` (when CA scripts change)                                                                                               |
+| `.agents/**`, `docs/**`, `AGENTS.md`              | `python3 scripts/check-agents.py`, Prettier on touched Markdown files                                                                                                                                         |
+| Shared / examples / domain logic                  | `node --test examples/*.test.mjs`                                                                                                                                                                             |
+
+## Visual UI/UX Craft Gate (Blocking)
+
+- Visual defects (misalignment, overlap, clipped text, broken light/dark contrast, hardcoded colors, inline `<style>` blocks, leftover `"PROTOTYPE"` / `"mock"` / simulator chrome on real screens, broken login/auth screens), broken click handlers, and empty renders are **P0/P1 blockers**.
+- For `apps/web/**`: run Playwright Chromium E2E and visually inspect rendered screenshots (desktop & mobile, dark + light themes) stored in git-ignored `evidences/`.
+- For `prototypes/**`: `node scripts/verify-prototypes.mjs` MUST pass across all pages and tabs (plus rendered-DOM assertions for dynamic views). Never claim visual correctness from syntax checks or builds alone.
 
 ## Formatting & Repo Hygiene
 

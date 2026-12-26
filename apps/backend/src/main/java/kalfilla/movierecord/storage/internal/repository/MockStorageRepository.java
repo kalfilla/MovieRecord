@@ -74,16 +74,26 @@ public class MockStorageRepository {
       return unavailable(REASON_IO_ERROR);
     }
 
-    if (tree == null || !tree.isArray()) {
+    JsonNode pathArray;
+    boolean schemaV2 = false;
+    if (tree == null) {
+      return unavailable(REASON_INVALID_JSON);
+    } else if (tree.isArray()) {
+      pathArray = tree;
+    } else if (tree.isObject() && tree.has("files") && tree.get("files").isArray()) {
+      pathArray = tree.get("files");
+      schemaV2 = true;
+    } else {
       return unavailable(REASON_INVALID_JSON);
     }
 
     Map<String, List<List<String>>> byRootKey = new TreeMap<>();
-    for (JsonNode item : tree) {
-      if (!item.isTextual()) {
+    for (JsonNode item : pathArray) {
+      JsonNode pathNode = schemaV2 ? item.get("path") : item;
+      if (pathNode == null || !pathNode.isString()) {
         return unavailable(REASON_INVALID_JSON);
       }
-      ParsedPath parsed = parseSyntheticPath(item.asString());
+      ParsedPath parsed = parseSyntheticPath(pathNode.asString());
       if (parsed == null) {
         return unavailable(REASON_INVALID_PATH);
       }

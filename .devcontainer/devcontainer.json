@@ -60,12 +60,6 @@
       "requireLocalPort": false,
       "protocol": "http"
     },
-    "4173": {
-      "label": "MovieRecord TV lab",
-      "onAutoForward": "silent",
-      "requireLocalPort": false,
-      "protocol": "http"
-    },
     "5005": {
       "label": "Java debug (optional)",
       "onAutoForward": "silent",
@@ -102,7 +96,6 @@
         "redhat.vscode-xml",
         "redhat.vscode-yaml",
         "timonwong.shellcheck",
-        "vscjava.vscode-gradle",
         "vscjava.vscode-java-debug",
         "vscjava.vscode-java-dependency",
         "vscjava.vscode-java-pack",

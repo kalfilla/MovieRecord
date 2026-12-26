@@ -1,23 +1,68 @@
 <mr-page-heading [title]="t().users" [subtitle]="t().usersSummary">
   <div actions class="flex flex-wrap gap-2">
-    <p-button
-      [icon]="pageCopied() ? 'pi pi-check' : 'pi pi-link'"
-      [label]="pageCopied() ? t().copied : t().copyLink"
+    <button
+      type="button"
+      pButton
       severity="secondary"
       [outlined]="true"
-      (onClick)="copyPageLink()"
-    />
-    <p-button
-      [label]="t().createUser"
-      icon="pi pi-user-plus"
-      (onClick)="openCreateUser()"
-    />
+      (click)="copyPageLink()"
+    >
+      <i [class]="pageCopied() ? 'pi pi-check' : 'pi pi-link'" aria-hidden="true"></i>
+      <span>{{ pageCopied() ? t().copied : t().copyLink }}</span>
+    </button>
+    <button type="button" pButton (click)="openCreateUser()">
+      <i class="pi pi-user-plus" aria-hidden="true"></i>
+      <span>{{ t().createUser }}</span>
+    </button>
   </div>
 </mr-page-heading>
 
-<section class="rounded-lg border border-mr-border bg-mr-surface p-4">
+<section class="flex flex-col gap-4 rounded-lg border border-mr-border bg-mr-surface p-4">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap gap-2" role="group" [attr.aria-label]="t().status">
+      <button
+        type="button"
+        pButton
+        size="small"
+        [severity]="statusFilter() === 'all' ? 'primary' : 'secondary'"
+        [outlined]="statusFilter() !== 'all'"
+        (click)="statusFilter.set('all')"
+      >
+        <span>{{ t().filterAll }}</span>
+      </button>
+      <button
+        type="button"
+        pButton
+        size="small"
+        [severity]="statusFilter() === 'active' ? 'primary' : 'secondary'"
+        [outlined]="statusFilter() !== 'active'"
+        (click)="statusFilter.set('active')"
+      >
+        <span>{{ t().active }}</span>
+      </button>
+      <button
+        type="button"
+        pButton
+        size="small"
+        [severity]="statusFilter() === 'inactive' ? 'primary' : 'secondary'"
+        [outlined]="statusFilter() !== 'inactive'"
+        (click)="statusFilter.set('inactive')"
+      >
+        <span>{{ t().inactive }}</span>
+      </button>
+    </div>
+    <input
+      pInputText
+      type="search"
+      class="w-full max-w-xs"
+      [ngModel]="searchQuery()"
+      (ngModelChange)="searchQuery.set($event)"
+      [placeholder]="t().usersSearchPlaceholder"
+    />
+  </div>
+
   <p-table
-    [value]="usersPage()?.content ?? []"
+    [value]="filteredUsers()"
     [loading]="usersLoading()"
     [tableStyle]="{ 'min-width': '36rem' }"
     rowHover
@@ -42,30 +87,45 @@
         </td>
         <td class="text-right">
           <div class="inline-flex items-center gap-1">
-            <p-button
-              icon="pi pi-eye"
+            <button
+              type="button"
+              pButton
               severity="secondary"
               [text]="true"
               [rounded]="true"
+              [iconOnly]="true"
               [pTooltip]="t().view"
-              (onClick)="openUserDialog(user, 'view')"
-            />
-            <p-button
-              icon="pi pi-pencil"
+              [attr.aria-label]="t().view"
+              (click)="openUserDialog(user, 'view')"
+            >
+              <i class="pi pi-eye" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              pButton
               severity="secondary"
               [text]="true"
               [rounded]="true"
+              [iconOnly]="true"
               [pTooltip]="t().edit"
-              (onClick)="openUserDialog(user, 'edit')"
-            />
-            <p-button
-              [icon]="user.enabled ? 'pi pi-ban' : 'pi pi-check-circle'"
+              [attr.aria-label]="t().edit"
+              (click)="openUserDialog(user, 'edit')"
+            >
+              <i class="pi pi-pencil" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              pButton
               [severity]="user.enabled ? 'warn' : 'success'"
               [text]="true"
               [rounded]="true"
+              [iconOnly]="true"
               [pTooltip]="user.enabled ? t().deactivate : t().activate"
-              (onClick)="confirmToggleEnabled(user)"
-            />
+              [attr.aria-label]="user.enabled ? t().deactivate : t().activate"
+              (click)="confirmToggleEnabled(user)"
+            >
+              <i [class]="user.enabled ? 'pi pi-ban' : 'pi pi-check-circle'" aria-hidden="true"></i>
+            </button>
           </div>
         </td>
       </tr>
@@ -82,25 +142,37 @@
   @if (usersPage(); as page) {
     @if (page.page.totalPages > 1) {
       <div class="mt-4 flex items-center justify-end gap-2">
-        <p-button
-          icon="pi pi-chevron-left"
+        <button
+          type="button"
+          pButton
           severity="secondary"
           [outlined]="true"
           size="small"
+          [iconOnly]="true"
+          [pTooltip]="t().previous"
+          [attr.aria-label]="t().previous"
           [disabled]="usersPageIndex() <= 0"
-          (onClick)="loadUsers(usersPageIndex() - 1)"
-        />
+          (click)="loadUsers(usersPageIndex() - 1)"
+        >
+          <i class="pi pi-chevron-left" aria-hidden="true"></i>
+        </button>
         <span class="mr-mono text-xs text-mr-text-muted">
           {{ usersPageIndex() + 1 }} / {{ page.page.totalPages }}
         </span>
-        <p-button
-          icon="pi pi-chevron-right"
+        <button
+          type="button"
+          pButton
           severity="secondary"
           [outlined]="true"
           size="small"
+          [iconOnly]="true"
+          [pTooltip]="t().next"
+          [attr.aria-label]="t().next"
           [disabled]="usersPageIndex() + 1 >= page.page.totalPages"
-          (onClick)="loadUsers(usersPageIndex() + 1)"
-        />
+          (click)="loadUsers(usersPageIndex() + 1)"
+        >
+          <i class="pi pi-chevron-right" aria-hidden="true"></i>
+        </button>
       </div>
     }
   }

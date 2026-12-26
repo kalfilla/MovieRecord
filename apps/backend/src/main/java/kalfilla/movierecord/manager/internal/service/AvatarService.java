@@ -6,12 +6,13 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import javax.imageio.ImageIO;
+import kalfilla.movierecord.manager.ManagerApiException;
 import kalfilla.movierecord.manager.internal.repository.AvatarRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
 
 @RequiredArgsConstructor
 public class AvatarService {
@@ -33,10 +34,18 @@ public class AvatarService {
 
   public void selectAvatar(String subject, String avatar) {
     if (avatar == null || (!PRESETS.contains(avatar) && !"custom".equals(avatar))) {
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+      throw new ManagerApiException(
+          HttpStatus.BAD_REQUEST,
+          "AVATAR_INVALID",
+          "Invalid avatar selection",
+          Map.of("avatar", "Unknown avatar identifier"));
     }
     if ("custom".equals(avatar) && !repository.hasImage(subject)) {
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+      throw new ManagerApiException(
+          HttpStatus.BAD_REQUEST,
+          "AVATAR_INVALID",
+          "No custom avatar image uploaded",
+          Map.of("avatar", "Upload a custom image first"));
     }
     repository.upsertAvatar(subject, avatar);
   }
@@ -44,7 +53,8 @@ public class AvatarService {
   public byte[] imageBytes(String subject) {
     byte[] image = repository.findImage(subject);
     if (image == null) {
-      throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+      throw new ManagerApiException(
+          HttpStatus.NOT_FOUND, "AVATAR_NOT_FOUND", "Custom avatar image not found", Map.of());
     }
     return image;
   }
@@ -54,7 +64,11 @@ public class AvatarService {
         || file.getSize() > MAX_BYTES
         || !("image/png".equals(file.getContentType())
             || "image/jpeg".equals(file.getContentType()))) {
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+      throw new ManagerApiException(
+          HttpStatus.BAD_REQUEST,
+          "AVATAR_INVALID",
+          "Avatar image must be a PNG or JPEG up to 2 MiB",
+          Map.of());
     }
     byte[] normalized = normalizeImage(file);
     repository.upsertCustomImage(subject, normalized);
@@ -114,7 +128,11 @@ public class AvatarService {
         }
       }
     } catch (IOException | IllegalArgumentException ex) {
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+      throw new ManagerApiException(
+          HttpStatus.BAD_REQUEST,
+          "AVATAR_INVALID",
+          "Avatar image could not be processed",
+          Map.of());
     }
   }
 }

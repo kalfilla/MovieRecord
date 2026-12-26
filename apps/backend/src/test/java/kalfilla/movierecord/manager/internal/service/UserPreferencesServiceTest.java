@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.Map;
 import java.util.Optional;
+import kalfilla.movierecord.manager.ManagerApiException;
 import kalfilla.movierecord.manager.internal.repository.UserPreferencesRepository;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;

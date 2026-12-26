@@ -21,13 +21,16 @@
     </span>
     <div class="flex flex-wrap gap-2">
       @for (preset of avatarPresets; track preset) {
-        <p-button
-          [label]="preset"
+        <button
+          type="button"
+          pButton
           size="small"
           [severity]="auth.me()?.avatar === preset ? 'primary' : 'secondary'"
           [outlined]="auth.me()?.avatar !== preset"
-          (onClick)="selectAvatar(preset)"
-        />
+          (click)="selectAvatar(preset)"
+        >
+          <span>{{ preset }}</span>
+        </button>
       }
     </div>
   </div>
@@ -40,27 +43,19 @@
       class="hidden"
       (change)="onFileSelected($event)"
     />
-    <p-button
-      [label]="t().uploadImage"
-      icon="pi pi-upload"
-      severity="secondary"
-      [outlined]="true"
-      (onClick)="fileInput.click()"
-    />
+    <button type="button" pButton severity="secondary" [outlined]="true" (click)="fileInput.click()">
+      <i class="pi pi-upload" aria-hidden="true"></i>
+      <span>{{ t().uploadImage }}</span>
+    </button>
     @if (selectedFile()) {
-      <p-button
-        [label]="t().save"
-        icon="pi pi-check"
-        [loading]="busy()"
-        (onClick)="saveImage()"
-      />
+      <button type="button" pButton [disabled]="busy()" (click)="saveImage()">
+        <i [class]="busy() ? 'pi pi-spin pi-spinner' : 'pi pi-check'" aria-hidden="true"></i>
+        <span>{{ t().save }}</span>
+      </button>
     }
-    <p-button
-      [label]="t().removeImage"
-      icon="pi pi-trash"
-      severity="danger"
-      [text]="true"
-      (onClick)="removeImage()"
-    />
+    <button type="button" pButton severity="danger" [text]="true" (click)="removeImage()">
+      <i class="pi pi-trash" aria-hidden="true"></i>
+      <span>{{ t().removeImage }}</span>
+    </button>
   </div>
 </section>

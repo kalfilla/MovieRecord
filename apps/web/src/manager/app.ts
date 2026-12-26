@@ -1,12 +1,13 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { ProgressSpinnerModule } from 'primeng/progressspinner';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ProgressSpinner } from 'primeng/progressspinner';
 import { AuthService } from './core/auth/auth.service';
 import { Login } from './features/login/login';
 import { Shell } from './layout/shell/shell';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'mr-manager',
-  imports: [ProgressSpinnerModule, Login, Shell],
+  imports: [ProgressSpinner, Login, Shell],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })

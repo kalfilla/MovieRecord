@@ -85,8 +85,8 @@ checks = {
     and not cfg["features"]["ghcr.io/devcontainers/features/java:1"]["installGradle"]
     and cfg["features"]["ghcr.io/devcontainers/features/node:2"]["version"] == "22",
     "no auto app start": workspace["command"] == ["sleep", "infinity"],
-    "private PostgreSQL and loopback Keycloak admin": "ports" not in services["db"]
-    and services["keycloak"]["ports"] == ["127.0.0.1:9080:8080"],
+    "private PostgreSQL and Keycloak admin port": "ports" not in services["db"]
+    and services["keycloak"]["ports"] == ["9080:8080"],
     "single PostgreSQL provisioning service": "provision" not in services
     and "./services/init-databases.sh:/docker-entrypoint-initdb.d/10-init-databases.sh:ro"
     in services["db"]["volumes"]

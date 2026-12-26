@@ -1,18 +1,22 @@
-<mr-page-heading
-  title="Viewer Profiles"
-  subtitle="Restrictive Perfil ∩ Usuario visibility ceiling, 4-digit PIN lock, Favorites, and Shared Playlists."
-/>
+<mr-page-heading [title]="t().viewerProfilesTitle" [subtitle]="t().viewerProfilesSubtitle" />
 
 <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-  @for (profile of profiles(); track profile.name) {
-    <p-card [header]="profile.name">
+  @for (profile of profiles(); track profile.id) {
+    <p-card [header]="profile.displayName">
       <div class="flex flex-wrap gap-2">
-        <p-tag [value]="profile.mode" [severity]="profile.mode === 'KIDS' ? 'success' : 'info'" />
+        <p-tag
+          [value]="profile.kidsMode ? t().viewerProfilesKids : t().viewerProfilesFull"
+          [severity]="profile.kidsMode ? 'success' : 'info'"
+        />
         @if (profile.pinProtected) {
-          <p-tag value="4-digit PIN" severity="warn" icon="pi pi-lock" />
+          <p-tag [value]="t().viewerProfilesPin" severity="warn" icon="pi pi-lock" />
         }
-        <p-tag [value]="profile.playlists + ' playlists'" severity="secondary" />
+        <p-tag [value]="profile.avatar" severity="secondary" />
       </div>
     </p-card>
+  } @empty {
+    <div class="col-span-full rounded-lg border border-mr-border bg-mr-surface py-8 text-center text-sm text-mr-text-muted">
+      {{ t().viewerProfilesEmpty }}
+    </div>
   }
 </div>

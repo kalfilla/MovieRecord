@@ -7,6 +7,10 @@ spring:
     multipart:
       max-file-size: 2MB
       max-request-size: 3MB
+  web:
+    error:
+      include-message: never
+      include-stacktrace: never
   application:
     name: movierecord
 movierecord:
@@ -51,12 +55,9 @@ movierecord:
 server:
   address: ${SERVER_ADDRESS:0.0.0.0}
   port: 8080
-  error:
-    include-message: never
-    include-stacktrace: never
 
 springdoc:
   api-docs:
-    enabled: true
+    enabled: false
   swagger-ui:
-    enabled: true
+    enabled: false

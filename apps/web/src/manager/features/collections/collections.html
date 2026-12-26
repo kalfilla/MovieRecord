@@ -1,24 +1,80 @@
-<mr-page-heading
-  title="3-Tier Collections"
-  subtitle="Single-boundary ACLs (Mine / Shared / Public), immutable Rev #N publishing, no physical drive paths."
-/>
+<mr-page-heading [title]="t().collectionsTitle" [subtitle]="t().collectionsSubtitle" />
 
-<section class="rounded-lg border border-mr-border bg-mr-surface p-4">
-  <p-table [value]="collections()" rowHover>
+<section class="flex flex-col gap-4 rounded-lg border border-mr-border bg-mr-surface p-4">
+  <div class="flex flex-wrap gap-2" role="group" [attr.aria-label]="t().collectionsColTier">
+    <button
+      type="button"
+      pButton
+      size="small"
+      [severity]="tierFilter() === 'all' ? 'primary' : 'secondary'"
+      [outlined]="tierFilter() !== 'all'"
+      (click)="tierFilter.set('all')"
+    >
+      <span>{{ t().filterAll }}</span>
+    </button>
+    <button
+      type="button"
+      pButton
+      size="small"
+      [severity]="tierFilter() === 'PRIVATE' ? 'primary' : 'secondary'"
+      [outlined]="tierFilter() !== 'PRIVATE'"
+      (click)="tierFilter.set('PRIVATE')"
+    >
+      <span>{{ t().filterPrivate }}</span>
+    </button>
+    <button
+      type="button"
+      pButton
+      size="small"
+      [severity]="tierFilter() === 'SHARED' ? 'primary' : 'secondary'"
+      [outlined]="tierFilter() !== 'SHARED'"
+      (click)="tierFilter.set('SHARED')"
+    >
+      <span>{{ t().filterShared }}</span>
+    </button>
+    <button
+      type="button"
+      pButton
+      size="small"
+      [severity]="tierFilter() === 'PUBLIC' ? 'primary' : 'secondary'"
+      [outlined]="tierFilter() !== 'PUBLIC'"
+      (click)="tierFilter.set('PUBLIC')"
+    >
+      <span>{{ t().filterPublic }}</span>
+    </button>
+  </div>
+
+  <p-table [value]="filteredCollections()" rowHover>
     <ng-template #header>
-      <tr><th>Collection</th><th>Tier</th><th>ACL</th><th>Revision</th><th>Items</th><th class="text-right">Action</th></tr>
+      <tr>
+        <th>{{ t().collectionsColName }}</th>
+        <th>{{ t().collectionsColTier }}</th>
+        <th>{{ t().collectionsColOwner }}</th>
+        <th>{{ t().collectionsColRevision }}</th>
+        <th class="text-right">{{ t().actions }}</th>
+      </tr>
     </ng-template>
     <ng-template #body let-col>
       <tr>
         <td class="font-medium">{{ col.name }}</td>
-        <td><p-tag [value]="col.tier" [severity]="col.tier === 'PUBLIC' ? 'success' : col.tier === 'SHARED' ? 'info' : 'secondary'" /></td>
-        <td><p-tag [value]="col.access" [severity]="col.access === 'RW' ? 'warn' : 'secondary'" /></td>
-        <td class="mr-mono text-xs">Rev #{{ col.rev }}</td>
-        <td class="mr-mono text-xs">{{ col.items }}</td>
+        <td>
+          <p-tag
+            [value]="col.tier"
+            [severity]="col.tier === 'PUBLIC' ? 'success' : col.tier === 'SHARED' ? 'info' : 'secondary'"
+          />
+        </td>
+        <td class="mr-mono text-xs text-mr-text-muted">{{ col.ownerSubject }}</td>
+        <td class="mr-mono text-xs">Rev #{{ col.revisionNumber }}</td>
         <td class="text-right">
-          <p-button label="Publish Rev" icon="pi pi-tag" size="small" [outlined]="true" (onClick)="publish(col)" />
+          <button type="button" pButton size="small" [outlined]="true" (click)="publish(col)">
+            <i class="pi pi-tag" aria-hidden="true"></i>
+            <span>{{ t().collectionsPublishRev }}</span>
+          </button>
         </td>
       </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr><td colspan="5" class="py-6 text-center text-sm text-mr-text-muted">{{ t().collectionsEmpty }}</td></tr>
     </ng-template>
   </p-table>
 </section>

@@ -23,3 +23,8 @@ movierecord:
     admin-secret: movierecord
 server:
   address: 0.0.0.0
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

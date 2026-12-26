@@ -1,55 +1,179 @@
-<mr-page-heading [title]="t().home" [subtitle]="t().commandSubtitle">
-  <span badge>
-    <p-tag value="v1.0b · Vertical 0" severity="info" />
-  </span>
+<mr-page-heading [title]="t().commandTitle" [subtitle]="t().homeSubtitle">
+  <div actions class="flex flex-wrap gap-2">
+    @if (auth.isAdmin()) {
+      <a pButton size="small" severity="secondary" [outlined]="true" routerLink="/manager/jobs">
+        <i class="pi pi-list-check" aria-hidden="true"></i>
+        <span>{{ t().homeViewJobs }}</span>
+      </a>
+      <a pButton size="small" routerLink="/manager/storage">
+        <i class="pi pi-server" aria-hidden="true"></i>
+        <span>{{ t().homeOpenStorage }}</span>
+      </a>
+    }
+  </div>
 </mr-page-heading>
 
-<div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-  <p-card [header]="t().profile">
-    <p class="mt-0 mb-4 text-sm text-mr-text-muted">{{ t().profileSummary }}</p>
-    <p-button
-      [label]="t().profile"
-      icon="pi pi-user"
-      severity="secondary"
-      [outlined]="true"
-      routerLink="/manager/profile"
-    />
-  </p-card>
-
+<div class="flex flex-col gap-4">
   @if (auth.isAdmin()) {
-    <p-card [header]="t().storage">
-      <p class="mt-0 mb-4 text-sm text-mr-text-muted">{{ t().storageSummary }}</p>
-      <p-button
-        [label]="t().storage"
-        icon="pi pi-server"
-        routerLink="/manager/storage"
-      />
-    </p-card>
+    <section class="mr-kpi-grid" aria-label="KPIs">
+      <div class="mr-kpi">
+        <span class="mr-kpi__label">{{ t().homeKpiUnits }}</span>
+        <span class="mr-kpi__val">{{ onlineUnitsCount() }} / {{ units().length }}</span>
+        <span class="mr-kpi__hint">{{ t().homeKpiUnitsHint }}</span>
+      </div>
 
-    <p-card [header]="t().users">
-      <p class="mt-0 mb-4 text-sm text-mr-text-muted">{{ t().usersSummary }}</p>
-      <p-button
-        [label]="t().users"
-        icon="pi pi-users"
-        severity="secondary"
-        [outlined]="true"
-        routerLink="/manager/users"
-      />
-    </p-card>
+      <div class="mr-kpi mr-kpi--info">
+        <span class="mr-kpi__label">{{ t().homeKpiJobs }}</span>
+        <span class="mr-kpi__val">{{ jobs().length }}</span>
+        <span class="mr-kpi__hint">{{ t().homeKpiJobsHint }}</span>
+      </div>
+
+      <div class="mr-kpi mr-kpi--warn">
+        <span class="mr-kpi__label">{{ t().homeKpiLibraries }}</span>
+        <span class="mr-kpi__val">{{ pendingProposalsCount() }}</span>
+        <span class="mr-kpi__hint">{{ t().homeKpiLibrariesHint }}</span>
+      </div>
+
+      <div class="mr-kpi mr-kpi--error">
+        <span class="mr-kpi__label">{{ t().homeKpiMedia }}</span>
+        <span class="mr-kpi__val">{{ mediaTotalCount() }}</span>
+        <span class="mr-kpi__hint">{{ t().homeKpiMediaHint }}</span>
+      </div>
+    </section>
+
+    <div class="mr-dash-grid">
+      <section class="mr-card">
+        <div class="mr-card__head">
+          <h2 class="mr-card__title">{{ t().homeRecentJobs }}</h2>
+          <a class="mr-card__link" routerLink="/manager/jobs">{{ t().homeViewAllJobs }} →</a>
+        </div>
+        <p-table [value]="recentJobs()" [loading]="loading()" rowHover>
+          <ng-template #header>
+            <tr>
+              <th>{{ t().jobsColType }}</th>
+              <th>{{ t().status }}</th>
+              <th>{{ t().jobsColProgress }}</th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-job>
+            <tr>
+              <td class="mr-mono text-xs text-mr-text">{{ job.jobType }}</td>
+              <td>
+                <p-tag [value]="job.status" [severity]="jobSeverity(job.status)" />
+              </td>
+              <td class="min-w-36">
+                <p-progressbar [value]="job.progressPct" />
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template #emptymessage>
+            <tr>
+              <td colspan="3" class="py-6 text-center text-sm text-mr-text-muted">
+                {{ t().homeNoJobs }}
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </section>
+
+      <section class="mr-card">
+        <div class="mr-card__head">
+          <h2 class="mr-card__title">{{ t().homeStorageHealth }}</h2>
+        </div>
+        <div class="mr-source-list">
+          @for (unit of units(); track unit.id) {
+            <div class="mr-source-row">
+              <div class="min-w-0">
+                <div class="mr-mono truncate text-xs font-semibold text-mr-text">{{ unit.code }}</div>
+                <div class="truncate text-xs text-mr-text-muted">
+                  {{ unit.label }} · {{ formatBytes(unit.freeBytes) }} · {{ unit.accessMode }}
+                </div>
+              </div>
+              <p-tag
+                [value]="isUnitOnline(unit.status) ? 'ONLINE' : 'OFFLINE'"
+                [severity]="isUnitOnline(unit.status) ? 'success' : 'danger'"
+              />
+            </div>
+          } @empty {
+            <p class="m-0 py-4 text-center text-sm text-mr-text-muted">{{ t().homeNoUnits }}</p>
+          }
+        </div>
+      </section>
+    </div>
   }
 
-  @if (auth.canAccessDesignSystem()) {
-    <p-card header="Design System">
-      <p class="mt-0 mb-4 text-sm text-mr-text-muted">
-        Starfield tokens, 9 themes + system, density v3, Glitch Logo &amp; PrimeNG v22 previews.
-      </p>
-      <p-button
-        label="Open Design System"
-        icon="pi pi-palette"
-        severity="warn"
-        [outlined]="true"
-        routerLink="/manager/design-system"
-      />
-    </p-card>
-  }
+  <section class="mr-card">
+    <h2 class="mr-card__title">{{ t().homeQuickLinks }}</h2>
+    <div class="mr-quick-links">
+      @if (auth.isAdmin()) {
+        <a class="mr-quick-link" routerLink="/manager/storage">
+          <strong class="flex items-center gap-2 text-sm">
+            <i class="pi pi-server text-mr-accent" aria-hidden="true"></i>
+            <span>{{ t().storage }}</span>
+          </strong>
+          <span class="mr-quick-link__desc">{{ t().homeQuickStorageDesc }}</span>
+        </a>
+
+        <a class="mr-quick-link" routerLink="/manager/jobs">
+          <strong class="flex items-center gap-2 text-sm">
+            <i class="pi pi-list-check text-mr-accent" aria-hidden="true"></i>
+            <span>{{ t().navJobs }}</span>
+          </strong>
+          <span class="mr-quick-link__desc">{{ t().homeQuickJobsDesc }}</span>
+        </a>
+
+        <a class="mr-quick-link" routerLink="/manager/libraries">
+          <strong class="flex items-center gap-2 text-sm">
+            <i class="pi pi-book text-mr-accent" aria-hidden="true"></i>
+            <span>{{ t().navLibraries }}</span>
+          </strong>
+          <span class="mr-quick-link__desc">{{ t().homeQuickLibsDesc }}</span>
+        </a>
+      }
+
+      <a class="mr-quick-link" routerLink="/manager/collections">
+        <strong class="flex items-center gap-2 text-sm">
+          <i class="pi pi-folder-open text-mr-accent" aria-hidden="true"></i>
+          <span>{{ t().navCollections }}</span>
+        </strong>
+        <span class="mr-quick-link__desc">{{ t().homeQuickCollectionsDesc }}</span>
+      </a>
+
+      <a class="mr-quick-link" routerLink="/manager/viewer">
+        <strong class="flex items-center gap-2 text-sm">
+          <i class="pi pi-play-circle text-mr-accent" aria-hidden="true"></i>
+          <span>{{ t().navContentViewer }}</span>
+        </strong>
+        <span class="mr-quick-link__desc">{{ t().homeQuickViewerDesc }}</span>
+      </a>
+
+      <a class="mr-quick-link" routerLink="/manager/profile">
+        <strong class="flex items-center gap-2 text-sm">
+          <i class="pi pi-user text-mr-accent" aria-hidden="true"></i>
+          <span>{{ t().profile }}</span>
+        </strong>
+        <span class="mr-quick-link__desc">{{ t().profileCardDesc }}</span>
+      </a>
+
+      @if (auth.isAdmin()) {
+        <a class="mr-quick-link" routerLink="/manager/users">
+          <strong class="flex items-center gap-2 text-sm">
+            <i class="pi pi-users text-mr-accent" aria-hidden="true"></i>
+            <span>{{ t().users }}</span>
+          </strong>
+          <span class="mr-quick-link__desc">{{ t().homeQuickUsersDesc }}</span>
+        </a>
+      }
+
+      @if (auth.canAccessDesignSystem()) {
+        <a class="mr-quick-link" routerLink="/manager/design-system">
+          <strong class="flex items-center gap-2 text-sm">
+            <i class="pi pi-palette text-mr-accent" aria-hidden="true"></i>
+            <span>{{ t().navDesignSystem }}</span>
+          </strong>
+          <span class="mr-quick-link__desc">{{ t().homeQuickDsDesc }}</span>
+        </a>
+      }
+    </div>
+  </section>
 </div>

@@ -1,11 +1,13 @@
-import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
-import { ButtonModule } from 'primeng/button';
-import { TableModule } from 'primeng/table';
-import { TagModule } from 'primeng/tag';
-import { TooltipModule } from 'primeng/tooltip';
+import { ButtonDirective } from 'primeng/button';
+import { InputText } from 'primeng/inputtext';
+import { Table } from 'primeng/table';
+import { Tag } from 'primeng/tag';
+import { Tooltip } from 'primeng/tooltip';
 import { parseApiError } from '../../core/api/api-error';
 import { ManagerApiService } from '../../core/api/manager-api.service';
 import { I18nService } from '../../core/i18n/i18n.service';
@@ -17,8 +19,9 @@ import { toAbsoluteUrl, userDeepLinkUrl, userQueryParams } from '../../shared/ro
 import { UserDialog, UserDialogMode, UserSavePayload } from './user-dialog/user-dialog';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'mr-users',
-  imports: [PageHeading, TableModule, TagModule, ButtonModule, TooltipModule, UserDialog],
+  imports: [FormsModule, InputText, PageHeading, Table, Tag, ButtonDirective, Tooltip, UserDialog],
   templateUrl: './users.html',
   styleUrl: './users.css',
 })
@@ -46,6 +49,23 @@ export class Users {
   protected readonly formError = signal('');
   protected readonly busy = signal(false);
   protected readonly pageCopied = signal(false);
+  protected readonly searchQuery = signal('');
+  protected readonly statusFilter = signal<'all' | 'active' | 'inactive'>('all');
+
+  protected readonly filteredUsers = computed(() => {
+    const rows = this.usersPage()?.content ?? [];
+    const status = this.statusFilter();
+    const query = this.searchQuery().trim().toLowerCase();
+    return rows.filter((user) => {
+      if (status === 'active' && !user.enabled) return false;
+      if (status === 'inactive' && user.enabled) return false;
+      if (!query) return true;
+      return (
+        user.username.toLowerCase().includes(query) ||
+        user.name.toLowerCase().includes(query)
+      );
+    });
+  });
 
   protected readonly pageShareUrl = computed(() => {
     const mode = this.dialogMode();

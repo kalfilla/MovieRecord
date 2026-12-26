@@ -9,6 +9,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.Map;
+import kalfilla.movierecord.manager.ManagerApiException;
 import kalfilla.movierecord.manager.internal.service.ManagerIdentity;
 import kalfilla.movierecord.storage.StorageCatalog;
 import kalfilla.movierecord.storage.StorageEntry;
@@ -16,7 +18,6 @@ import kalfilla.movierecord.storage.StorageRoot;
 import kalfilla.movierecord.storage.StorageRootsResult;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
 class StorageControllerTest {
   private final ManagerIdentity identity = mock(ManagerIdentity.class);
@@ -41,10 +42,12 @@ class StorageControllerTest {
 
   @Test
   void enforcesAuthorizationForRootsAndEntries() {
-    doThrow(new ResponseStatusException(HttpStatus.FORBIDDEN))
+    doThrow(
+            new ManagerApiException(
+                HttpStatus.FORBIDDEN, "FORBIDDEN", "Catalog administrator role required", Map.of()))
         .when(identity)
         .requireCatalogAdmin("denied");
-    assertThrows(ResponseStatusException.class, () -> controller.roots("denied"));
-    assertThrows(ResponseStatusException.class, () -> controller.entries("denied", "anything", ""));
+    assertThrows(ManagerApiException.class, () -> controller.roots("denied"));
+    assertThrows(ManagerApiException.class, () -> controller.entries("denied", "anything", ""));
   }
 }

@@ -4,7 +4,9 @@ import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.core.Response;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import kalfilla.movierecord.manager.ManagerApiException;
 import kalfilla.movierecord.manager.internal.config.ManagerProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.keycloak.OAuth2Constants;
@@ -16,7 +18,6 @@ import org.keycloak.representations.idm.CredentialRepresentation;
 import org.keycloak.representations.idm.RoleRepresentation;
 import org.keycloak.representations.idm.UserRepresentation;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
 @Slf4j
 public class KeycloakUsersClient implements UsersDirectory, AutoCloseable {
@@ -76,7 +77,11 @@ public class KeycloakUsersClient implements UsersDirectory, AutoCloseable {
       return all;
     } catch (Exception ex) {
       log.warn("Keycloak list users failed: {}", ex.getClass().getSimpleName());
-      throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
+      throw new ManagerApiException(
+          HttpStatus.SERVICE_UNAVAILABLE,
+          "KEYCLOAK_UNAVAILABLE",
+          "Identity directory is unavailable",
+          Map.of());
     }
   }
 
@@ -92,7 +97,11 @@ public class KeycloakUsersClient implements UsersDirectory, AutoCloseable {
       return Optional.empty();
     } catch (Exception ex) {
       log.warn("Keycloak get user failed: {}", ex.getClass().getSimpleName());
-      throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
+      throw new ManagerApiException(
+          HttpStatus.SERVICE_UNAVAILABLE,
+          "KEYCLOAK_UNAVAILABLE",
+          "Identity directory is unavailable",
+          Map.of());
     }
   }
 
@@ -105,7 +114,11 @@ public class KeycloakUsersClient implements UsersDirectory, AutoCloseable {
           && roles.stream().anyMatch(role -> PROTECTED_ROLE.equals(role.getName()));
     } catch (Exception ex) {
       log.warn("Keycloak role check failed: {}", ex.getClass().getSimpleName());
-      throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
+      throw new ManagerApiException(
+          HttpStatus.SERVICE_UNAVAILABLE,
+          "KEYCLOAK_UNAVAILABLE",
+          "Identity directory is unavailable",
+          Map.of());
     }
   }
 
@@ -125,17 +138,29 @@ public class KeycloakUsersClient implements UsersDirectory, AutoCloseable {
     try (Response response = usersResource().create(user)) {
       int status = response.getStatus();
       if (status == HttpStatus.CONFLICT.value()) {
-        throw new ResponseStatusException(HttpStatus.CONFLICT);
+        throw new ManagerApiException(
+            HttpStatus.CONFLICT,
+            "USER_CONFLICT",
+            "A user with that username already exists",
+            Map.of());
       }
       if (status < 200 || status >= 300) {
         log.warn("Keycloak create user returned status {}", status);
-        throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
+        throw new ManagerApiException(
+            HttpStatus.SERVICE_UNAVAILABLE,
+            "KEYCLOAK_UNAVAILABLE",
+            "Identity directory is unavailable",
+            Map.of());
       }
-    } catch (ResponseStatusException ex) {
+    } catch (ManagerApiException ex) {
       throw ex;
     } catch (Exception ex) {
       log.warn("Keycloak create user failed: {}", ex.getClass().getSimpleName());
-      throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
+      throw new ManagerApiException(
+          HttpStatus.SERVICE_UNAVAILABLE,
+          "KEYCLOAK_UNAVAILABLE",
+          "Identity directory is unavailable",
+          Map.of());
     }
   }
 
@@ -151,10 +176,15 @@ public class KeycloakUsersClient implements UsersDirectory, AutoCloseable {
         resource.logout();
       }
     } catch (NotFoundException ex) {
-      throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+      throw new ManagerApiException(
+          HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found", Map.of());
     } catch (Exception ex) {
       log.warn("Keycloak update user failed: {}", ex.getClass().getSimpleName());
-      throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
+      throw new ManagerApiException(
+          HttpStatus.SERVICE_UNAVAILABLE,
+          "KEYCLOAK_UNAVAILABLE",
+          "Identity directory is unavailable",
+          Map.of());
     }
   }
 

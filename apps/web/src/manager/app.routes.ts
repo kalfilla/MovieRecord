@@ -63,5 +63,11 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/design-system/design-system').then((m) => m.DesignSystem),
   },
+  {
+    path: 'manager/theme-editor',
+    canActivate: [designSystemGuard],
+    loadComponent: () =>
+      import('./features/theme-editor/theme-editor').then((m) => m.ThemeEditor),
+  },
   { path: '**', redirectTo: 'manager' },
 ];

@@ -16,6 +16,8 @@ media/
 *.pem
 artifacts/
 evidences/
+test-results/
+playwright-report/
 coverage/
 build/
 .gradle/

@@ -49,6 +49,7 @@ public final class AvatarController {
     String subject = identity.requireIdentity(auth).getSubject();
     return ResponseEntity.ok()
         .header("Cache-Control", "private, no-store")
+        .header("X-Content-Type-Options", "nosniff")
         .contentType(MediaType.IMAGE_PNG)
         .body(avatars.imageBytes(subject));
   }

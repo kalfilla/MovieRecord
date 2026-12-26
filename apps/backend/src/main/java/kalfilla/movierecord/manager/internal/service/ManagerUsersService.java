@@ -1,11 +1,12 @@
 package kalfilla.movierecord.manager.internal.service;
 
 import java.util.List;
+import java.util.Map;
+import kalfilla.movierecord.manager.ManagerApiException;
 import kalfilla.movierecord.manager.internal.repository.DirectoryUser;
 import kalfilla.movierecord.manager.internal.repository.UsersDirectory;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
 @RequiredArgsConstructor
 public class ManagerUsersService {
@@ -20,14 +21,19 @@ public class ManagerUsersService {
 
   private static String requireValidId(String id) {
     if (id == null || !id.matches(UUID_PATTERN)) {
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+      throw new ManagerApiException(
+          HttpStatus.BAD_REQUEST,
+          "USER_ID_INVALID",
+          "User id must be a valid UUID",
+          Map.of("id", "Must be a valid UUID"));
     }
     return id;
   }
 
   public UserPage list(int page, int size) {
     if (page < 0 || size < 1 || size > 100 || page > 10_000) {
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+      throw new ManagerApiException(
+          HttpStatus.BAD_REQUEST, "PAGINATION_INVALID", "Invalid pagination parameters", Map.of());
     }
     List<DirectoryUser> all =
         directory.listAllUsers().stream()
@@ -47,9 +53,13 @@ public class ManagerUsersService {
     DirectoryUser user =
         directory
             .findById(userId)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+            .orElseThrow(
+                () ->
+                    new ManagerApiException(
+                        HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found", Map.of()));
     if (user.username() == null || user.username().startsWith(SERVICE_ACCOUNT_PREFIX)) {
-      throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+      throw new ManagerApiException(
+          HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found", Map.of());
     }
     return user;
   }
@@ -63,7 +73,8 @@ public class ManagerUsersService {
         || password == null
         || password.isBlank()
         || password.length() > 256) {
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+      throw new ManagerApiException(
+          HttpStatus.BAD_REQUEST, "USER_INVALID", "Invalid user creation payload", Map.of());
     }
     directory.create(username, name.trim(), password);
   }
@@ -71,16 +82,24 @@ public class ManagerUsersService {
   public void update(String userId, String name, Boolean enabled) {
     requireValidId(userId);
     if (name == null || name.isBlank() || name.length() > 100 || enabled == null) {
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+      throw new ManagerApiException(
+          HttpStatus.BAD_REQUEST, "USER_INVALID", "Invalid user update payload", Map.of());
     }
     DirectoryUser user =
         directory
             .findById(userId)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+            .orElseThrow(
+                () ->
+                    new ManagerApiException(
+                        HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found", Map.of()));
     if (user.username() == null
         || user.username().startsWith(SERVICE_ACCOUNT_PREFIX)
         || directory.isProtectedUser(userId)) {
-      throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+      throw new ManagerApiException(
+          HttpStatus.FORBIDDEN,
+          "USER_PROTECTED",
+          "Protected or service-account users cannot be modified",
+          Map.of());
     }
     directory.update(userId, name.trim(), enabled);
   }

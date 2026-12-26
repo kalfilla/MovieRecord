@@ -1,13 +1,20 @@
-import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ButtonModule } from 'primeng/button';
-import { MessageModule } from 'primeng/message';
-import { SelectModule } from 'primeng/select';
-import { TableModule } from 'primeng/table';
+import { ButtonDirective } from 'primeng/button';
+import { InputText } from 'primeng/inputtext';
+import { Message } from 'primeng/message';
+import { Select } from 'primeng/select';
+import { Table } from 'primeng/table';
+import { Tabs, TabList, Tab, TabPanels, TabPanel } from 'primeng/tabs';
+import { Tag } from 'primeng/tag';
 import { parseApiError } from '../../core/api/api-error';
-import { ManagerApiService } from '../../core/api/manager-api.service';
+import {
+  DiscoveryAgentDto,
+  ManagerApiService,
+  StorageUnitDto,
+} from '../../core/api/manager-api.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import {
   StorageEntry,
@@ -15,8 +22,8 @@ import {
   StorageRoot,
   isStorageReason,
 } from '../../core/models/manager.models';
-import { BreadcrumbsService } from '../../core/navigation/breadcrumbs.service';
-import { BreadcrumbItem } from '../../shared/breadcrumbs/breadcrumbs';
+import { BreadcrumbItem, BreadcrumbsService } from '../../core/navigation/breadcrumbs.service';
+import { NotificationService } from '../../core/navigation/notification.service';
 import { PageHeading } from '../../shared/page-heading/page-heading';
 import {
   storageDeepLinkUrl,
@@ -25,8 +32,19 @@ import {
 } from '../../shared/routing/deep-link';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'mr-storage',
-  imports: [FormsModule, PageHeading, SelectModule, ButtonModule, MessageModule, TableModule],
+  imports: [
+    FormsModule,
+    PageHeading,
+    Tabs, TabList, Tab, TabPanels, TabPanel,
+    Select,
+    InputText,
+    ButtonDirective,
+    Message,
+    Table,
+    Tag,
+  ],
   templateUrl: './storage.html',
   styleUrl: './storage.css',
 })
@@ -35,6 +53,7 @@ export class Storage {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly breadcrumbs = inject(BreadcrumbsService);
+  private readonly notifications = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly i18n = inject(I18nService);
@@ -50,9 +69,31 @@ export class Storage {
   protected readonly selectedRootId = signal<string | null>(null);
   protected readonly storagePath = signal('');
   protected readonly entries = signal<StorageEntry[]>([]);
+  protected readonly units = signal<StorageUnitDto[]>([]);
+  protected readonly agents = signal<DiscoveryAgentDto[]>([]);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   protected readonly pageCopied = signal(false);
+  protected readonly explorerSearch = signal('');
+
+  protected readonly filteredEntries = computed(() => {
+    const query = this.explorerSearch().trim().toLowerCase();
+    if (!query) return this.entries();
+    return this.entries().filter(
+      (e) => e.name.toLowerCase().includes(query) || e.path.toLowerCase().includes(query),
+    );
+  });
+
+  protected readonly onlineUnitsCount = computed(
+    () =>
+      this.units().filter((u) => {
+        const s = u.status.toUpperCase();
+        return s === 'ONLINE' || s === 'UP' || s === 'ACTIVE';
+      }).length,
+  );
+  protected readonly readOnlyUnitsCount = computed(
+    () => this.units().filter((u) => u.accessMode === 'RO').length,
+  );
 
   protected readonly selectedRoot = computed(
     () => this.roots().find((r) => r.id === this.selectedRootId()) ?? null,
@@ -108,11 +149,60 @@ export class Storage {
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       void this.syncStorage(params.get('root'), params.get('path') ?? '');
     });
+    void this.loadUnitsAndAgents();
   }
 
   protected async refresh(): Promise<void> {
     this.loaded.set(false);
-    await this.syncStorage(this.selectedRootId(), this.storagePath());
+    await Promise.all([
+      this.syncStorage(this.selectedRootId(), this.storagePath()),
+      this.loadUnitsAndAgents(),
+    ]);
+  }
+
+  protected async loadUnitsAndAgents(): Promise<void> {
+    try {
+      const [units, agents] = await Promise.all([
+        this.api.getStorageUnits(),
+        this.api.getAgents(),
+      ]);
+      this.units.set(units);
+      this.agents.set(agents);
+    } catch {
+      // Keep Explorer usable even if admin units/agents call fails.
+    }
+  }
+
+  protected async planSafeMove(): Promise<void> {
+    const ro = this.units().find((u) => u.accessMode === 'RO');
+    const rw = this.units().find((u) => u.accessMode === 'RW');
+    if (!ro || !rw) return;
+    try {
+      const res = await this.api.planStorageMove({
+        sourceUnitId: ro.id,
+        targetUnitId: rw.id,
+        sourcePath: '/archive/sample.mkv',
+        targetPath: '/incoming/sample.mkv',
+      });
+      this.notifications.showNotice(
+        this.t().storageMovePlanned.replace('{mode}', res.mode),
+      );
+    } catch (err) {
+      const parsed = parseApiError(err);
+      this.notifications.setError(parsed.detail || this.t().error);
+    }
+  }
+
+  protected async sendHeartbeat(agent: DiscoveryAgentDto): Promise<void> {
+    try {
+      await this.api.sendAgentHeartbeat(agent.id);
+      this.notifications.showNotice(
+        this.t().storageHeartbeatOk.replace('{name}', agent.name),
+      );
+      await this.loadUnitsAndAgents();
+    } catch {
+      this.notifications.setError(this.t().error);
+    }
   }
 
   protected async selectRoot(rootId: string | null): Promise<void> {

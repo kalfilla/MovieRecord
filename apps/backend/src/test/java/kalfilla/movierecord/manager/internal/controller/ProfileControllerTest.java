@@ -8,7 +8,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.nimbusds.jwt.JWTClaimsSet;
+import java.util.Map;
 import kalfilla.movierecord.manager.internal.service.AvatarService;
+import kalfilla.movierecord.manager.ManagerApiException;
 import kalfilla.movierecord.manager.internal.service.ManagerIdentity;
 import kalfilla.movierecord.manager.internal.service.UserPreferences;
 import kalfilla.movierecord.manager.internal.service.UserPreferencesService;
@@ -17,7 +19,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.server.ResponseStatusException;
 
 class ProfileControllerTest {
   private static final String AUTH = "Bearer synthetic-token";
@@ -66,7 +67,12 @@ class ProfileControllerTest {
   @Test
   void returnsProblemDetailWhenUnauthorized() throws Exception {
     when(identity.requireIdentity(null))
-        .thenThrow(new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+        .thenThrow(
+            new ManagerApiException(
+                HttpStatus.UNAUTHORIZED,
+                "UNAUTHORIZED",
+                "Missing or invalid bearer token",
+                Map.of()));
 
     mockMvc
         .perform(get("/api/v1/manager/me"))

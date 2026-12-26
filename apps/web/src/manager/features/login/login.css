@@ -1,3 +1,106 @@
-:host {
-  display: block;
+.mr-login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 20% 10%, var(--mr-accent-soft, rgb(0 229 255 / 12%)), transparent 46%),
+    radial-gradient(ellipse at 85% 90%, var(--mr-warn-soft, rgb(255 170 43 / 8%)), transparent 45%),
+    var(--mr-bg);
+  color: var(--mr-text);
+  padding: 2rem 1rem;
+}
+
+.mr-login-shell {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.mr-login-brand {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.5rem;
+}
+
+.mr-login-logo {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+}
+
+.mr-login-kicker {
+  font-family: var(--mr-font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mr-accent);
+  white-space: nowrap;
+}
+
+.mr-login-card {
+  width: 100%;
+  background: var(--mr-surface);
+  border: 1px solid var(--mr-border-strong);
+  border-top: 3px solid var(--mr-accent);
+  border-radius: var(--mr-radius-lg, 12px);
+  box-shadow: var(--mr-shadow-elevated, 0 24px 60px rgb(0 0 0 / 45%));
+  padding: 1.75rem 2rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.mr-login-card-header {
+  border-bottom: 1px solid var(--mr-border);
+  padding-bottom: 1rem;
+}
+
+.mr-login-title {
+  margin: 0;
+  font-size: 1.9rem;
+  line-height: 1.15;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--mr-text);
+}
+
+.mr-login-subtitle {
+  margin: 0.45rem 0 0;
+  font-size: var(--mr-font-sm);
+  color: var(--mr-text-muted);
+}
+
+.mr-login-prefs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.mr-login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.mr-login-label {
+  color: var(--mr-text-muted);
+  font-family: var(--mr-font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mr-login-submit {
+  font-family: var(--mr-font-mono);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding-block: 0.75rem;
 }

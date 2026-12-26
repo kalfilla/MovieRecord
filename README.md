@@ -37,7 +37,7 @@ pnpm install --frozen-lockfile
 pnpm run format:check
 bash scripts/java-format.sh check
 python3 scripts/check-agents.py
-node --test examples/*.test.mjs
+pnpm test
 cd apps/backend && mvn test
 ```
 

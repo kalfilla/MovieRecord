@@ -1,0 +1,182 @@
+/* MovieRecord — Theme-Specific Structural Shell Layouts
+ * Ported directly from prototypes/layout/shell.css (office-daylight, nordic-paper, swiss-grid, slate-dusk).
+ * Consumes --mr-* tokens from movierecord-tokens.css exclusively.
+ */
+
+/* ---------- Office Daylight (Workspace) ---------- */
+:root[data-theme='office-daylight'] .mr-shell-header {
+  background: #ffffff;
+  border-bottom-color: var(--mr-border);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 5%);
+}
+
+:root[data-theme='office-daylight'] .mr-shell-brand__title {
+  font-family: var(--mr-font-sans, system-ui, sans-serif);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  text-transform: none;
+}
+
+:root[data-theme='office-daylight'] .mr-nav-item {
+  font-family: var(--mr-font-sans, system-ui, sans-serif);
+}
+
+:root[data-theme='office-daylight'] .mr-nav-item.is-active {
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 600;
+  border-left: 3px solid #2563eb;
+  border-radius: 8px;
+}
+
+/* ---------- Nordic Paper (Floating Rounded Card Sidebar) ---------- */
+:root[data-theme='nordic-paper'] .mr-shell-header {
+  background: var(--mr-header-bg);
+  border-bottom: 1px solid var(--mr-border);
+  box-shadow: none;
+}
+
+:root[data-theme='nordic-paper'] .mr-shell-brand__title {
+  font-family: var(--mr-font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+:root[data-theme='nordic-paper'] .mr-nav-item.is-active {
+  background: var(--mr-state-selected);
+  color: var(--mr-accent);
+  font-weight: 600;
+  border-left: 3px solid var(--mr-accent);
+  border-radius: var(--mr-radius-sm);
+}
+
+@media (min-width: 768px) {
+  :root[data-theme='nordic-paper'] .mr-workspace {
+    padding: var(--mr-space-4, 1rem);
+    gap: var(--mr-space-4, 1rem);
+  }
+  :root[data-theme='nordic-paper'] .mr-sidebar {
+    top: calc(var(--mr-header-h, 88px) + var(--mr-space-4, 1rem));
+    height: calc(100dvh - var(--mr-header-h, 88px) - 2rem);
+    border: 1px solid var(--mr-border);
+    border-radius: var(--mr-radius-lg, 12px);
+    box-shadow: 0 2px 10px rgb(35 33 30 / 6%);
+  }
+  :root[data-theme='nordic-paper'] .mr-main {
+    max-width: 1320px;
+    width: 100%;
+    margin-inline: auto;
+  }
+}
+
+/* ---------- Swiss Grid (Right-Docked Sidebar & 0px Architectural Radii) ---------- */
+:root[data-theme='swiss-grid'] .mr-shell-header {
+  background: var(--mr-header-bg);
+  border-bottom: 2px solid var(--mr-text);
+  box-shadow: none;
+}
+
+:root[data-theme='swiss-grid'] .mr-shell-brand__title {
+  font-family: var(--mr-font-display);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  text-transform: none;
+}
+
+:root[data-theme='swiss-grid'] .mr-nav-item,
+:root[data-theme='swiss-grid'] .p-card,
+:root[data-theme='swiss-grid'] .p-button,
+:root[data-theme='swiss-grid'] .p-inputtext,
+:root[data-theme='swiss-grid'] .p-select {
+  border-radius: 0 !important;
+}
+
+:root[data-theme='swiss-grid'] .mr-nav-item.is-active {
+  background: var(--mr-accent);
+  color: var(--mr-on-accent);
+  font-weight: 600;
+  border-radius: 0;
+}
+
+:root[data-theme='swiss-grid'] .mr-shell-footer {
+  justify-content: flex-start;
+  border-top: 2px solid var(--mr-text);
+}
+
+@media (min-width: 768px) {
+  :root[data-theme='swiss-grid'] .mr-main {
+    order: 1;
+  }
+  :root[data-theme='swiss-grid'] .mr-sidebar {
+    order: 2;
+    border-right: 0;
+    border-left: 2px solid var(--mr-border-strong);
+  }
+}
+
+/* ---------- Slate Dusk (Horizontal Top Navigation Ribbon) ---------- */
+:root[data-theme='slate-dusk'] .mr-shell-header {
+  background: var(--mr-header-bg);
+  border-bottom: 1px solid var(--mr-border);
+  box-shadow: none;
+}
+
+:root[data-theme='slate-dusk'] .mr-nav-item {
+  border-radius: 9999px;
+}
+
+:root[data-theme='slate-dusk'] .mr-nav-item.is-active {
+  background: var(--mr-state-selected);
+  color: var(--mr-accent);
+  font-weight: 600;
+  border-radius: 9999px;
+}
+
+@media (min-width: 768px) {
+  :root[data-theme='slate-dusk'] .mr-workspace {
+    flex-direction: column;
+  }
+  :root[data-theme='slate-dusk'] .mr-sidebar,
+  :root[data-theme='slate-dusk'] .mr-sidebar.is-collapsed {
+    position: sticky;
+    top: var(--mr-header-h, 88px);
+    height: auto;
+    width: 100%;
+    border-right: 0;
+    border-bottom: 1px solid var(--mr-border);
+    flex-direction: row;
+    align-items: center;
+    padding-inline: 1rem;
+    z-index: 30;
+  }
+  :root[data-theme='slate-dusk'] .mr-sidebar__scroll {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.375rem 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  :root[data-theme='slate-dusk'] .mr-nav-group {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.25rem;
+    flex: none;
+    border-top: 0 !important;
+    padding-top: 0 !important;
+  }
+  :root[data-theme='slate-dusk'] .mr-nav-group + .mr-nav-group {
+    border-left: 1px solid var(--mr-border);
+    padding-left: 0.75rem;
+  }
+  :root[data-theme='slate-dusk'] .mr-sidebar__toggle {
+    display: none;
+  }
+  :root[data-theme='slate-dusk'] .mr-main {
+    max-width: 1400px;
+    width: 100%;
+    margin-inline: auto;
+  }
+}

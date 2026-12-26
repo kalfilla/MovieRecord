@@ -10,7 +10,7 @@ Use Spring Data `Pageable` and `Page<T>` with `org.springframework.data.web.Page
 
 Follow these rules strictly on every backend change (see [docs/engineering.md](../../docs/engineering.md)):
 
-1. **Package-by-feature root modules**: Place cohesive domain modules directly under `kalfilla.movierecord` (currently `features`, `storage`, `manager`, `tv`; planned `catalog`, `jobs`, `runner`). Never create global technical root packages (`controllers`, `services`, `repositories`, `models`).
+1. **Package-by-feature root modules**: Place cohesive domain modules directly under `kalfilla.movierecord` (currently `features`, `storage`, `manager`; planned `catalog`, `jobs`, `runner`). Never create global technical root packages (`controllers`, `services`, `repositories`, `models`).
 2. **Module root = public API only**: Put only `package-info.java` (`@ApplicationModule`), explicit module configuration (`*Module.java`), public service interfaces, contract DTOs, and domain event `record`s (or explicit `@NamedInterface` subpackages) at the module root.
 3. **Standard 3-layer `internal/` package structure**: Place all implementations inside `internal/` with package-private visibility whenever possible:
    - `internal/controller/`: thin `@RestController`s and HTTP Request/Response `record` DTOs.

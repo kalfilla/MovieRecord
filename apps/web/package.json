@@ -5,7 +5,10 @@
   "scripts": {
     "start": "ng serve manager",
     "dev": "ng serve manager",
-    "build": "ng build manager"
+    "build": "ng build manager",
+    "typecheck": "tsc -p tsconfig.app.json --noEmit",
+    "test": "node scripts/run-unit-tests.mjs",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@angular/cdk": "22.3.4",

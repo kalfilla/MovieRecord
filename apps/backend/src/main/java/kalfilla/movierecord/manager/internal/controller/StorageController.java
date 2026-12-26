@@ -12,13 +12,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/v1/manager/storage")
+@RequestMapping("/api/v1/manager/storage/roots")
 @RequiredArgsConstructor
 public final class StorageController {
   private final ManagerIdentity identity;
   private final StorageCatalog catalog;
 
-  @GetMapping("/roots")
+  @GetMapping
   public StorageRootsResponse roots(
       @RequestHeader(value = "Authorization", required = false) String auth) {
     identity.requireCatalogAdmin(auth);
@@ -26,7 +26,7 @@ public final class StorageController {
     return new StorageRootsResponse(result.available(), result.roots(), result.reason());
   }
 
-  @GetMapping("/roots/{id}/entries")
+  @GetMapping("/{id}/entries")
   public StorageEntriesResponse entries(
       @RequestHeader(value = "Authorization", required = false) String auth,
       @PathVariable String id,

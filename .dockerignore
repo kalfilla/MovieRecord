@@ -9,12 +9,5 @@
 !apps/web/src/**
 !apps/web/package.json
 !apps/web/tsconfig.json
-!apps/web/build.mjs
-!apps/backend/
-!package.json
-!pnpm-workspace.yaml
-!pnpm-lock.yamlsrc/**
-!apps/backend/
-!package.json
-!pnpm-workspace.yaml
-!pnpm-lock.yamlpom.xml
+!apps/backend/src/**
+!apps/backend/pom.xml

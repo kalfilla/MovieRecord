@@ -3,11 +3,15 @@ import { inject } from '@angular/core';
 import { from, switchMap } from 'rxjs';
 import { AuthTokenService } from './auth-token.service';
 
+export function shouldAttachBearerToken(url: string): boolean {
+  return (
+    (url === '/api/v1/manager' || url.startsWith('/api/v1/manager/')) &&
+    !url.startsWith('/api/v1/manager/config')
+  );
+}
+
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  if (
-    !(req.url === '/api/v1/manager' || req.url.startsWith('/api/v1/manager/')) ||
-    req.url.startsWith('/api/v1/manager/config')
-  ) {
+  if (!shouldAttachBearerToken(req.url)) {
     return next(req);
   }
 

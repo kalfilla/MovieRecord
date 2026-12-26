@@ -27,7 +27,7 @@ This document combines MovieRecord's formatting rules, Lombok conventions, and t
 | Repository                                           | UTF-8, LF, final newline, no trailing spaces except Markdown breaks                               | `.editorconfig`, `.gitattributes`                                |
 
 - Do not enable a second Java formatter (such as Spring JavaFormat) on save in VS Code.
-- **Lombok** is configured and verified in `apps/backend/pom.xml` (`provided`, managed by Spring Boot `4.2.0` parent) with `maven-compiler-plugin` `annotationProcessorPaths` on JDK 25. Use `@RequiredArgsConstructor` and `@Slf4j` where they reduce boilerplate clearly; keep Java `record`s for immutable boundary data and constructor injection for dependencies.
+- **Lombok** is configured and verified in `apps/backend/pom.xml` (`provided`, managed by Spring Boot `4.2.1` parent) with `maven-compiler-plugin` `annotationProcessorPaths` on JDK 25. Use `@RequiredArgsConstructor` and `@Slf4j` where they reduce boilerplate clearly; keep Java `record`s for immutable boundary data and constructor injection for dependencies.
 - **Persistence:** MovieRecord uses `spring-boot-starter-jdbc`, PostgreSQL, and Flyway SQL migrations (not JPA). Apply the same encapsulation and immutability rules to JDBC repositories and row records.
 - **Error handling direction:** Incrementally migrate endpoints from raw `ResponseStatusException` toward centralized `@RestControllerAdvice` returning RFC 7807/9457 `ProblemDetail` payloads with stable error codes. Never leak stack traces, secrets, or absolute paths.
 
@@ -35,7 +35,7 @@ This document combines MovieRecord's formatting rules, Lombok conventions, and t
 
 ## Spring Modulith architecture and 3-layer package standard
 
-MovieRecord runs **Spring Boot 4.2.0** with **Spring Modulith 2.2.0** (`spring-modulith-bom`) on **JDK 25**. Because `MovieRecordApplication` uses explicit `@Import` registration (rather than blind component scanning), it is annotated with `@Modulithic`.
+MovieRecord runs **Spring Boot 4.2.1** with **Spring Modulith 2.2.0** (`spring-modulith-bom`) on **JDK 25**. Because `MovieRecordApplication` uses explicit `@Import` registration (rather than blind component scanning), it is annotated with `@Modulithic`.
 
 > [!IMPORTANT]
 > **Spring Modulith enforcement:** Every backend change must preserve direct feature modules under `kalfilla.movierecord`, public contracts/events at each module root, 3-layer `internal/{controller,service,repository,config}` encapsulation, downward dependencies (`controller → service → repository`), and a passing `ModulithArchitectureTest`.
@@ -66,12 +66,10 @@ flowchart LR
   features["features\n(Type.OPEN)"]
   storage["storage\n(reusable by API & future runner)"]
   manager["manager\n(Manager API)"]
-  tv["tv\n(Android TV prototype)"]
 
   storage --> features
   manager --> features
   manager --> storage
-  tv --> features
 ```
 
 ### Current backend layout (`apps/backend/src/main/java/kalfilla/movierecord/`)
@@ -102,15 +100,8 @@ kalfilla/movierecord/
 │       │               StorageController,StorageEntriesResponse,StorageRootsResponse,
 │       │               UsersController,CreateUserRequest,UpdateUserRequest,
 │       │               UserResponse,UsersResponse,PageInfo}.java
-│       ├── service/{AvatarService,ManagerIdentity,ManagerUsersService}.java
-│       └── repository/{AvatarRepository,DirectoryUser,UsersDirectory,KeycloakUsersClient}.java
-└── tv/                                  # @ApplicationModule(allowedDependencies = {"features"})
-    ├── package-info.java
-    ├── TvModule.java
-    └── internal/
-        ├── controller/TelevisionsController.java
-        ├── service/{TvIdentityService,TvPairingService}.java
-        └── repository/TvRepository.java
+│       ├── service/{AvatarService,ManagerIdentity,ManagerUsersService,SystemHealthService}.java
+│       └── repository/{AvatarRepository,DirectoryUser,UsersDirectory,KeycloakUsersClient,ManagerDomainRepository,SystemHealthProbeRepository}.java
 ```
 
 ### Planned future modules

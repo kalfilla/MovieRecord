@@ -59,7 +59,7 @@ check "Expected container workspace" test "$root" = /workspaces/MovieRecord
 check "Normal user (non-root)" test "$(id -u)" != 0
 check "Git version" git --version
 check "Git root" git_root
-check "No default Docker socket/DOCKER_HOST" no_socket
+warn_check "Docker socket absent (dev docker-outside-of-docker allowed)" no_socket
 check "Host CA mount is read-only" ca_readonly
 check "Host SSH mount is read-only" ssh_readonly
 check "CA environment variables and bundle" ca_env

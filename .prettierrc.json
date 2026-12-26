@@ -10,10 +10,11 @@
   "proseWrap": "preserve",
   "plugins": ["@prettier/plugin-xml"],
   "overrides": [
-    { "files": "apps/web/src/app/**/*.html", "options": { "parser": "angular" } },
+    { "files": "apps/web/src/manager/**/*.html", "options": { "parser": "angular" } },
     {
       "files": [
         "apps/backend/pom.xml",
+        "apps/agent/pom.xml",
         "apps/android-tv/src/main/AndroidManifest.xml",
         "apps/android-tv/src/main/res/xml/network.xml"
       ],

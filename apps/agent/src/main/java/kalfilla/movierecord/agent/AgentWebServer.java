@@ -1,7 +1,10 @@
 package kalfilla.movierecord.agent;
 
 import io.javalin.Javalin;
+import java.net.URI;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 /** Loopback-only Javalin 6 web UI and local JSON control API (127.0.0.1:4820). */
 public final class AgentWebServer {
@@ -13,10 +16,20 @@ public final class AgentWebServer {
   }
 
   public int start(int port) {
+    Set<String> allowedOrigins = computeAllowedOrigins(core.status().serverUrl());
     this.app =
         Javalin.create()
             .get("/", ctx -> ctx.html(buildStarfieldHtml()))
-            .get("/api/status", ctx -> ctx.json(core.status()))
+            .get(
+                "/api/status",
+                ctx -> {
+                  String origin = ctx.header("Origin");
+                  if (origin != null && allowedOrigins.contains(origin)) {
+                    ctx.header("Access-Control-Allow-Origin", origin);
+                    ctx.header("Vary", "Origin");
+                  }
+                  ctx.json(core.status());
+                })
             .post(
                 "/api/heartbeat",
                 ctx -> {
@@ -84,6 +97,29 @@ public final class AgentWebServer {
             roots,
             escapeHtml(s.serverUrl()),
             escapeHtml(s.lastHeartbeat()));
+  }
+
+  private static Set<String> computeAllowedOrigins(String serverUrl) {
+    Set<String> origins = new HashSet<>();
+    if (serverUrl != null && !serverUrl.isBlank()) {
+      try {
+        URI uri = URI.create(serverUrl.trim());
+        if (uri.getScheme() != null && uri.getHost() != null) {
+          int port = uri.getPort();
+          String origin =
+              uri.getScheme() + "://" + uri.getHost() + (port > 0 ? ":" + port : "");
+          origins.add(origin);
+          if ("localhost".equalsIgnoreCase(uri.getHost())
+              || "127.0.0.1".equals(uri.getHost())) {
+            origins.add("http://localhost:4200");
+            origins.add("http://127.0.0.1:4200");
+          }
+        }
+      } catch (IllegalArgumentException ignored) {
+        // Ignore malformed configured serverUrl
+      }
+    }
+    return Set.copyOf(origins);
   }
 
   private static String escapeHtml(String value) {

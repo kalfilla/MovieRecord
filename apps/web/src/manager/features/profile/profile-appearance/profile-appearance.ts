@@ -1,8 +1,8 @@
-import { Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ButtonModule } from 'primeng/button';
-import { SelectModule } from 'primeng/select';
-import { ToggleSwitchModule } from 'primeng/toggleswitch';
+import { ButtonDirective } from 'primeng/button';
+import { Select } from 'primeng/select';
+import { ToggleSwitch } from 'primeng/toggleswitch';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import {
   BUILTIN_DENSITIES,
@@ -18,8 +18,9 @@ import { NotificationService } from '../../../core/navigation/notification.servi
 import { PreferencesService } from '../../../core/preferences/preferences.service';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'mr-profile-appearance',
-  imports: [FormsModule, ButtonModule, SelectModule, ToggleSwitchModule],
+  imports: [FormsModule, ButtonDirective, Select, ToggleSwitch],
   templateUrl: './profile-appearance.html',
   styleUrl: './profile-appearance.css',
 })

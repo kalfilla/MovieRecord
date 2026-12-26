@@ -19,7 +19,7 @@ if ! verify "$jar" 2>/dev/null; then
   verify "$tmp" || { echo "Formatter checksum mismatch" >&2; exit 1; }
   mv "$tmp" "$jar"
 fi
-mapfile -d '' files < <(find apps/backend/src -type f -name '*.java' ! -path '*/generated/*' -print0)
+mapfile -d '' files < <(find apps/backend/src apps/agent/src -type f -name '*.java' ! -path '*/generated/*' -print0)
 (("${#files[@]}")) || exit 0
 if grep -nE '^[[:space:]]*import .*\.\*;' "${files[@]}"; then
   echo 'Expand wildcard imports first.' >&2

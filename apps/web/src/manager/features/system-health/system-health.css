@@ -1,1 +1,3 @@
-:host { display: block; }
+.mr-svc-card {
+  cursor: pointer;
+}

@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   OnInit,
@@ -10,10 +11,10 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ButtonModule } from 'primeng/button';
-import { PopoverModule } from 'primeng/popover';
-import { SelectModule } from 'primeng/select';
-import { TagModule } from 'primeng/tag';
+import { Popover } from 'primeng/popover';
+import { Select } from 'primeng/select';
+import { Tag } from 'primeng/tag';
+import { LocalAgentStatusService } from '../../core/agent/local-agent-status.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import {
@@ -21,6 +22,7 @@ import {
   BUILTIN_LOCALES,
   BUILTIN_THEMES,
   DensityPreference,
+  HeaderSizePreference,
   Locale,
   ThemePreference,
 } from '../../core/models/manager.models';
@@ -28,8 +30,9 @@ import { PreferencesService } from '../../core/preferences/preferences.service';
 import { BrandLogo } from '../../shared/brand-logo/brand-logo';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'mr-header',
-  imports: [FormsModule, PopoverModule, ButtonModule, SelectModule, TagModule, BrandLogo],
+  imports: [FormsModule, Popover, Select, Tag, BrandLogo],
   templateUrl: './header.html',
   styleUrl: './header.css',
 })
@@ -40,6 +43,7 @@ export class Header implements OnInit {
   protected readonly auth = inject(AuthService);
   protected readonly i18n = inject(I18nService);
   protected readonly preferences = inject(PreferencesService);
+  protected readonly localAgent = inject(LocalAgentStatusService);
 
   readonly mobileMenuOpen = input(false);
   readonly mobileMenuToggle = output<void>();
@@ -48,13 +52,13 @@ export class Header implements OnInit {
 
   protected readonly t = this.i18n.t;
   protected readonly densities = BUILTIN_DENSITIES;
-  protected readonly themeOptions = BUILTIN_THEMES.map((value) => ({
-    value,
-    label: value
-      .split('-')
-      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-      .join(' '),
-  }));
+  protected readonly themeOptions = computed(() => {
+    const names = this.t().themeNames;
+    return BUILTIN_THEMES.map((value) => ({
+      value,
+      label: names[value] ?? value,
+    }));
+  });
   protected readonly languageOptions: { value: Locale; label: string }[] = [
     { value: BUILTIN_LOCALES[0], label: 'EN' },
     { value: BUILTIN_LOCALES[1], label: 'ES' },
@@ -69,6 +73,11 @@ export class Header implements OnInit {
   );
 
   ngOnInit(): void {
+    if (this.auth.isAdmin()) {
+      this.localAgent.startPolling(15000);
+      this.destroyRef.onDestroy(() => this.localAgent.stopPolling());
+    }
+
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
@@ -98,6 +107,10 @@ export class Header implements OnInit {
     void this.router.navigateByUrl('/manager/profile');
   }
 
+  protected goStorage(): void {
+    void this.router.navigateByUrl('/manager/storage');
+  }
+
   protected goDesignSystem(): void {
     void this.router.navigateByUrl('/manager/design-system');
   }
@@ -108,6 +121,14 @@ export class Header implements OnInit {
 
   protected setDensity(density: DensityPreference): void {
     void this.preferences.update({ density });
+  }
+
+  protected setHeaderSize(headerSize: HeaderSizePreference): void {
+    void this.preferences.update({ headerSize });
+  }
+
+  protected toggleScrollShrink(): void {
+    void this.preferences.update({ headerScrollShrink: !this.preferences.headerScrollShrink() });
   }
 
   protected setLanguage(language: Locale): void {

@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.JsonNode;
 
 @RestController
-@RequestMapping("/api/v1/manager")
+@RequestMapping("/api/v1/manager/me/preferences")
 @RequiredArgsConstructor
 public final class PreferencesController {
   private final ManagerIdentity identity;
@@ -38,7 +38,7 @@ public final class PreferencesController {
           @Content(
               mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
               schema = @Schema(implementation = ProblemDetail.class)))
-  @GetMapping("/me/preferences")
+  @GetMapping
   public PreferencesResponse get(
       @RequestHeader(value = "Authorization", required = false) String auth) {
     String subject = identity.requireIdentity(auth).getSubject();
@@ -69,7 +69,7 @@ public final class PreferencesController {
           @Content(
               mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
               schema = @Schema(implementation = ProblemDetail.class)))
-  @PutMapping("/me/preferences")
+  @PutMapping
   public PreferencesResponse update(
       @RequestHeader(value = "Authorization", required = false) String auth,
       @RequestBody(required = false) JsonNode body) {

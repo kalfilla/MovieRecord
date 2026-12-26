@@ -61,29 +61,17 @@ services:
         read_only: true
         bind:
           create_host_path: false
-      # - type: bind
-      #   source: ../prototypes
-      #   target: /usr/share/nginx/html/prototypes
-      #   read_only: true
-      #   bind:
-      #     create_host_path: false
-      # - type: bind
-      #   source: ../brand
-      #   target: /usr/share/nginx/html/brand
-      #   read_only: true
-      #   bind:
-      #     create_host_path: false
       - type: bind
         source: ../
-        target: /usr/share/nginx/html/movierecord
+        target: /usr/share/nginx/html/
         read_only: true
         bind:
           create_host_path: false
-    depends_on:
-      keycloak:
-        condition: service_started
-      movierecord:
-        condition: service_started
+    # depends_on:
+    #   keycloak:
+    #     condition: service_started
+    #   movierecord:
+    #     condition: service_started
 
   movierecord:
     build:
@@ -138,24 +126,6 @@ services:
         read_only: true
         bind:
           create_host_path: false
-
-  server:
-    build: ..
-    profiles: [tv]
-    ports:
-      - '4173:8080'
-    depends_on:
-      db:
-        condition: service_healthy
-    environment:
-      MR_PUBLIC_URL: ${MR_PUBLIC_URL:-https://localhost:4173}
-      OIDC_ISSUER: ${OIDC_ISSUER:-http://localhost:4200/auth/realms/movierecord-dev}
-      OIDC_JWKS: ${OIDC_JWKS:-http://localhost:4200/auth/realms/movierecord-dev/protocol/openid-connect/certs}
-      OIDC_AUDIENCE: ${OIDC_AUDIENCE:-movierecord}
-      OIDC_CLIENT: ${OIDC_CLIENT:-movierecord}
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/movierecord
-      SPRING_DATASOURCE_USERNAME: movierecord
-      SPRING_DATASOURCE_PASSWORD: movierecord
 
 volumes:
   pgdata:

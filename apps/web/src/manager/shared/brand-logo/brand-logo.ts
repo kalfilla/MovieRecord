@@ -1,16 +1,4 @@
-import {
-  AfterViewInit,
-  Component,
-  DestroyRef,
-  ElementRef,
-  effect,
-  inject,
-  input,
-  output,
-  signal,
-  viewChild,
-  ViewEncapsulation,
-} from '@angular/core';
+import { ChangeDetectionStrategy, AfterViewInit, Component, DestroyRef, ElementRef, effect, inject, input, output, signal, viewChild, ViewEncapsulation } from '@angular/core';
 import {
   GLITCH_CHARS,
   GLITCH_TIMINGS,
@@ -29,6 +17,7 @@ import {
 } from './brand-logo.effects';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'mr-brand-logo',
   templateUrl: './brand-logo.html',
   styleUrl: './brand-logo.scss',

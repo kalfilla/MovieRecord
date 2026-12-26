@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import kalfilla.movierecord.storage.StorageApiException;
 import kalfilla.movierecord.storage.StorageEntry;
 import kalfilla.movierecord.storage.StorageRoot;
 import kalfilla.movierecord.storage.internal.repository.MockStorageRepository;
@@ -16,7 +17,6 @@ import kalfilla.movierecord.storage.internal.repository.MockStorageSnapshot;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.ObjectMapper;
 
 class StorageCatalogServiceTest {
@@ -40,7 +40,8 @@ class StorageCatalogServiceTest {
     assertNull(roots.reason());
     assertEquals(2, roots.roots().size());
     assertEquals(
-        List.of("Source 1", "Source 2"), roots.roots().stream().map(StorageRoot::label).toList());
+        List.of("Source 1", "Source 2"),
+        roots.roots().stream().map(root -> root.label()).toList());
     // Ordered by normalized root key: "//nonexistent-host/share" sorts before "Z:".
     var uncRoot = roots.roots().get(0);
     var windowsRoot = roots.roots().get(1);
@@ -65,7 +66,8 @@ class StorageCatalogServiceTest {
     var movies = first.roots().get(1);
     assertEquals(MockStorageSnapshot.sha256Hex("E:"), movies.id());
     var entries = serviceFrom(fixture).entries(movies.id(), "Movies");
-    assertEquals(List.of("One.mkv", "Two.mkv"), entries.stream().map(StorageEntry::name).toList());
+    assertEquals(
+        List.of("One.mkv", "Two.mkv"), entries.stream().map(entry -> entry.name()).toList());
   }
 
   @Test
@@ -145,24 +147,47 @@ class StorageCatalogServiceTest {
     for (String badPath :
         List.of("../elsewhere", "/Films", "Films/", "Films\\Demo.mkv", "Films/./Demo.mkv")) {
       var error =
-          assertThrows(ResponseStatusException.class, () -> service.entries(root.id(), badPath));
-      assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+          assertThrows(StorageApiException.class, () -> service.entries(root.id(), badPath));
+      assertEquals(HttpStatus.BAD_REQUEST, error.status());
+      assertEquals("STORAGE_INVALID_PATH", error.code());
     }
-    assertEquals(
-        HttpStatus.NOT_FOUND,
-        assertThrows(ResponseStatusException.class, () -> service.entries("missing", ""))
-            .getStatusCode());
-    assertEquals(
-        HttpStatus.NOT_FOUND,
-        assertThrows(
-                ResponseStatusException.class, () -> service.entries(root.id(), "NoSuchFolder"))
-            .getStatusCode());
+    var missingRoot = assertThrows(StorageApiException.class, () -> service.entries("missing", ""));
+    assertEquals(HttpStatus.NOT_FOUND, missingRoot.status());
+    assertEquals("STORAGE_ROOT_NOT_FOUND", missingRoot.code());
+    var missingDir =
+        assertThrows(StorageApiException.class, () -> service.entries(root.id(), "NoSuchFolder"));
+    assertEquals(HttpStatus.NOT_FOUND, missingDir.status());
+    assertEquals("STORAGE_PATH_NOT_FOUND", missingDir.code());
+  }
+
+  @Test
+  void browsesSchemaV2ObjectsWithFilesArray() throws Exception {
+    var service =
+        serviceFrom(
+            """
+            {
+              "schemaVersion": 2,
+              "files": [
+                {"path": "Z:\\\\Films\\\\Demo.mkv", "sizeBytes": 1024},
+                {"path": "\\\\\\\\nas\\\\share\\\\Series\\\\Ep1.mkv"}
+              ]
+            }
+            """);
+    var roots = service.roots();
+    assertTrue(roots.available());
+    assertNull(roots.reason());
+    assertEquals(2, roots.roots().size());
+    var uncRoot = roots.roots().get(0);
+    var windowsRoot = roots.roots().get(1);
+    assertEquals("Series", service.entries(uncRoot.id(), "").getFirst().name());
+    assertEquals("Demo.mkv", service.entries(windowsRoot.id(), "Films").getFirst().name());
   }
 
   @Test
   void returnsServiceUnavailableWhenEntriesRequestedWhileDisabled() {
     var service = new StorageCatalogService(new MockStorageRepository(json, ""));
-    var error = assertThrows(ResponseStatusException.class, () -> service.entries("any", ""));
-    assertEquals(HttpStatus.SERVICE_UNAVAILABLE, error.getStatusCode());
+    var error = assertThrows(StorageApiException.class, () -> service.entries("any", ""));
+    assertEquals(HttpStatus.SERVICE_UNAVAILABLE, error.status());
+    assertEquals("STORAGE_UNAVAILABLE", error.code());
   }
 }

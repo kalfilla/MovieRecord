@@ -63,32 +63,35 @@
   <ng-template #footer>
     <div class="flex flex-wrap justify-end gap-2">
       @if (mode() === 'view' && user(); as u) {
-        <p-button
-          [label]="u.enabled ? t().deactivate : t().activate"
+        <button
+          type="button"
+          pButton
           [severity]="u.enabled ? 'warn' : 'success'"
           [outlined]="true"
           [disabled]="busy()"
-          (onClick)="toggleEnabledRequested.emit()"
-        />
-        <p-button
-          [label]="t().edit"
-          icon="pi pi-pencil"
-          (onClick)="editRequested.emit()"
-        />
+          (click)="toggleEnabledRequested.emit()"
+        >
+          <span>{{ u.enabled ? t().deactivate : t().activate }}</span>
+        </button>
+        <button type="button" pButton (click)="editRequested.emit()">
+          <i class="pi pi-pencil" aria-hidden="true"></i>
+          <span>{{ t().edit }}</span>
+        </button>
       } @else {
-        <p-button
-          [label]="t().cancel"
+        <button
+          type="button"
+          pButton
           severity="secondary"
           [text]="true"
           [disabled]="busy()"
-          (onClick)="closed.emit()"
-        />
-        <p-button
-          [label]="t().save"
-          icon="pi pi-check"
-          [loading]="busy()"
-          (onClick)="submit()"
-        />
+          (click)="closed.emit()"
+        >
+          <span>{{ t().cancel }}</span>
+        </button>
+        <button type="button" pButton [disabled]="busy()" (click)="submit()">
+          <i [class]="busy() ? 'pi pi-spin pi-spinner' : 'pi pi-check'" aria-hidden="true"></i>
+          <span>{{ t().save }}</span>
+        </button>
       }
     </div>
   </ng-template>

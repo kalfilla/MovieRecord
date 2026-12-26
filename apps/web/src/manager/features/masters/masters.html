@@ -1,44 +1,100 @@
-<mr-page-heading
-  title="Master Data"
-  subtitle="Canonical content types, game platforms/consoles, and sidecar extensions."
-/>
+<mr-page-heading [title]="t().mastersTitle" [subtitle]="t().mastersSubtitle" />
 
-<p-tabs value="types">
-  <p-tablist>
-    <p-tab value="types">Content Types</p-tab>
-    <p-tab value="platforms">Consoles / Platforms</p-tab>
-    <p-tab value="sidecars">Sidecar Extensions</p-tab>
-  </p-tablist>
-  <p-tabpanels>
-    <p-tabpanel value="types">
-      <div class="pt-4">
-        <p-table [value]="contentTypes()" rowHover>
-          <ng-template #header><tr><th>Code</th><th>Label</th></tr></ng-template>
-          <ng-template #body let-row>
-            <tr><td class="mr-literal text-xs"><p-tag [value]="row.code" severity="info" /></td><td>{{ row.label }}</td></tr>
-          </ng-template>
-        </p-table>
-      </div>
-    </p-tabpanel>
-    <p-tabpanel value="platforms">
-      <div class="pt-4">
-        <p-table [value]="platforms()" rowHover>
-          <ng-template #header><tr><th>Code</th><th>Label</th></tr></ng-template>
-          <ng-template #body let-row>
-            <tr><td class="mr-literal text-xs"><p-tag [value]="row.code" severity="warn" /></td><td>{{ row.label }}</td></tr>
-          </ng-template>
-        </p-table>
-      </div>
-    </p-tabpanel>
-    <p-tabpanel value="sidecars">
-      <div class="pt-4">
-        <p-table [value]="sidecars()" rowHover>
-          <ng-template #header><tr><th>Code</th><th>Label</th></tr></ng-template>
-          <ng-template #body let-row>
-            <tr><td class="mr-literal text-xs"><p-tag [value]="row.code" severity="secondary" /></td><td>{{ row.label }}</td></tr>
-          </ng-template>
-        </p-table>
-      </div>
-    </p-tabpanel>
-  </p-tabpanels>
-</p-tabs>
+<section class="flex flex-col gap-4 rounded-lg border border-mr-border bg-mr-surface p-4">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <input
+      pInputText
+      type="search"
+      class="w-full max-w-sm"
+      [ngModel]="searchQuery()"
+      (ngModelChange)="searchQuery.set($event)"
+      [placeholder]="t().mastersSearchPlaceholder"
+    />
+  </div>
+
+  <p-tabs value="types">
+    <p-tablist>
+      <p-tab value="types">{{ t().mastersTabTypes }}</p-tab>
+      <p-tab value="platforms">{{ t().mastersTabPlatforms }}</p-tab>
+      <p-tab value="sidecars">{{ t().mastersTabSidecars }}</p-tab>
+      <p-tab value="access-groups">{{ t().mastersTabAccessGroups }}</p-tab>
+    </p-tablist>
+    <p-tabpanels>
+      <p-tabpanel value="types">
+        <div class="pt-4">
+          <p-table [value]="contentTypes()" rowHover>
+            <ng-template #header>
+              <tr><th>{{ t().storageColCode }}</th><th>{{ t().storageColLabel }}</th></tr>
+            </ng-template>
+            <ng-template #body let-row>
+              <tr>
+                <td class="mr-literal text-xs"><p-tag [value]="row.code" severity="info" /></td>
+                <td>{{ row.label }}</td>
+              </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+              <tr><td colspan="2" class="py-6 text-center text-sm text-mr-text-muted">{{ t().mastersEmpty }}</td></tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </p-tabpanel>
+
+      <p-tabpanel value="platforms">
+        <div class="pt-4">
+          <p-table [value]="platforms()" rowHover>
+            <ng-template #header>
+              <tr><th>{{ t().storageColCode }}</th><th>{{ t().storageColLabel }}</th></tr>
+            </ng-template>
+            <ng-template #body let-row>
+              <tr>
+                <td class="mr-literal text-xs"><p-tag [value]="row.code" severity="warn" /></td>
+                <td>{{ row.label }}</td>
+              </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+              <tr><td colspan="2" class="py-6 text-center text-sm text-mr-text-muted">{{ t().mastersEmpty }}</td></tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </p-tabpanel>
+
+      <p-tabpanel value="sidecars">
+        <div class="pt-4">
+          <p-table [value]="sidecars()" rowHover>
+            <ng-template #header>
+              <tr><th>{{ t().storageColCode }}</th><th>{{ t().storageColLabel }}</th></tr>
+            </ng-template>
+            <ng-template #body let-row>
+              <tr>
+                <td class="mr-literal text-xs"><p-tag [value]="row.code" severity="secondary" /></td>
+                <td>{{ row.label }}</td>
+              </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+              <tr><td colspan="2" class="py-6 text-center text-sm text-mr-text-muted">{{ t().mastersEmpty }}</td></tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </p-tabpanel>
+
+      <p-tabpanel value="access-groups">
+        <div class="pt-4">
+          <p-table [value]="accessGroups()" rowHover>
+            <ng-template #header>
+              <tr><th>{{ t().storageColCode }}</th><th>{{ t().storageColLabel }}</th></tr>
+            </ng-template>
+            <ng-template #body let-row>
+              <tr>
+                <td class="mr-literal text-xs"><p-tag [value]="row.code" severity="success" /></td>
+                <td>{{ row.label }}</td>
+              </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+              <tr><td colspan="2" class="py-6 text-center text-sm text-mr-text-muted">{{ t().mastersEmpty }}</td></tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </p-tabpanel>
+    </p-tabpanels>
+  </p-tabs>
+</section>

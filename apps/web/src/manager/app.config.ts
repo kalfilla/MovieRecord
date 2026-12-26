@@ -5,7 +5,7 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { providePrimeNG } from 'primeng/config';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/auth/auth.interceptor';
-import { StarfieldPreset } from './core/theme/starfield.preset';
+import { MovieRecordPreset } from './core/theme/movierecord.preset';
 
 export function createAppConfig(primeUiLicense = ''): ApplicationConfig {
   return {
@@ -16,9 +16,13 @@ export function createAppConfig(primeUiLicense = ''): ApplicationConfig {
       providePrimeNG({
         ...(primeUiLicense ? { license: primeUiLicense } : {}),
         theme: {
-          preset: StarfieldPreset,
+          preset: MovieRecordPreset,
           options: {
             darkModeSelector: '.mr-dark-theme',
+            cssLayer: {
+              name: 'primeng',
+              order: 'theme, base, primeng, utilities',
+            },
           },
         },
       }),

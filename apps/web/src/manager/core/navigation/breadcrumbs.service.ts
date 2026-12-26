@@ -1,5 +1,11 @@
-import { Injectable, signal } from '@angular/core';
-import { BreadcrumbItem } from '../../shared/breadcrumbs/breadcrumbs';
+import { Injectable, computed, signal } from '@angular/core';
+import { MenuItem } from 'primeng/api';
+
+export interface BreadcrumbItem {
+  key: string;
+  label: string;
+  current?: boolean;
+}
 
 @Injectable({ providedIn: 'root' })
 export class BreadcrumbsService {
@@ -7,6 +13,21 @@ export class BreadcrumbsService {
   private handler: ((key: string) => void | Promise<void>) | null = null;
 
   readonly items = this.itemsState.asReadonly();
+
+  readonly homeItem: MenuItem = {
+    icon: 'pi pi-home',
+    command: () => this.handleSelect('home'),
+  };
+
+  readonly menuItems = computed<MenuItem[]>(() =>
+    this.itemsState()
+      .filter((item) => item.key !== 'home')
+      .map((item) => ({
+        label: item.label,
+        disabled: Boolean(item.current),
+        command: item.current ? undefined : () => this.handleSelect(item.key),
+      })),
+  );
 
   setItems(
     items: readonly BreadcrumbItem[],

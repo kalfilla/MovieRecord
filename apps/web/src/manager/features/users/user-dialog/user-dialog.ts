@@ -1,10 +1,10 @@
-import { Component, effect, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
-import { InputTextModule } from 'primeng/inputtext';
-import { MessageModule } from 'primeng/message';
-import { TagModule } from 'primeng/tag';
+import { ButtonDirective } from 'primeng/button';
+import { Dialog } from 'primeng/dialog';
+import { InputText } from 'primeng/inputtext';
+import { Message } from 'primeng/message';
+import { Tag } from 'primeng/tag';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { UserRecord } from '../../../core/models/manager.models';
 
@@ -16,8 +16,9 @@ export interface UserSavePayload {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'mr-user-dialog',
-  imports: [FormsModule, DialogModule, InputTextModule, ButtonModule, MessageModule, TagModule],
+  imports: [FormsModule, Dialog, InputText, ButtonDirective, Message, Tag],
   templateUrl: './user-dialog.html',
   styleUrl: './user-dialog.css',
 })

@@ -20,11 +20,14 @@ fi
 
 outputs=(
   apps/android-tv/build
+  apps/agent/target
   apps/backend/target
   apps/web/.angular/cache
   apps/web/build
   apps/web/dist
   apps/web/coverage
+  apps/web/test-results
+  apps/web/playwright-report
   release/MovieRecord.jar
   artifacts/qr.png
   artifacts/web.png

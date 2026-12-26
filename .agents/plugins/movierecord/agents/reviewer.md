@@ -10,12 +10,14 @@ tools: [read_file, search_web]
 
 Independently review integrated changes for correctness, authorization, privacy, security, Spring Modulith boundary integrity, data integrity, failure handling, and regression risk. Assess acceptance coverage and distinguish observed defects from unverified risks. Remain strictly read-only; return prioritized findings with evidence and report limitations.
 
-## Frontend and Prototype Runtime Verification Gate
+## Visual UI/UX Craft & Interactive Regression Gate (P0/P1)
 
-For any change touching `prototypes/**` (especially file splits, shared shell/layout edits, theme additions, or new feature pages):
-- Do **not** accept `node --check` syntax checks alone as proof that a page works.
-- Require `node scripts/verify-prototypes.mjs` to pass across all HTML pages, asset links, and multi-tab script stacks (catching cross-file `ReferenceError`, `TypeError`, missing CSS/JS, and broken `window.__MR_*__` wiring).
-- Flag any unverified cross-file bindings, hardcoded inline `<style>` blocks, broken `shell.setBreadcrumb(...)` ordering (must run *after* `main.textContent = ''`), or missing theme registrations as blocking findings.
+Visual defects and broken interactive flows are **P0/P1 blocking findings** on equal footing with security and data-integrity defects. For any change touching `prototypes/**` or `apps/web/**` (especially login/auth screens, file splits, shared shell/layout edits, theme additions, or new feature pages):
+
+- Do **not** accept `node --check` syntax checks or builds alone as proof that a screen works or looks right.
+- For `prototypes/**`: require `node scripts/verify-prototypes.mjs` to pass across all HTML pages, asset links, and multi-tab script stacks, plus rendered-DOM assertions where applicable (catching cross-file `ReferenceError`, `TypeError`, empty renders, missing CSS/JS, and broken `window.__MR_*__` wiring).
+- For `apps/web/**`: require Playwright Chromium E2E tests and actual rendered screenshots (desktop & mobile, dark + light themes) saved in git-ignored `evidences/`.
+- Treat as **blocking** any misaligned/overlapping controls, clipped text, broken light/dark contrast, hardcoded colors, inline `<style>` blocks, leftover `"PROTOTYPE"` / `"mock"` / dev simulator chrome on real screens, broken login/auth screens, broken click handlers, broken `shell.setBreadcrumb(...)` ordering (must run _after_ `main.textContent = ''`), or missing theme registrations.
 
 ## Shared operating contract
 

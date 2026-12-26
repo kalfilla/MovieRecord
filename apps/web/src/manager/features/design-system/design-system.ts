@@ -1,14 +1,14 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ButtonModule } from 'primeng/button';
-import { InputTextModule } from 'primeng/inputtext';
-import { MessageModule } from 'primeng/message';
-import { ProgressBarModule } from 'primeng/progressbar';
-import { SelectModule } from 'primeng/select';
-import { TabsModule } from 'primeng/tabs';
-import { TagModule } from 'primeng/tag';
-import { ToggleSwitchModule } from 'primeng/toggleswitch';
+import { ButtonDirective } from 'primeng/button';
+import { InputText } from 'primeng/inputtext';
+import { Message } from 'primeng/message';
+import { ProgressBar } from 'primeng/progressbar';
+import { Select } from 'primeng/select';
+import { Tabs, TabList, Tab, TabPanels, TabPanel } from 'primeng/tabs';
+import { Tag } from 'primeng/tag';
+import { ToggleSwitch } from 'primeng/toggleswitch';
 import {
   BUILTIN_DENSITIES,
   BUILTIN_THEMES,
@@ -28,17 +28,18 @@ interface UpstreamDocLink {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'mr-design-system',
   imports: [
     FormsModule,
-    TabsModule,
-    ButtonModule,
-    InputTextModule,
-    SelectModule,
-    ToggleSwitchModule,
-    TagModule,
-    MessageModule,
-    ProgressBarModule,
+    Tabs, TabList, Tab, TabPanels, TabPanel,
+    ButtonDirective,
+    InputText,
+    Select,
+    ToggleSwitch,
+    Tag,
+    Message,
+    ProgressBar,
     BrandLogo,
     PageHeading,
   ],
@@ -50,6 +51,7 @@ export class DesignSystem {
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
 
+  protected readonly t = this.i18n.t;
   protected readonly preferences = inject(PreferencesService);
   protected readonly themes = BUILTIN_THEMES;
   protected readonly densities = BUILTIN_DENSITIES;
@@ -97,7 +99,7 @@ export class DesignSystem {
       this.breadcrumbs.setItems(
         [
           { key: 'home', label: dict.home },
-          { key: 'design-system', label: 'Design System', current: true },
+          { key: 'design-system', label: dict.navDesignSystem, current: true },
         ],
         (key) => {
           if (key === 'home') {

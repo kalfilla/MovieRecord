@@ -3,6 +3,7 @@ package kalfilla.movierecord.manager;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
+import kalfilla.movierecord.manager.internal.config.ManagerDevSeedConfig;
 import kalfilla.movierecord.manager.internal.controller.ManagerExceptionHandler;
 import kalfilla.movierecord.manager.internal.controller.PreferencesController;
 import kalfilla.movierecord.storage.StorageCatalog;
@@ -52,6 +53,91 @@ class ManagerModuleContextTest {
               assertThat(context).hasNotFailed();
               assertThat(context).doesNotHaveBean(PreferencesController.class);
               assertThat(context).doesNotHaveBean(ManagerExceptionHandler.class);
+            });
+  }
+
+  @Test
+  void omitsDevSeedConfigWhenDevProfileIsNotActive() {
+    contextRunner
+        .withPropertyValues(
+            "spring.profiles.active=prod",
+            "movierecord.features.api.enabled=true",
+            "movierecord.features.manager.enabled=true")
+        .run(
+            context -> {
+              assertThat(context).hasNotFailed();
+              assertThat(context).doesNotHaveBean(ManagerDevSeedConfig.class);
+            });
+  }
+
+  @Test
+  void registersDevSeedConfigWhenDevProfileIsActive() {
+    contextRunner
+        .withPropertyValues(
+            "spring.profiles.active=dev",
+            "movierecord.features.api.enabled=true",
+            "movierecord.features.manager.enabled=true")
+        .run(
+            context -> {
+              assertThat(context).hasNotFailed();
+              assertThat(context).hasSingleBean(ManagerDevSeedConfig.class);
+            });
+  }
+
+  @Test
+  void failsClosedWhenOidcIssuerIsMissing() {
+    new ApplicationContextRunner()
+        .withUserConfiguration(ManagerModule.class)
+        .withBean(JdbcTemplate.class, () -> mock(JdbcTemplate.class))
+        .withBean(ObjectMapper.class, ObjectMapper::new)
+        .withBean(StorageCatalog.class, () -> mock(StorageCatalog.class))
+        .withPropertyValues(
+            "movierecord.features.api.enabled=true",
+            "movierecord.features.manager.enabled=true",
+            "movierecord.manager.development=false",
+            "movierecord.manager.issuer=",
+            "movierecord.manager.client=movierecord",
+            "movierecord.manager.base=https://app.example.test",
+            "movierecord.manager.audience=movierecord",
+            "movierecord.manager.jwks=https://id.example.test/realms/demo/protocol/openid-connect/certs",
+            "movierecord.manager.admin-url=https://id.example.test",
+            "movierecord.manager.admin-client=synthetic-client",
+            "movierecord.manager.admin-secret=synthetic-secret")
+        .run(
+            context -> {
+              assertThat(context).hasFailed();
+              assertThat(context.getStartupFailure())
+                  .hasRootCauseInstanceOf(IllegalStateException.class)
+                  .hasRootCauseMessage("Missing issuer");
+            });
+  }
+
+  @Test
+  void failsClosedWhenProductionOidcEndpointsAreNotHttps() {
+    new ApplicationContextRunner()
+        .withUserConfiguration(ManagerModule.class)
+        .withBean(JdbcTemplate.class, () -> mock(JdbcTemplate.class))
+        .withBean(ObjectMapper.class, ObjectMapper::new)
+        .withBean(StorageCatalog.class, () -> mock(StorageCatalog.class))
+        .withPropertyValues(
+            "movierecord.features.api.enabled=true",
+            "movierecord.features.manager.enabled=true",
+            "movierecord.manager.development=false",
+            "movierecord.manager.issuer=http://id.example.test/realms/demo",
+            "movierecord.manager.client=movierecord",
+            "movierecord.manager.base=http://app.example.test",
+            "movierecord.manager.audience=movierecord",
+            "movierecord.manager.jwks=http://id.example.test/realms/demo/protocol/openid-connect/certs",
+            "movierecord.manager.admin-url=http://id.example.test",
+            "movierecord.manager.admin-client=synthetic-client",
+            "movierecord.manager.admin-secret=synthetic-secret")
+        .run(
+            context -> {
+              assertThat(context).hasFailed();
+              assertThat(context.getStartupFailure())
+                  .hasRootCauseInstanceOf(IllegalStateException.class)
+                  .hasRootCauseMessage(
+                      "Configure trusted Manager OIDC endpoints and application origin");
             });
   }
 }

@@ -56,7 +56,7 @@ flowchart TD
 > **Privacy, safety & status discipline:** Work only with synthetic fixtures in automated tests. Never mount, enumerate, commit, or expose personal collections, credentials, private paths, or provider payloads. `tests/mockdata-filesystem.json` is Git-ignored and read strictly as text data by the development mock provider. Always distinguish an approved decision, a proposal, a work in progress, and a verified capability. AI suggestions are untrusted and never perform file writes independently.
 
 > [!TIP]
-> **Quick local URLs & checks:** Manager `http://localhost:4200` · Prototypes `http://localhost:4200/prototypes/` (Studio: `http://localhost:4200/prototypes/panel.html`) · Swagger UI `http://localhost:4200/swagger-ui.html` · OpenAPI `http://localhost:4200/v3/api-docs` · Keycloak admin `http://localhost:9080/admin/`. Run `cd apps/backend && mvn test`, `bash scripts/java-format.sh check`, `python3 scripts/check-agents.py`, `pnpm run format:check`, and `node --test examples/*.test.mjs`.
+> **Quick local URLs & checks:** Manager `http://localhost:4200` · Prototypes `http://localhost:4200/prototypes/` (Studio: `http://localhost:4200/prototypes/panel.html`) · Swagger UI `http://localhost:4200/swagger-ui.html` · OpenAPI `http://localhost:4200/v3/api-docs` · Keycloak admin `http://localhost:9080/admin/`. Run `cd apps/backend && mvn test`, `bash scripts/java-format.sh check`, `python3 scripts/check-agents.py`, `pnpm run format:check`, and `pnpm test`.
 
 ## Quick orientation
 

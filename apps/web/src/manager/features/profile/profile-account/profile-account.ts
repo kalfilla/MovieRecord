@@ -1,5 +1,5 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
-import { ButtonModule } from 'primeng/button';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { ButtonDirective } from 'primeng/button';
 import { parseApiError } from '../../../core/api/api-error';
 import { ManagerApiService } from '../../../core/api/manager-api.service';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -8,8 +8,9 @@ import { AVATAR_PRESETS } from '../../../core/models/manager.models';
 import { NotificationService } from '../../../core/navigation/notification.service';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'mr-profile-account',
-  imports: [ButtonModule],
+  imports: [ButtonDirective],
   templateUrl: './profile-account.html',
   styleUrl: './profile-account.css',
 })

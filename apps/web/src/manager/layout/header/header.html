@@ -22,7 +22,7 @@
     >
       <mr-brand-logo size="header" />
       <span class="hidden min-w-0 flex-col sm:flex">
-        <span class="mr-display truncate text-sm leading-tight tracking-wider text-mr-text">
+        <span class="mr-shell-brand__title mr-display truncate text-sm leading-tight tracking-wider text-mr-text">
           {{ t().commandTitle }}
         </span>
         <span class="mr-mono truncate text-[10px] uppercase tracking-widest text-mr-text-muted">
@@ -33,7 +33,33 @@
   </div>
 
   @if (auth.me(); as user) {
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-2.5">
+      @if (auth.isAdmin()) {
+        <button
+          type="button"
+          class="hidden items-center gap-2 rounded-full border border-mr-border bg-mr-surface-raised px-3 py-1 transition hover:border-mr-border-strong sm:inline-flex"
+          (click)="goStorage()"
+          [attr.aria-label]="t().localAgent + ': ' + (localAgent.state().status === 'online' ? t().localAgentOnline : t().localAgentStandby)"
+        >
+          <span
+            class="h-2 w-2 rounded-full"
+            [class.bg-mr-success]="localAgent.state().status === 'online'"
+            [class.bg-mr-text-muted]="localAgent.state().status !== 'online'"
+            aria-hidden="true"
+          ></span>
+          <span class="mr-mono text-[10px] uppercase tracking-wider text-mr-text-muted">
+            {{ t().localAgent }}
+          </span>
+          <span
+            class="mr-mono text-[10px] font-semibold uppercase"
+            [class.text-mr-success]="localAgent.state().status === 'online'"
+            [class.text-mr-text-muted]="localAgent.state().status !== 'online'"
+          >
+            {{ localAgent.state().status === 'online' ? t().localAgentOnline : t().localAgentStandby }}
+          </span>
+        </button>
+      }
+
       <button
         type="button"
         class="mr-avatar-trigger inline-flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-mr-border bg-mr-surface-raised text-xs font-bold text-mr-text hover:border-mr-accent"
@@ -70,13 +96,13 @@
                 {{ t().themeLabel }}
               </span>
               <p-select
-                [options]="themeOptions"
+                [options]="themeOptions()"
                 optionLabel="label"
                 optionValue="value"
                 [ngModel]="preferences.theme()"
                 (ngModelChange)="setTheme($event)"
                 size="small"
-                styleClass="w-full"
+                class="w-full"
               />
             </div>
 
@@ -100,6 +126,47 @@
                   </button>
                 }
               </div>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <span class="mr-mono text-[10px] uppercase tracking-wider text-mr-text-muted">
+                {{ t().headerSizeLabel }}
+              </span>
+              <div class="grid grid-cols-2 gap-1">
+                <button
+                  type="button"
+                  class="rounded border px-2 py-1 text-[11px] font-medium transition"
+                  [class.border-mr-accent]="preferences.headerSize() === 'tall'"
+                  [class.bg-mr-surface-raised]="preferences.headerSize() === 'tall'"
+                  [class.text-mr-accent]="preferences.headerSize() === 'tall'"
+                  [class.border-mr-border]="preferences.headerSize() !== 'tall'"
+                  [class.text-mr-text-muted]="preferences.headerSize() !== 'tall'"
+                  (click)="setHeaderSize('tall')"
+                >
+                  {{ t().headerTall }}
+                </button>
+                <button
+                  type="button"
+                  class="rounded border px-2 py-1 text-[11px] font-medium transition"
+                  [class.border-mr-accent]="preferences.headerSize() === 'short'"
+                  [class.bg-mr-surface-raised]="preferences.headerSize() === 'short'"
+                  [class.text-mr-accent]="preferences.headerSize() !== 'short'"
+                  [class.border-mr-border]="preferences.headerSize() !== 'short'"
+                  [class.text-mr-text-muted]="preferences.headerSize() !== 'short'"
+                  (click)="setHeaderSize('short')"
+                >
+                  {{ t().headerShort }}
+                </button>
+              </div>
+              <label class="mt-1 flex cursor-pointer items-center gap-2 text-[11px] text-mr-text-muted">
+                <input
+                  type="checkbox"
+                  [checked]="preferences.headerScrollShrink()"
+                  [disabled]="preferences.headerSize() !== 'tall'"
+                  (change)="toggleScrollShrink()"
+                />
+                <span>{{ t().headerScrollShrink }}</span>
+              </label>
             </div>
 
             <div class="flex flex-col gap-1">
@@ -141,7 +208,7 @@
                 (click)="accountPopover.hide(); goDesignSystem()"
               >
                 <i class="pi pi-palette text-sm" aria-hidden="true"></i>
-                <span>Design System</span>
+                <span>{{ t().navDesignSystem }}</span>
               </button>
             }
             <button

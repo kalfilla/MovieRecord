@@ -1,1 +1,17 @@
-:host { display: block; }
+:host {
+  display: block;
+}
+
+.mr-media-player {
+  display: block;
+  width: 100%;
+  max-height: 28rem;
+  border-radius: var(--mr-radius-sm);
+  border: 1px solid var(--mr-border);
+  background: var(--mr-surface-sunken);
+}
+
+.mr-audio-player {
+  display: block;
+  width: 100%;
+}

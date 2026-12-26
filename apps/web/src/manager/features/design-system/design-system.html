@@ -1,46 +1,49 @@
-<mr-page-heading
-  title="Design System"
-  subtitle="Starfield tokens, 9 themes + system, proportional density, live Glitch Logo, and PrimeNG v22 previews."
->
+<mr-page-heading [title]="t().dsTitle" [subtitle]="t().dsSubtitle">
   <span badge class="badge badge--accent">admin · dev</span>
 </mr-page-heading>
 
 <p-tabs value="themes">
   <p-tablist>
-    <p-tab value="themes">Themes &amp; Tokens</p-tab>
-    <p-tab value="brand">Brand &amp; Glitch Logo</p-tab>
-    <p-tab value="controls">PrimeNG Controls</p-tab>
+    <p-tab value="themes">{{ t().dsTabThemes }}</p-tab>
+    <p-tab value="brand">{{ t().dsTabBrand }}</p-tab>
+    <p-tab value="controls">{{ t().dsTabControls }}</p-tab>
   </p-tablist>
 
   <p-tabpanels>
     <p-tabpanel value="themes">
       <div class="ds-section flex flex-col gap-6 pt-4">
         <div class="flex flex-col gap-3">
-          <h2 class="mr-display text-lg text-mr-text">Theme Studio (9 Themes + System)</h2>
+          <h2 class="mr-display text-lg text-mr-text">{{ t().dsThemeStudioTitle }}</h2>
           <div class="flex flex-wrap gap-2">
             @for (theme of themes; track theme) {
-              <p-button
-                [label]="formatLabel(theme)"
+              <button
+                type="button"
+                pButton
+                size="small"
                 [severity]="preferences.theme() === theme ? 'primary' : 'secondary'"
                 [outlined]="preferences.theme() !== theme"
-                size="small"
-                (onClick)="applyTheme(theme)"
-              />
+                (click)="applyTheme(theme)"
+              >
+                <span>{{ formatLabel(theme) }}</span>
+              </button>
             }
           </div>
         </div>
 
         <div class="flex flex-col gap-3">
-          <h2 class="mr-display text-lg text-mr-text">Density v3</h2>
+          <h2 class="mr-display text-lg text-mr-text">{{ t().dsDensityTitle }}</h2>
           <div class="flex flex-wrap gap-2">
             @for (density of densities; track density) {
-              <p-button
-                [label]="formatLabel(density)"
+              <button
+                type="button"
+                pButton
+                size="small"
                 [severity]="preferences.density() === density ? 'primary' : 'secondary'"
                 [outlined]="preferences.density() !== density"
-                size="small"
-                (onClick)="applyDensity(density)"
-              />
+                (click)="applyDensity(density)"
+              >
+                <span>{{ formatLabel(density) }}</span>
+              </button>
             }
           </div>
         </div>
@@ -62,10 +65,7 @@
 
     <p-tabpanel value="brand">
       <div class="ds-section flex flex-col gap-4 pt-4">
-        <p class="text-sm text-mr-text-muted">
-          Live-hydrated SVG logo (`brand/movierecord.svg`) with the 20 Starfield glitch effects
-          calibrated automatically for dark and light themes.
-        </p>
+        <p class="text-sm text-mr-text-muted">{{ t().dsBrandDesc }}</p>
         <div class="flex items-center justify-center rounded-lg border border-mr-border bg-mr-surface-sunken p-8">
           <mr-brand-logo size="hero" />
         </div>
@@ -74,36 +74,33 @@
 
     <p-tabpanel value="controls">
       <div class="ds-section flex flex-col gap-6 pt-4">
-        <p-message severity="info">
-          Live Starfield-themed PrimeNG v22 previews. Full API tables and examples live in the
-          official upstream documentation below.
-        </p-message>
+        <p-message severity="info">{{ t().dsControlsNotice }}</p-message>
 
         <div class="grid grid-cols-1 gap-4 rounded-lg border border-mr-border bg-mr-surface p-4 md:grid-cols-2">
           <div class="flex flex-col gap-3">
-            <h3 class="text-sm font-semibold text-mr-text">Buttons &amp; Tags</h3>
+            <h3 class="text-sm font-semibold text-mr-text">{{ t().dsButtonsTagsTitle }}</h3>
             <div class="flex flex-wrap gap-2">
-              <p-button label="Primary" icon="pi pi-check" />
-              <p-button label="Secondary" severity="secondary" [outlined]="true" />
-              <p-button label="Danger" severity="danger" [text]="true" />
+              <button type="button" pButton><i class="pi pi-check" aria-hidden="true"></i><span>{{ t().dsPrimary }}</span></button>
+              <button type="button" pButton severity="secondary" [outlined]="true"><span>{{ t().dsSecondary }}</span></button>
+              <button type="button" pButton severity="danger" [text]="true"><span>{{ t().dsDanger }}</span></button>
             </div>
             <div class="flex flex-wrap gap-2">
-              <p-tag value="Ready" severity="success" />
-              <p-tag value="Scanning" severity="info" />
-              <p-tag value="Quarantine" severity="warn" />
-              <p-tag value="Blocked" severity="danger" />
+              <p-tag [value]="t().dsReady" severity="success" />
+              <p-tag [value]="t().dsScanning" severity="info" />
+              <p-tag [value]="t().dsQuarantine" severity="warn" />
+              <p-tag [value]="t().dsBlocked" severity="danger" />
             </div>
           </div>
 
           <div class="flex flex-col gap-3">
-            <h3 class="text-sm font-semibold text-mr-text">Inputs &amp; Progress</h3>
+            <h3 class="text-sm font-semibold text-mr-text">{{ t().dsInputsProgressTitle }}</h3>
             <input
               pInputText
               type="text"
               class="w-full"
               [ngModel]="sampleInput()"
               (ngModelChange)="sampleInput.set($event)"
-              placeholder="Search synthetic catalog..."
+              [placeholder]="t().dsSampleSearchPlaceholder"
             />
             <div class="flex items-center gap-3">
               <p-select
@@ -112,7 +109,7 @@
                 optionValue="value"
                 [ngModel]="sampleSelect()"
                 (ngModelChange)="sampleSelect.set($event)"
-                styleClass="w-full"
+                class="w-full"
               />
               <p-toggleswitch
                 [ngModel]="sampleToggle()"
@@ -124,7 +121,7 @@
         </div>
 
         <div class="flex flex-col gap-3">
-          <h3 class="mr-display text-base text-mr-text">Upstream PrimeNG v22 Documentation</h3>
+          <h3 class="mr-display text-base text-mr-text">{{ t().dsUpstreamDocsTitle }}</h3>
           <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             @for (doc of upstreamDocs; track doc.name) {
               <a
