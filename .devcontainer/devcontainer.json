@@ -2,7 +2,10 @@
   "name": "MovieRecord",
   "dockerComposeFile": "compose.yaml",
   "service": "movierecord",
-  "runServices": ["movierecord", "nginx"],
+  "runServices": [
+    "movierecord",
+    "nginx"
+  ],
   "workspaceFolder": "/workspaces/MovieRecord",
   "remoteUser": "vscode",
   "updateRemoteUserUID": true,
@@ -33,8 +36,14 @@
       "installDockerComposeSwitch": false
     }
   },
-  "initializeCommand": ["bash", "${localWorkspaceFolder}/.devcontainer/common/prepare-host.sh"],
-  "postStartCommand": ["bash", "/usr/local/lib/movierecord/initialize-container.sh"],
+  "initializeCommand": [
+    "bash",
+    "${localWorkspaceFolder}/.devcontainer/common/prepare-host.sh"
+  ],
+  "postStartCommand": [
+    "bash",
+    "/usr/local/lib/movierecord/initialize-container.sh"
+  ],
   "waitFor": "postStartCommand",
   "remoteEnv": {
     "SSL_CERT_FILE": "/etc/ssl/certs/ca-certificates.crt",
@@ -46,18 +55,16 @@
     "PNPM_CONFIG_HOME": "/home/vscode/.local/share/movierecord-pnpm/config",
     "PATH": "/home/vscode/.local/bin:${containerEnv:PATH}"
   },
-  "forwardPorts": [4200, 8080, 5005, "db:5432"],
+  "forwardPorts": [
+    8080,
+    5005,
+    "db:5432"
+  ],
   "portsAttributes": {
     "8080": {
       "label": "MovieRecord backend",
       "onAutoForward": "silent",
       "requireLocalPort": true,
-      "protocol": "http"
-    },
-    "4200": {
-      "label": "MovieRecord Manager and Keycloak",
-      "onAutoForward": "silent",
-      "requireLocalPort": false,
       "protocol": "http"
     },
     "5005": {
