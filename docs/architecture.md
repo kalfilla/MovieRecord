@@ -27,17 +27,21 @@ flowchart LR
 ## Components & Stack
 
 ### 1. Manager SPA (`apps/web/`)
+
 - **Stack:** Angular `22.3.4` (standalone, zoneless), **PrimeNG `22.1.6` (Community)**, **`@primeuix/themes` `3.1.1`**, **`primeicons` `8.1.0`**, **Tailwind CSS `4.3.5`**, **`tailwindcss-primeui` `0.6.1`**, `oidc-client-ts` `3.5.0`, TypeScript `6.0.x` (pinned `<6.1` per `@angular/compiler-cli` peerDep).
 - **Theme & Token Bridge:** `styles/starfield-tokens.css` (1:1 copy of frozen `prototypes/layout/tokens.css`, all 9 themes + `system` + density v3) + `core/theme/starfield.preset.ts` mapping PrimeNG `--p-*` semantic tokens to `--mr-*`.
 - **Runtime PrimeUI License:** `main.ts` fetches `/api/v1/manager/config` before bootstrap and passes `primeUiLicense` (from `MR_PRIMEUI_LICENSE` env var, never in Git) into `providePrimeNG(...)`.
 - **Design System Vertical:** Lazy route `/manager/design-system` guarded by `designSystemGuard` (`movierecord-user-admin` or `movierecord-dev`), linking directly to `https://primeng.org/...` upstream docs.
 
 ### 2. Backend (`apps/backend/`)
+
 - **Stack:** Java `25`, **Spring Boot `4.2.1`**, **Spring Modulith `2.2.0`**, **Springdoc OpenAPI `3.3.0`**, PostgreSQL 17 (`spring-boot-starter-jdbc` + Flyway `V1`–`V4`), Keycloak Admin Client `26.0.13`, Lombok, RFC 9457 `ProblemDetail`.
+- **Web Server & Low-RAM Profile:** Embedded **Tomcat 11** with Java 25 virtual threads (`spring.threads.virtual.enabled: true`), bounded Tomcat settings (`max-connections: 512`, `accept-count: 50`, `threads.max: 32`, `threads.min-spare: 4`), and modest HikariCP pool (`maximum-pool-size: 5`, `minimum-idle: 1`). Planned KALSERVER JVM flags: `-XX:+UseCompactObjectHeaders`, explicit heap cap (`-Xmx256m`–`384m` or `-XX:MaxRAMPercentage=70.0`), and `-XX:MaxHeapFreeRatio=30 -XX:MinHeapFreeRatio=15`.
 - **Active Modules:** `features`, `storage`, `manager` (`tv` completely removed; `V4__remove_tv_tables.sql` drops `televisions`). Planned: `catalog`, `jobs`, `runner`.
 - **User Preferences:** Stored as JSONB on `manager_user`, validated by safe lowercase identifier pattern (`^[a-z0-9][a-z0-9_-]{0,63}$`) with **no hardcoded enum allowlists**, honoring master/UI values directly and migrating legacy `comfy → compact` on read/write.
 
 ### 3. Local Discovery Agent (`apps/agent/` — planned V1)
+
 - **Stack:** **Java 25** sharing one core service layer across two local UIs:
   - **Javalin** loopback web UI (`127.0.0.1:4820`) for browser-based pairing, `allowed_roots`, safety switch (`allow_mutations = false`), and job logs.
   - **Swing + FlatLaf** desktop/tray UI for native window status and quick controls.

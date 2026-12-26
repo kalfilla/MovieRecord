@@ -1,8 +1,14 @@
 spring:
+  threads:
+    virtual:
+      enabled: true
   datasource:
     url: ${SPRING_DATASOURCE_URL:}
     username: ${SPRING_DATASOURCE_USERNAME:}
     password: ${SPRING_DATASOURCE_PASSWORD:}
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
   servlet:
     multipart:
       max-file-size: 2MB
@@ -55,6 +61,12 @@ movierecord:
 server:
   address: ${SERVER_ADDRESS:0.0.0.0}
   port: 8080
+  tomcat:
+    threads:
+      max: 32
+      min-spare: 4
+    max-connections: 512
+    accept-count: 50
 
 springdoc:
   api-docs:
