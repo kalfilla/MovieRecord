@@ -4,6 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 import kalfilla.movierecord.manager.internal.repository.UserPreferencesRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,10 +22,9 @@ public class UserPreferencesService {
   private static final Set<String> ALLOWED_KEYS =
       Set.of(
           "theme", "density", "headerSize", "headerScrollShrink", "sidebarCollapsed", "language");
-  private static final Set<String> ALLOWED_THEMES = Set.of("dark", "light", "system");
-  private static final Set<String> ALLOWED_DENSITIES = Set.of("standard", "comfy", "compact");
-  private static final Set<String> ALLOWED_HEADER_SIZES = Set.of("tall", "short");
-  private static final Set<String> ALLOWED_LANGUAGES = Set.of("en", "es", "ca");
+  private static final Pattern SAFE_PREFERENCE_VALUE = Pattern.compile("^[a-z0-9][a-z0-9_-]{0,63}$");
+  private static final String SAFE_VALUE_ERROR =
+      "Expected a safe lowercase identifier (1-64 chars: a-z, 0-9, -, _)";
 
   private static final int MAX_UNKNOWN_KEY_ERRORS = 10;
   private static final int MAX_KEY_ERROR_LENGTH = 64;
@@ -102,23 +102,9 @@ public class UserPreferencesService {
 
   private static boolean validateField(String key, JsonNode value, Map<String, String> errors) {
     return switch (key) {
-      case "theme" -> {
-        if (!value.isString() || !ALLOWED_THEMES.contains(value.asString())) {
-          errors.put(key, "Allowed values: dark, light, system");
-          yield false;
-        }
-        yield true;
-      }
-      case "density" -> {
-        if (!value.isString() || !ALLOWED_DENSITIES.contains(value.asString())) {
-          errors.put(key, "Allowed values: standard, comfy, compact");
-          yield false;
-        }
-        yield true;
-      }
-      case "headerSize" -> {
-        if (!value.isString() || !ALLOWED_HEADER_SIZES.contains(value.asString())) {
-          errors.put(key, "Allowed values: tall, short");
+      case "theme", "density", "headerSize", "language" -> {
+        if (!value.isString() || !isSafeIdentifier(value.asString())) {
+          errors.put(key, SAFE_VALUE_ERROR);
           yield false;
         }
         yield true;
@@ -126,13 +112,6 @@ public class UserPreferencesService {
       case "headerScrollShrink", "sidebarCollapsed" -> {
         if (!value.isBoolean()) {
           errors.put(key, "Expected a boolean value");
-          yield false;
-        }
-        yield true;
-      }
-      case "language" -> {
-        if (!value.isString() || !ALLOWED_LANGUAGES.contains(value.asString())) {
-          errors.put(key, "Allowed values: en, es, ca");
           yield false;
         }
         yield true;
@@ -145,27 +124,29 @@ public class UserPreferencesService {
   }
 
   private static UserPreferences mergeValidFields(UserPreferences base, JsonNode node) {
-    String theme = readAllowedString(node, "theme", ALLOWED_THEMES, base.theme());
-    String density = readAllowedString(node, "density", ALLOWED_DENSITIES, base.density());
-    String headerSize =
-        readAllowedString(node, "headerSize", ALLOWED_HEADER_SIZES, base.headerSize());
+    String theme = readSafeString(node, "theme", base.theme());
+    String density = readSafeString(node, "density", base.density());
+    String headerSize = readSafeString(node, "headerSize", base.headerSize());
     boolean headerScrollShrink = readBoolean(node, "headerScrollShrink", base.headerScrollShrink());
     boolean sidebarCollapsed = readBoolean(node, "sidebarCollapsed", base.sidebarCollapsed());
-    String language = readAllowedString(node, "language", ALLOWED_LANGUAGES, base.language());
+    String language = readSafeString(node, "language", base.language());
     return new UserPreferences(
         theme, density, headerSize, headerScrollShrink, sidebarCollapsed, language);
   }
 
-  private static String readAllowedString(
-      JsonNode node, String field, Set<String> allowed, String fallback) {
+  private static String readSafeString(JsonNode node, String field, String fallback) {
     JsonNode value = node.get(field);
     if (value != null && value.isString()) {
       String text = value.asString();
-      if (allowed.contains(text)) {
+      if (isSafeIdentifier(text)) {
         return text;
       }
     }
     return fallback;
+  }
+
+  private static boolean isSafeIdentifier(String value) {
+    return value != null && SAFE_PREFERENCE_VALUE.matcher(value).matches();
   }
 
   private static boolean readBoolean(JsonNode node, String field, boolean fallback) {

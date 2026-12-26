@@ -4,97 +4,86 @@
       <h2>{{ t().appearanceTab }}</h2>
       <p class="muted">{{ t().appearanceDesc }}</p>
     </div>
-    <button
-      mat-stroked-button
-      type="button"
+    <p-button
+      [label]="t().resetDefaults"
+      icon="pi pi-refresh"
+      severity="secondary"
+      [outlined]="true"
       [disabled]="preferences.saving()"
-      (click)="resetDefaults()"
-    >
-      <mr-icon name="refresh" [size]="15" />
-      <span>{{ t().resetDefaults }}</span>
-    </button>
+      (onClick)="resetDefaults()"
+    />
   </div>
 
-  <div class="appearance-grid">
-    <div class="field">
-      <span class="field-label" id="pref-theme-label">{{ t().themeLabel }}</span>
-      <mat-button-toggle-group
-        [value]="preferences.theme()"
-        (change)="setTheme($event.value)"
-        [attr.aria-labelledby]="'pref-theme-label'"
-        [hideSingleSelectionIndicator]="true"
-      >
-        <mat-button-toggle value="dark">
-          <mr-icon name="moon" [size]="14" />
-          <span>{{ t().themeDark }}</span>
-        </mat-button-toggle>
-        <mat-button-toggle value="light">
-          <mr-icon name="sun" [size]="14" />
-          <span>{{ t().themeLight }}</span>
-        </mat-button-toggle>
-        <mat-button-toggle value="system">
-          <mr-icon name="monitor" [size]="14" />
-          <span>{{ t().themeSystem }}</span>
-        </mat-button-toggle>
-      </mat-button-toggle-group>
+  <div class="appearance-grid grid grid-cols-1 gap-4 md:grid-cols-2">
+    <div class="field flex flex-col gap-2">
+      <label class="field-label" for="pref-theme-select">{{ t().themeLabel }}</label>
+      <p-select
+        inputId="pref-theme-select"
+        [options]="themeOptions"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="preferences.theme()"
+        (ngModelChange)="setTheme($event)"
+        styleClass="w-full"
+      />
     </div>
 
-    <div class="field">
-      <span class="field-label" id="pref-density-label">{{ t().densityLabel }}</span>
-      <mat-button-toggle-group
-        [value]="preferences.density()"
-        (change)="setDensity($event.value)"
-        [attr.aria-labelledby]="'pref-density-label'"
-        [hideSingleSelectionIndicator]="true"
-      >
-        <mat-button-toggle value="standard">{{ t().densityStandard }}</mat-button-toggle>
-        <mat-button-toggle value="comfy">{{ t().densityComfy }}</mat-button-toggle>
-        <mat-button-toggle value="compact">{{ t().densityCompact }}</mat-button-toggle>
-      </mat-button-toggle-group>
+    <div class="field flex flex-col gap-2">
+      <label class="field-label" for="pref-density-select">{{ t().densityLabel }}</label>
+      <p-select
+        inputId="pref-density-select"
+        [options]="densityOptions"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="preferences.density()"
+        (ngModelChange)="setDensity($event)"
+        styleClass="w-full"
+      />
       <span class="field-hint">{{ t().densityHint }}</span>
     </div>
 
-    <div class="field">
-      <span class="field-label" id="pref-header-label">{{ t().headerSizeLabel }}</span>
-      <mat-button-toggle-group
-        [value]="preferences.headerSize()"
-        (change)="setHeaderSize($event.value)"
-        [attr.aria-labelledby]="'pref-header-label'"
-        [hideSingleSelectionIndicator]="true"
-      >
-        <mat-button-toggle value="tall">{{ t().headerTall }}</mat-button-toggle>
-        <mat-button-toggle value="short">{{ t().headerShort }}</mat-button-toggle>
-      </mat-button-toggle-group>
+    <div class="field flex flex-col gap-2">
+      <label class="field-label" for="pref-header-select">{{ t().headerSizeLabel }}</label>
+      <p-select
+        inputId="pref-header-select"
+        [options]="headerOptions"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="preferences.headerSize()"
+        (ngModelChange)="setHeaderSize($event)"
+        styleClass="w-full"
+      />
     </div>
 
-    <div class="field">
-      <span class="field-label" id="pref-lang-label">{{ t().language }}</span>
-      <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-select
-          [value]="preferences.language()"
-          (selectionChange)="setLanguage($event.value)"
-          [attr.aria-labelledby]="'pref-lang-label'"
-        >
-          <mat-option value="en">English</mat-option>
-          <mat-option value="es">Español</mat-option>
-          <mat-option value="ca">Català</mat-option>
-        </mat-select>
-      </mat-form-field>
+    <div class="field flex flex-col gap-2">
+      <label class="field-label" for="pref-lang-select">{{ t().language }}</label>
+      <p-select
+        inputId="pref-lang-select"
+        [options]="languageOptions"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="preferences.language()"
+        (ngModelChange)="setLanguage($event)"
+        styleClass="w-full"
+      />
       <span class="field-hint">{{ t().languageHint }}</span>
     </div>
   </div>
 
-  <div class="toggle-row">
-    <mat-slide-toggle
-      [checked]="preferences.headerScrollShrink()"
+  <div class="toggle-row flex items-center gap-3 pt-2">
+    <p-toggleswitch
+      inputId="pref-shrink-toggle"
+      [ngModel]="preferences.headerScrollShrink()"
       [disabled]="scrollShrinkDisabled()"
-      (change)="setHeaderScrollShrink($event.checked)"
-      [aria-describedby]="'pref-shrink-hint'"
-    >
-      {{ t().headerScrollShrink }}
-    </mat-slide-toggle>
-    <span id="pref-shrink-hint" class="field-hint">
-      {{ scrollShrinkDisabled() ? t().headerScrollShrinkDisabled : t().headerScrollShrinkHint }}
-    </span>
+      (ngModelChange)="setHeaderScrollShrink($event)"
+    />
+    <div class="flex flex-col">
+      <label for="pref-shrink-toggle" class="text-sm font-medium text-mr-text">
+        {{ t().headerScrollShrink }}
+      </label>
+      <span class="field-hint">
+        {{ scrollShrinkDisabled() ? t().headerScrollShrinkDisabled : t().headerScrollShrinkHint }}
+      </span>
+    </div>
   </div>
 </section>

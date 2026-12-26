@@ -1,12 +1,33 @@
 export type Locale = 'en' | 'es' | 'ca';
 
-export type ThemePreference = 'dark' | 'light' | 'system';
+export type ThemePreference = string;
 
-export type DensityPreference = 'standard' | 'comfy' | 'compact';
+export type DensityPreference = string;
 
-export type HeaderSizePreference = 'tall' | 'short';
+export type HeaderSizePreference = string;
 
-export type ManagerPage = 'home' | 'profile' | 'users' | 'storage';
+export type ManagerPage = 'home' | 'profile' | 'users' | 'storage' | 'design-system';
+
+export const BUILTIN_THEMES = [
+  'dark',
+  'dark-gray',
+  'slate-dusk',
+  'light',
+  'light-gray',
+  'light-atelier',
+  'office-daylight',
+  'nordic-paper',
+  'swiss-grid',
+  'system',
+] as const;
+
+export const DARK_THEMES: ReadonlySet<string> = new Set(['dark', 'dark-gray', 'slate-dusk']);
+
+export const BUILTIN_DENSITIES = ['compact', 'standard', 'spacious'] as const;
+
+export const BUILTIN_HEADER_SIZES = ['tall', 'short'] as const;
+
+export const BUILTIN_LOCALES = ['en', 'es', 'ca'] as const;
 
 export type FeedbackTone = 'info' | 'warning' | 'error' | 'success';
 
@@ -43,6 +64,7 @@ export interface ManagerConfig {
   issuer: string;
   client: string;
   base: string;
+  primeUiLicense?: string;
 }
 
 /** Authenticated caller profile returned by GET /api/v1/manager/me. */
@@ -51,6 +73,7 @@ export interface Profile {
   username: string;
   name: string;
   admin: boolean;
+  dev: boolean;
   avatar: string;
   preferences?: Partial<UiPreferences>;
 }

@@ -1,0 +1,24 @@
+.mr-sidebar {
+  position: sticky;
+  top: var(--mr-header-h, 88px);
+  height: calc(100vh - var(--mr-header-h, 88px));
+  width: var(--mr-sidebar-w, 236px);
+  flex-shrink: 0;
+  background-color: var(--mr-sidebar-bg, var(--mr-surface));
+  transition: width 160ms ease;
+}
+
+.mr-sidebar.is-collapsed {
+  width: var(--mr-sidebar-w-collapsed, 64px);
+}
+
+.mr-sidebar.is-collapsed .mr-nav-item {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.mr-nav-item.is-active {
+  background-color: var(--mr-accent-soft, color-mix(in srgb, var(--mr-accent) 14%, transparent));
+  color: var(--mr-accent);
+  font-weight: 600;
+}

@@ -1,0 +1,24 @@
+<mr-page-heading
+  title="3-Tier Collections"
+  subtitle="Single-boundary ACLs (Mine / Shared / Public), immutable Rev #N publishing, no physical drive paths."
+/>
+
+<section class="rounded-lg border border-mr-border bg-mr-surface p-4">
+  <p-table [value]="collections()" rowHover>
+    <ng-template #header>
+      <tr><th>Collection</th><th>Tier</th><th>ACL</th><th>Revision</th><th>Items</th><th class="text-right">Action</th></tr>
+    </ng-template>
+    <ng-template #body let-col>
+      <tr>
+        <td class="font-medium">{{ col.name }}</td>
+        <td><p-tag [value]="col.tier" [severity]="col.tier === 'PUBLIC' ? 'success' : col.tier === 'SHARED' ? 'info' : 'secondary'" /></td>
+        <td><p-tag [value]="col.access" [severity]="col.access === 'RW' ? 'warn' : 'secondary'" /></td>
+        <td class="mr-mono text-xs">Rev #{{ col.rev }}</td>
+        <td class="mr-mono text-xs">{{ col.items }}</td>
+        <td class="text-right">
+          <p-button label="Publish Rev" icon="pi pi-tag" size="small" [outlined]="true" (onClick)="publish(col)" />
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</section>

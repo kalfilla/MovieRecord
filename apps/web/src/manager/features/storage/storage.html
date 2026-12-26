@@ -1,119 +1,91 @@
-<mr-page-heading [title]="t().storage">
-  <span badge class="badge badge--warn">
-    <mr-icon name="warning" [size]="13" />
-    <span>{{ t().simulated }}</span>
-  </span>
-  <div actions class="heading-actions">
-    <button type="button" class="btn btn--sm" (click)="copyPageLink()">
-      <mr-icon [name]="pageCopied() ? 'check' : 'copy'" [size]="15" />
-      <span>{{ pageCopied() ? t().copied : t().copy }}</span>
-    </button>
-    <button type="button" class="btn btn--sm" [disabled]="busy()" (click)="refresh()">
-      <mr-icon name="refresh" [size]="15" />
-      <span>{{ t().refresh }}</span>
-    </button>
+<mr-page-heading [title]="t().storage" [subtitle]="t().storageSummary">
+  <div actions class="flex flex-wrap gap-2">
+    <p-button
+      [icon]="pageCopied() ? 'pi pi-check' : 'pi pi-link'"
+      [label]="pageCopied() ? t().copied : t().copyLink"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="copyPageLink()"
+    />
+    <p-button
+      [label]="t().refresh"
+      icon="pi pi-refresh"
+      severity="secondary"
+      [outlined]="true"
+      [loading]="busy()"
+      (onClick)="refresh()"
+    />
   </div>
 </mr-page-heading>
 
-<div class="banner-slot">
-  <mr-feedback tone="info">{{ t().simulatedNotice }}</mr-feedback>
-</div>
-
-@if (busy() && !loaded()) {
-<p class="muted">{{ t().loading }}</p>
-} @else if (!available()) {
-<mr-feedback tone="warning">
-  <strong>{{ t().unavailable }}</strong>
-  {{ reasonText() }}
-</mr-feedback>
-} @else if (!selectedRoot()) {
-<section class="stack">
-  <h2 class="section-title">{{ t().rootsTitle }}</h2>
-  @if (roots().length === 0) {
-  <mr-feedback tone="info">{{ t().noRoots }}</mr-feedback>
+<section class="flex flex-col gap-4 rounded-lg border border-mr-border bg-mr-surface p-4">
+  @if (!available()) {
+    <p-message severity="warn">{{ reasonText() }}</p-message>
   } @else {
-  <div class="roots-grid">
-    @for (root of roots(); track root.id) {
-    <button type="button" class="panel root-card" (click)="openRoot(root)">
-      <div class="root-card__head">
-        <mr-icon name="storage" />
-        <span class="root-card__label">{{ root.label }}</span>
-      </div>
-      <span class="mr-mono root-card__id" [title]="root.id">
-        {{ t().rootId }}: {{ root.id.slice(0, 12) }}…
-      </span>
-    </button>
+    <div class="flex flex-wrap items-center gap-3">
+      <p-select
+        [options]="roots()"
+        optionLabel="label"
+        optionValue="id"
+        [placeholder]="t().selectRoot"
+        [ngModel]="selectedRootId()"
+        (ngModelChange)="selectRoot($event)"
+        styleClass="min-w-64"
+      />
+      @if (parentPath() !== null) {
+        <p-button
+          [label]="t().up"
+          icon="pi pi-arrow-up"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="goUp()"
+        />
+      }
+    </div>
+
+    @if (error()) {
+      <p-message severity="error">{{ error() }}</p-message>
     }
-  </div>
+
+    @if (selectedRootId()) {
+      <p-table
+        [value]="entries()"
+        [loading]="busy()"
+        rowHover
+      >
+        <ng-template #header>
+          <tr>
+            <th>{{ t().name }}</th>
+            <th>{{ t().path }}</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-entry>
+          <tr
+            [class.cursor-pointer]="entry.type === 'directory'"
+            (click)="openEntry(entry)"
+          >
+            <td class="flex items-center gap-2 text-sm text-mr-text">
+              <i
+                class="pi"
+                [class.pi-folder]="entry.type === 'directory'"
+                [class.text-mr-accent]="entry.type === 'directory'"
+                [class.pi-file]="entry.type !== 'directory'"
+                [class.text-mr-text-muted]="entry.type !== 'directory'"
+                aria-hidden="true"
+              ></i>
+              <span>{{ entry.name }}</span>
+            </td>
+            <td class="mr-literal text-xs text-mr-text-muted">{{ entry.path }}</td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+          <tr>
+            <td colspan="2" class="py-6 text-center text-sm text-mr-text-muted">
+              {{ t().emptyFolder }}
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    }
   }
 </section>
-} @else {
-<div class="storage-toolbar">
-  <button type="button" class="btn btn--sm" (click)="backToRoots()">
-    <mr-icon name="chevronLeft" [size]="15" />
-    <span>{{ t().rootsTitle }}</span>
-  </button>
-  @if (parentPath() !== null) {
-  <button type="button" class="btn btn--sm" (click)="openDirectory(parentPath()!)">
-    <mr-icon name="arrowUp" [size]="15" />
-    <span>{{ t().upDirectory }}</span>
-  </button>
-  } @if (storagePath()) {
-  <span class="mr-mono path-pill">{{ storagePath() }}</span>
-  }
-</div>
-
-@if (error()) {
-<div class="banner-slot">
-  <mr-feedback tone="error">{{ error() }}</mr-feedback>
-</div>
-}
-
-<div class="grid-card">
-  <div class="grid-scroll">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th scope="col">{{ t().entryName }}</th>
-          <th scope="col">{{ t().entryPath }}</th>
-          <th scope="col">{{ t().entryType }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        @if (busy()) {
-        <tr>
-          <td colspan="3" class="empty-cell">{{ t().loading }}</td>
-        </tr>
-        } @else { @for (entry of entries(); track entry.path) {
-        <tr>
-          <td>
-            @if (entry.type === 'directory') {
-            <button type="button" class="entry-link" (click)="openDirectory(entry.path)">
-              <mr-icon name="folder" [size]="16" />
-              <span>{{ entry.name }}</span>
-            </button>
-            } @else {
-            <span class="entry-file">
-              <mr-icon name="file" [size]="16" />
-              <span>{{ entry.name }}</span>
-            </span>
-            }
-          </td>
-          <td class="mr-mono">{{ entry.path }}</td>
-          <td>
-            <span class="status-pill">
-              <mr-icon [name]="entry.type === 'directory' ? 'folder' : 'file'" [size]="13" />
-              <span>{{ entry.type === 'directory' ? t().folder : t().file }}</span>
-            </span>
-          </td>
-        </tr>
-        } @empty {
-        <tr>
-          <td colspan="3" class="empty-cell">{{ t().emptyFolder }}</td>
-        </tr>
-        } }
-      </tbody>
-    </table>
-  </div>
-</div>
-}

@@ -1,4 +1,6 @@
 import {
+  BUILTIN_LOCALES,
+  DARK_THEMES,
   DEFAULT_UI_PREFERENCES,
   DensityPreference,
   HeaderSizePreference,
@@ -8,35 +10,30 @@ import {
 } from '../models/manager.models';
 
 export const PREFERENCES_STORAGE_KEY = 'mr.ui.preferences';
-const LEGACY_THEME_KEY = 'manager-theme';
-const LEGACY_LANGUAGE_KEY = 'manager-language';
-const LEGACY_SIDEBAR_KEY = 'manager-sidebar-collapsed';
 
-const ALLOWED_THEMES: ReadonlySet<ThemePreference> = new Set(['dark', 'light', 'system']);
-const ALLOWED_DENSITIES: ReadonlySet<DensityPreference> = new Set(['standard', 'comfy', 'compact']);
-const ALLOWED_HEADERS: ReadonlySet<HeaderSizePreference> = new Set(['tall', 'short']);
-const ALLOWED_LOCALES: ReadonlySet<Locale> = new Set(['en', 'es', 'ca']);
+const SAFE_PREFERENCE_VALUE = /^[a-z0-9][a-z0-9_-]{0,63}$/;
+const ALLOWED_LOCALES: ReadonlySet<string> = new Set(BUILTIN_LOCALES);
+
+export function isSafePreferenceValue(value: unknown): value is string {
+  return typeof value === 'string' && SAFE_PREFERENCE_VALUE.test(value);
+}
 
 export function isThemePreference(value: unknown): value is ThemePreference {
-  return typeof value === 'string' && ALLOWED_THEMES.has(value as ThemePreference);
+  return isSafePreferenceValue(value);
 }
 
 export function isDensityPreference(value: unknown): value is DensityPreference {
-  return typeof value === 'string' && ALLOWED_DENSITIES.has(value as DensityPreference);
+  return isSafePreferenceValue(value);
 }
 
 export function isHeaderSizePreference(value: unknown): value is HeaderSizePreference {
-  return typeof value === 'string' && ALLOWED_HEADERS.has(value as HeaderSizePreference);
+  return isSafePreferenceValue(value);
 }
 
 export function isLocale(value: unknown): value is Locale {
-  return typeof value === 'string' && ALLOWED_LOCALES.has(value as Locale);
+  return typeof value === 'string' && ALLOWED_LOCALES.has(value);
 }
 
-/**
- * Sanitize an arbitrary object into a full canonical UiPreferences object,
- * falling back per field to the provided baseline (or DEFAULT_UI_PREFERENCES).
- */
 export function sanitizePreferences(
   input: unknown,
   fallback: UiPreferences = DEFAULT_UI_PREFERENCES,
@@ -63,9 +60,6 @@ export function sanitizePreferences(
   };
 }
 
-/**
- * Sanitize a partial patch object, retaining only valid allowlisted keys.
- */
 export function sanitizePreferencesPatch(patch: Partial<UiPreferences>): Partial<UiPreferences> {
   const clean: Partial<UiPreferences> = {};
   if (isThemePreference(patch.theme)) clean.theme = patch.theme;
@@ -87,47 +81,30 @@ export function detectBrowserLocale(): Locale {
   return isLocale(candidate) ? candidate : DEFAULT_UI_PREFERENCES.language;
 }
 
-/**
- * Read persisted preferences from localStorage with one-time fallback from legacy keys.
- */
 export function readStoredPreferences(storage: Storage | null): UiPreferences {
   const base: UiPreferences = {
     ...DEFAULT_UI_PREFERENCES,
     language: detectBrowserLocale(),
   };
   if (!storage) return base;
-
   try {
     const raw = storage.getItem(PREFERENCES_STORAGE_KEY);
-    if (raw) {
-      return sanitizePreferences(JSON.parse(raw), base);
-    }
-
-    // One-time read fallback from legacy Phase 1 Manager keys
-    const legacyTheme = storage.getItem(LEGACY_THEME_KEY);
-    const legacyLang = storage.getItem(LEGACY_LANGUAGE_KEY);
-    const legacySidebar = storage.getItem(LEGACY_SIDEBAR_KEY);
-
-    return sanitizePreferences(
-      {
-        theme: legacyTheme ?? undefined,
-        language: legacyLang ?? undefined,
-        sidebarCollapsed:
-          legacySidebar === 'true' ? true : legacySidebar === 'false' ? false : undefined,
-      },
-      base,
-    );
+    return raw ? sanitizePreferences(JSON.parse(raw), base) : base;
   } catch {
     return base;
   }
 }
 
-/**
- * Apply UI preference attributes to the root HTML element synchronously.
- */
 export function applyPreferencesToDom(prefs: UiPreferences, root: HTMLElement): void {
   root.dataset['theme'] = prefs.theme;
   root.dataset['density'] = prefs.density;
   root.dataset['headerSize'] = prefs.headerSize;
   root.lang = prefs.language;
+
+  const prefersDark =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const isDark =
+    DARK_THEMES.has(prefs.theme) || (prefs.theme === 'system' && prefersDark);
+  root.classList.toggle('mr-dark-theme', isDark);
 }

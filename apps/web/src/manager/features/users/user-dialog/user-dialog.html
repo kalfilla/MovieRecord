@@ -1,98 +1,95 @@
-<mr-dialog
-  [title]="title()"
-  [shareUrl]="shareUrl()"
-  [copyLabel]="t().copy"
-  [copiedLabel]="t().copied"
-  [closeLabel]="t().close"
-  showFooter
-  (close)="close.emit()"
+<p-dialog
+  [visible]="mode() !== null"
+  (visibleChange)="!$event && closed.emit()"
+  [modal]="true"
+  [header]="mode() === 'create' ? t().createUser : user()?.name || t().users"
+  [style]="{ width: '28rem', maxWidth: '95vw' }"
 >
-  @if (mode() === 'view' && user(); as person) {
-  <dl class="detail-list">
-    <dt>{{ t().name }}</dt>
-    <dd>{{ person.name }}</dd>
-    <dt>{{ t().username }}</dt>
-    <dd class="mr-mono">{{ person.username }}</dd>
-    <dt>{{ t().status }}</dt>
-    <dd>
-      <span
-        class="status-pill"
-        [class.status--success]="person.enabled"
-        [class.status--warn]="!person.enabled"
-      >
-        <mr-icon [name]="person.enabled ? 'checkCircle' : 'warning'" [size]="13" />
-        <span>{{ person.enabled ? t().enabled : t().disabled }}</span>
-      </span>
-    </dd>
-    <dt>{{ t().rootId }}</dt>
-    <dd class="mr-mono small-id">{{ person.id }}</dd>
-  </dl>
-  } @else {
-  <form id="user-dialog-form" class="stack" [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="flex flex-col gap-4">
     @if (formError()) {
-    <mr-feedback tone="error">{{ formError() }}</mr-feedback>
+      <p-message severity="error">{{ formError() }}</p-message>
     }
 
-    <div class="field">
-      <label for="user-username">{{ t().username }}</label>
-      <input
-        id="user-username"
-        type="text"
-        class="mr-mono"
-        formControlName="username"
-        maxlength="64"
-        autocomplete="off"
-        [attr.aria-invalid]="form.controls.username.invalid && form.controls.username.touched"
-      />
-    </div>
+    @if (mode() === 'view' && user(); as u) {
+      <div class="flex flex-col gap-3">
+        <div class="flex flex-col gap-1">
+          <span class="mr-mono text-xs uppercase text-mr-text-muted">{{ t().username }}</span>
+          <span class="mr-mono text-sm text-mr-text">{{ u.username }}</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <span class="mr-mono text-xs uppercase text-mr-text-muted">{{ t().displayName }}</span>
+          <span class="text-sm text-mr-text">{{ u.name }}</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <span class="mr-mono text-xs uppercase text-mr-text-muted">{{ t().status }}</span>
+          <p-tag
+            [value]="u.enabled ? t().active : t().inactive"
+            [severity]="u.enabled ? 'success' : 'secondary'"
+          />
+        </div>
+      </div>
+    } @else if (mode() === 'create' || mode() === 'edit') {
+      <div class="flex flex-col gap-2">
+        <label for="user-username" class="text-sm font-medium text-mr-text">
+          {{ t().username }}
+        </label>
+        <input
+          id="user-username"
+          pInputText
+          type="text"
+          class="w-full"
+          [ngModel]="username()"
+          (ngModelChange)="username.set($event)"
+          [disabled]="mode() === 'edit'"
+        />
+      </div>
 
-    <div class="field">
-      <label for="user-name">{{ t().name }}</label>
-      <input
-        id="user-name"
-        type="text"
-        formControlName="name"
-        maxlength="100"
-        [attr.aria-invalid]="form.controls.name.invalid && form.controls.name.touched"
-      />
-    </div>
-
-    <div class="field">
-      <label for="user-password">{{ t().password }}</label>
-      <input
-        id="user-password"
-        type="password"
-        formControlName="password"
-        maxlength="256"
-        autocomplete="new-password"
-        [attr.aria-invalid]="form.controls.password.invalid && form.controls.password.touched"
-      />
-    </div>
-
-    <label class="checkbox-row">
-      <input type="checkbox" formControlName="enabled" />
-      <span>{{ t().enabled }}</span>
-    </label>
-  </form>
-  }
-
-  <div footer class="dialog-footer-actions">
-    @if (mode() === 'view' && user()) {
-    <button type="button" class="btn btn--sm" (click)="close.emit()">{{ t().close }}</button>
-    <button type="button" class="btn btn--primary btn--sm" (click)="switchToEdit.emit()">
-      <mr-icon name="edit" [size]="15" />
-      <span>{{ t().edit }}</span>
-    </button>
-    } @else {
-    <button type="button" class="btn btn--sm" (click)="close.emit()">{{ t().cancel }}</button>
-    <button
-      type="submit"
-      form="user-dialog-form"
-      class="btn btn--primary btn--sm"
-      [disabled]="busy()"
-    >
-      {{ t().save }}
-    </button>
+      <div class="flex flex-col gap-2">
+        <label for="user-display-name" class="text-sm font-medium text-mr-text">
+          {{ t().displayName }}
+        </label>
+        <input
+          id="user-display-name"
+          pInputText
+          type="text"
+          class="w-full"
+          [ngModel]="displayName()"
+          (ngModelChange)="displayName.set($event)"
+        />
+      </div>
     }
   </div>
-</mr-dialog>
+
+  <ng-template #footer>
+    <div class="flex flex-wrap justify-end gap-2">
+      @if (mode() === 'view' && user(); as u) {
+        <p-button
+          [label]="u.enabled ? t().deactivate : t().activate"
+          [severity]="u.enabled ? 'warn' : 'success'"
+          [outlined]="true"
+          [disabled]="busy()"
+          (onClick)="toggleEnabledRequested.emit()"
+        />
+        <p-button
+          [label]="t().edit"
+          icon="pi pi-pencil"
+          (onClick)="editRequested.emit()"
+        />
+      } @else {
+        <p-button
+          [label]="t().cancel"
+          severity="secondary"
+          [text]="true"
+          [disabled]="busy()"
+          (onClick)="closed.emit()"
+        />
+        <p-button
+          [label]="t().save"
+          icon="pi pi-check"
+          [loading]="busy()"
+          (onClick)="submit()"
+        />
+      }
+    </div>
+  </ng-template>
+</p-dialog>

@@ -1,0 +1,81 @@
+<mr-page-heading
+  title="Durable Jobs &amp; Normalization"
+  subtitle="PostgreSQL atomic leases, fencing tokens, reviewable diffs, and quarantine-first safety (never auto-delete)."
+/>
+
+<div class="flex flex-col gap-6">
+  <section class="rounded-lg border border-mr-border bg-mr-surface p-4">
+    <h2 class="mr-display mt-0 mb-3 text-base text-mr-text">Active &amp; Recent Jobs</h2>
+    <p-table [value]="jobs()" rowHover>
+      <ng-template #header>
+        <tr>
+          <th>Job ID</th>
+          <th>Type</th>
+          <th>Status</th>
+          <th>Progress</th>
+          <th>Lease Owner</th>
+          <th>Fencing</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-job>
+        <tr>
+          <td class="mr-literal text-xs">{{ job.id }}</td>
+          <td class="mr-mono text-xs">{{ job.type }}</td>
+          <td>
+            <p-tag
+              [value]="job.status"
+              [severity]="job.status === 'COMPLETED' ? 'success' : job.status === 'RUNNING' ? 'info' : 'warn'"
+            />
+          </td>
+          <td class="min-w-40"><p-progressbar [value]="job.progress" /></td>
+          <td class="mr-mono text-xs text-mr-text-muted">{{ job.leaseOwner }}</td>
+          <td class="mr-mono text-xs">#{{ job.fencingToken }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </section>
+
+  <section class="rounded-lg border border-mr-border bg-mr-surface p-4">
+    <h2 class="mr-display mt-0 mb-3 text-base text-mr-text">Reviewable Normalization Plan</h2>
+    <p-table [value]="diffs()" rowHover>
+      <ng-template #header>
+        <tr>
+          <th>Original Path</th>
+          <th>Proposed Path</th>
+          <th>Rule Source</th>
+          <th>State</th>
+          <th class="text-right">Action</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-item>
+        <tr>
+          <td class="mr-literal text-xs text-mr-text-muted">{{ item.original }}</td>
+          <td class="mr-literal text-xs text-mr-text">{{ item.proposed }}</td>
+          <td>
+            <p-tag
+              [value]="item.source"
+              [severity]="item.source === 'DETERMINISTIC' ? 'success' : 'warn'"
+            />
+          </td>
+          <td>
+            <p-tag
+              [value]="item.state"
+              [severity]="item.state === 'READY' ? 'info' : item.state === 'QUARANTINE' ? 'warn' : 'danger'"
+            />
+          </td>
+          <td class="text-right">
+            <p-button
+              label="Quarantine"
+              icon="pi pi-shield"
+              severity="warn"
+              [outlined]="true"
+              size="small"
+              [disabled]="item.state === 'QUARANTINE'"
+              (onClick)="quarantine(item)"
+            />
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </section>
+</div>

@@ -1,23 +1,26 @@
-import { DestroyRef, Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
+import { ConfirmationService } from 'primeng/api';
+import { ButtonModule } from 'primeng/button';
+import { TableModule } from 'primeng/table';
+import { TagModule } from 'primeng/tag';
+import { TooltipModule } from 'primeng/tooltip';
 import { parseApiError } from '../../core/api/api-error';
 import { ManagerApiService } from '../../core/api/manager-api.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { USERNAME_PATTERN, UserRecord, UsersPage } from '../../core/models/manager.models';
 import { BreadcrumbsService } from '../../core/navigation/breadcrumbs.service';
 import { NotificationService } from '../../core/navigation/notification.service';
-import { DataGrid } from '../../shared/data-grid/data-grid';
-import { Icon } from '../../shared/icon/icon';
 import { PageHeading } from '../../shared/page-heading/page-heading';
 import { toAbsoluteUrl, userDeepLinkUrl, userQueryParams } from '../../shared/routing/deep-link';
 import { UserDialog, UserDialogMode, UserSavePayload } from './user-dialog/user-dialog';
 
 @Component({
   selector: 'mr-users',
-  imports: [PageHeading, DataGrid, Icon, UserDialog],
+  imports: [PageHeading, TableModule, TagModule, ButtonModule, TooltipModule, UserDialog],
   templateUrl: './users.html',
-  styleUrl: './users.scss',
+  styleUrl: './users.css',
 })
 export class Users {
   private readonly api = inject(ManagerApiService);
@@ -25,6 +28,7 @@ export class Users {
   private readonly router = inject(Router);
   private readonly breadcrumbs = inject(BreadcrumbsService);
   private readonly notifications = inject(NotificationService);
+  private readonly confirmation = inject(ConfirmationService);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly i18n = inject(I18nService);
@@ -61,21 +65,16 @@ export class Users {
           { key: 'users', label: dict.users, current: true },
         ],
         (key) => {
-          if (key === 'home') {
-            void this.router.navigateByUrl('/manager');
-          }
+          if (key === 'home') void this.router.navigateByUrl('/manager');
         },
       );
     });
 
     this.destroyRef.onDestroy(() => {
-      if (this.copiedTimer !== null) {
-        window.clearTimeout(this.copiedTimer);
-      }
+      if (this.copiedTimer !== null) window.clearTimeout(this.copiedTimer);
     });
 
     void this.loadUsers(0);
-
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       void this.syncUserDialog(params.get('registro'), params.get('modo'));
     });
@@ -84,15 +83,15 @@ export class Users {
   protected async loadUsers(index = 0): Promise<void> {
     const generation = ++this.usersGeneration;
     this.usersLoading.set(true);
-    this.notifications.clearError();
     try {
       const data = await this.api.getUsers(index, 20);
       if (generation !== this.usersGeneration) return;
       this.usersPage.set(data);
       this.usersPageIndex.set(data.page.number);
     } catch {
-      if (generation !== this.usersGeneration) return;
-      this.notifications.setError(this.t().error);
+      if (generation === this.usersGeneration) {
+        this.notifications.setError(this.t().error);
+      }
     } finally {
       if (generation === this.usersGeneration) {
         this.usersLoading.set(false);
@@ -101,7 +100,6 @@ export class Users {
   }
 
   protected async openUserDialog(user: UserRecord, mode: 'view' | 'edit'): Promise<void> {
-    this.notifications.clearError();
     this.formError.set('');
     await this.router.navigate(['/manager/users'], {
       queryParams: userQueryParams(user.id, mode),
@@ -109,7 +107,6 @@ export class Users {
   }
 
   protected openCreateUser(): void {
-    this.notifications.clearError();
     this.formError.set('');
     this.activeUser.set(null);
     this.dialogMode.set('create');
@@ -121,62 +118,58 @@ export class Users {
     await this.openUserDialog(user, 'edit');
   }
 
-  protected async closeUserDialog(): Promise<void> {
-    this.formError.set('');
-    const wasCreate = this.dialogMode() === 'create';
-    this.activeUser.set(null);
+  protected async closeDialog(): Promise<void> {
     this.dialogMode.set(null);
-    if (!wasCreate) {
-      await this.router.navigate(['/manager/users']);
-    }
+    this.activeUser.set(null);
+    this.formError.set('');
+    await this.router.navigate(['/manager/users'], { queryParams: {} });
   }
 
   protected async saveUser(payload: UserSavePayload): Promise<void> {
-    const person = this.activeUser();
-    if (!payload.name || payload.name.length > 100) {
-      this.formError.set(this.t().invalidUserForm);
+    this.formError.set('');
+    const mode = this.dialogMode();
+    if (mode === 'create' && !USERNAME_PATTERN.test(payload.username)) {
+      this.formError.set(this.t().invalidUsername);
       return;
     }
-    if (!person) {
-      if (
-        !USERNAME_PATTERN.test(payload.username) ||
-        !payload.password ||
-        payload.password.length > 256
-      ) {
-        this.formError.set(this.t().invalidUserForm);
-        return;
-      }
+    if (!payload.name) {
+      this.formError.set(this.t().requiredName);
+      return;
     }
-
     try {
       this.busy.set(true);
-      this.formError.set('');
-      if (person) {
-        await this.api.updateUser(person.id, { name: payload.name, enabled: payload.enabled });
-      } else {
+      if (mode === 'create') {
         await this.api.createUser({
           username: payload.username,
           name: payload.name,
-          password: payload.password,
+          password: crypto.randomUUID(),
+        });
+      } else if (mode === 'edit' && this.activeUser()) {
+        await this.api.updateUser(this.activeUser()!.id, {
+          name: payload.name,
+          enabled: this.activeUser()!.enabled,
         });
       }
-      await this.closeUserDialog();
-      this.notifications.showNotice(this.t().userSaved);
+      this.notifications.showNotice(this.t().saved);
+      await this.closeDialog();
       await this.loadUsers(this.usersPageIndex());
     } catch (err) {
       const parsed = parseApiError(err);
-      this.formError.set(
-        parsed.status === 409
-          ? this.t().duplicateUser
-          : parsed.status === 403
-            ? this.t().protectedUser
-            : parsed.status === 404
-              ? this.t().notFound
-              : this.t().error,
-      );
+      this.formError.set(parsed.detail || this.t().error);
     } finally {
       this.busy.set(false);
     }
+  }
+
+  protected confirmToggleEnabled(user: UserRecord): void {
+    const next = !user.enabled;
+    this.confirmation.confirm({
+      header: next ? this.t().activate : this.t().deactivate,
+      message: `${user.name} (${user.username})`,
+      accept: () => {
+        void this.setUserEnabled(user, next);
+      },
+    });
   }
 
   protected async copyPageLink(): Promise<void> {
@@ -184,36 +177,47 @@ export class Users {
       await navigator.clipboard.writeText(toAbsoluteUrl(this.pageShareUrl()));
       this.pageCopied.set(true);
       if (this.copiedTimer !== null) window.clearTimeout(this.copiedTimer);
-      this.copiedTimer = window.setTimeout(() => this.pageCopied.set(false), 1800);
+      this.copiedTimer = window.setTimeout(() => this.pageCopied.set(false), 2000);
     } catch {
-      this.pageCopied.set(false);
+      this.notifications.setError(this.t().error);
     }
   }
 
-  private async syncUserDialog(id: string | null, modeParam: string | null): Promise<void> {
-    const generation = ++this.personGeneration;
+  private async setUserEnabled(user: UserRecord, enabled: boolean): Promise<void> {
+    try {
+      this.busy.set(true);
+      await this.api.updateUser(user.id, { name: user.name, enabled });
+      this.notifications.showNotice(this.t().saved);
+      if (this.activeUser()?.id === user.id) {
+        this.activeUser.set({ ...user, enabled });
+      }
+      await this.loadUsers(this.usersPageIndex());
+    } catch {
+      this.notifications.setError(this.t().error);
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  private async syncUserDialog(id: string | null, rawMode: string | null): Promise<void> {
     if (!id) {
       if (this.dialogMode() !== 'create') {
-        this.activeUser.set(null);
         this.dialogMode.set(null);
-        this.formError.set('');
+        this.activeUser.set(null);
       }
       return;
     }
-
-    const mode: 'view' | 'edit' = modeParam === 'edit' ? 'edit' : 'view';
-    this.formError.set('');
+    const mode: UserDialogMode = rawMode === 'edit' ? 'edit' : 'view';
+    const generation = ++this.personGeneration;
     try {
       const person = await this.api.getUser(id);
       if (generation !== this.personGeneration) return;
       this.activeUser.set(person);
       this.dialogMode.set(mode);
-    } catch (err) {
-      if (generation !== this.personGeneration) return;
-      const parsed = parseApiError(err);
-      this.notifications.setError(parsed.status === 404 ? this.t().notFound : this.t().error);
-      this.activeUser.set(null);
-      this.dialogMode.set(null);
+    } catch {
+      if (generation === this.personGeneration) {
+        this.notifications.setError(this.t().error);
+      }
     }
   }
 }

@@ -1,0 +1,30 @@
+<mr-page-heading
+  title="Stack Health"
+  subtitle="Service status and Grafana-style time range picker (no raw Docker socket exposure)."
+>
+  <div actions class="flex gap-1">
+    @for (range of ranges; track range) {
+      <p-button
+        [label]="range"
+        size="small"
+        [severity]="selectedRange() === range ? 'primary' : 'secondary'"
+        [outlined]="selectedRange() !== range"
+        (onClick)="selectedRange.set(range)"
+      />
+    }
+  </div>
+</mr-page-heading>
+
+<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+  @for (svc of services(); track svc.name) {
+    <p-card [header]="svc.name">
+      <div class="flex items-center justify-between gap-2">
+        <span class="mr-mono text-xs text-mr-text-muted">{{ svc.detail }}</span>
+        <p-tag
+          [value]="svc.status"
+          [severity]="svc.status === 'UP' ? 'success' : 'warn'"
+        />
+      </div>
+    </p-card>
+  }
+</div>

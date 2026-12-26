@@ -18,6 +18,17 @@ See [product.md](product.md) for delivery order (**Manager → web viewer → An
 
 ## Manager — current product priority
 
+### SPA Migration Roadmap (V0 → V5, `prototypes/` frozen as visual spec)
+
+- [ ] **V0 — Foundation, Latest Versions, PrimeNG v22 + Tailwind CSS v4 & Design System (in progress):** Upgrade backend (`Spring Boot 4.2.1`, `Springdoc 3.3.0`) and Angular (`22.3.4`, `PrimeNG 22.1.6`, `Tailwind CSS 4.3.5`, `tailwindcss-primeui 0.6.1`, `TypeScript 6.0.x`); validate user preferences by safe identifier format (tolerant `comfy → compact` read migration); add Keycloak `movierecord-dev` role; rebuild Manager shell, `login`, `home`, `profile` (9 Starfield themes + `system`, 3 densities), `users`, `storage`, and lazy `/manager/design-system` vertical (linking to upstream `primeng.org` docs). Keep `tv` build isolated.
+- [ ] **V1 — Storage & Local Discovery Agents:** Real `storage` roots/units discovery, TreeSize/Baobab explorer (`p-treetable` + treemap), `STORAGE_MOVE` 4-step flow, outbound-only agent registration/pairing + standalone `agent-ui`.
+- [ ] **V2 — Durable Jobs & Reviewable Normalization:** `jobs` + `runner` modules, PostgreSQL atomic leases/fencing, WebSockets + REST reconcile, 5-stage Job Detail, `STORAGE_SCAN` / `STORAGE_NORMALIZE` / `SERIES_GAP_REPORT` / `LOG_PURGE`, Quarantine-first ladder.
+- [ ] **V3 — Masters & Dynamic Libraries + Ingestion PRs:** `catalog` masters (`Tipos de contenido`, `Consolas/Plataformas`, `Extensiones sidecar`, Windows natural dirs-first sorting), Dynamic Libraries (`catalogProfile`, no ACLs on libraries) + PR-style ingestion queue.
+- [ ] **V4 — 3-Tier Collections & Viewer Profiles:** Single-boundary ACLs on Collections (`Mías`/`Compartidas` RO|RW/`Públicas`, hierarchical catalog explorer, immutable `Rev #N`), Viewer Profiles (`Perfil ∩ Usuario` ceiling, 4-digit PIN, Favorites & Shared Playlists).
+- [ ] **V5 — Content Viewer, Stack Health & Keycloak Theme:** Web Viewer (`viewer` + `viewer-detail`, Range/seek streaming), Stack Health (Grafana-style `TimeRangePicker`, ring buffer + Prometheus SPI), Keycloak 26 Starfield Login Theme.
+
+### Detailed acceptance criteria
+
 - [ ] Verify the standard Angular CLI, NGINX, and Spring development workflow and Keycloak accounts against a running Dev Container.
 - [ ] Validate future streaming memory, first byte, Range, seek, and cancellation before viewer delivery.
 - [ ] Discover local, removable, or configured UNC sources independently. Show partial results, cancellation, timeouts, and per-source errors. Detect aliases and overlapping roots. Offline does not imply deleted. Unknown writable quota blocks cross-volume moves.
@@ -78,7 +89,7 @@ See [product.md](product.md) for delivery order (**Manager → web viewer → An
 - [ ] Implement **Storage Explorer TreeSize/Baobab** modes in Manager: classic drill-down table, expandable hierarchical tree with proportional usage bars (`%`, size, file count), and interactive treemap heatmap with hover tooltips and drill-down, all sortable by name/size/files `ASC`/`DESC`.
 - [ ] Implement **Reviewable Normalization & Duplicates** screen in Manager: Before→After diff plan (Spanish titles, pinned `One Piece`/`Kimetsu no Yaiba`), `Por obra` vs `Plano` layout toggle, distinct Untrusted AI vs Deterministic rule badges, blocked collision/traversal states, and exact vs probable duplicates tab.
 - [ ] Implement **Curated Library Builder** screen in Manager: typed query filters, pinned inclusions/exclusions, live matching preview, immutable revision publish (`Rev #14 → #15`), and per-profile grant matrix with separate search scope.
-- [ ] Build custom **Keycloak 26 Starfield login theme** matching the `keycloak-login` prototype (hero live-SVG Glitch Logo, realm badge, password visibility toggle, state views for invalid/disabled/expired/MFA, `es`/`en`/`ca` switcher) and wire it into `.devcontainer/compose.yaml`.
+- [x] Build custom **Keycloak 26 Starfield login theme** (`.devcontainer/keycloak/themes/movierecord/login/`, local fonts + `movierecord.svg`, `en`/`es`/`ca`) and wire it into `.devcontainer/compose.yaml`, `movierecord-dev-realm.json`, and `scripts/provision-manager-dev.py`. (Recreate `keycloak` container on host to attach the new read-only mount.)
 - [ ] Regenerate raster brand assets (`movierecord.{png,jpg}`, `favicon.{png,jpg,ico}`, `favicon-32.png`, `apple-touch-icon.png`) via `bash brand/export.sh` on a host with Inkscape + ImageMagick from the reconstructed `580×124` `movierecord.svg` and `192×192` square `favicon.svg`.
 - [ ] Validate the 4-tab Bootstrap 5.3 Design System Showroom (`Fundamentos y Marca`, `Controles y Estados`, `Formularios Reales`, `Grids, Listas y Overlays`) with `Vista previa | Código | Uso y notas` living-doc cards at `http://localhost:4200/prototypes/design-system.html`.
 - [x] **UI library decision (`apps/web`):** Chose **PrimeNG v22 (Community License)** for personal, non-commercial domestic use; discarded `@angular/material` M3 (and did not select `@openng/optimus-ui` or Bootstrap 5.3). Keep `package.json`/`pnpm-lock.yaml` clean until migration begins.

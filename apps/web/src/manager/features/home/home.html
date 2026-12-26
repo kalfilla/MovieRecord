@@ -1,31 +1,55 @@
-<mr-page-heading [title]="t().welcome" [subtitle]="t().welcomeSub">
-  <span badge class="badge" [class.badge--accent]="auth.me()?.admin">
-    <mr-icon [name]="auth.me()?.admin ? 'shield' : 'profile'" [size]="14" />
-    <span>{{ auth.me()?.admin ? t().adminBadge : t().memberBadge }}</span>
+<mr-page-heading [title]="t().home" [subtitle]="t().commandSubtitle">
+  <span badge>
+    <p-tag value="v1.0b · Vertical 0" severity="info" />
   </span>
 </mr-page-heading>
 
-<section class="card-grid" [attr.aria-label]="t().quickLinks">
-  <article class="panel feature-card">
-    <div class="feature-card__icon"><mr-icon name="profile" /></div>
-    <h2>{{ t().profile }}</h2>
-    <p class="muted">{{ t().profileCardDesc }}</p>
-    <a class="btn btn--sm" routerLink="/manager/profile">{{ t().openSection }}</a>
-  </article>
+<div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+  <p-card [header]="t().profile">
+    <p class="mt-0 mb-4 text-sm text-mr-text-muted">{{ t().profileSummary }}</p>
+    <p-button
+      [label]="t().profile"
+      icon="pi pi-user"
+      severity="secondary"
+      [outlined]="true"
+      routerLink="/manager/profile"
+    />
+  </p-card>
 
-  @if (auth.me()?.admin) {
-  <article class="panel feature-card">
-    <div class="feature-card__icon"><mr-icon name="users" /></div>
-    <h2>{{ t().users }}</h2>
-    <p class="muted">{{ t().usersCardDesc }}</p>
-    <a class="btn btn--sm" routerLink="/manager/users">{{ t().openSection }}</a>
-  </article>
+  @if (auth.isAdmin()) {
+    <p-card [header]="t().storage">
+      <p class="mt-0 mb-4 text-sm text-mr-text-muted">{{ t().storageSummary }}</p>
+      <p-button
+        [label]="t().storage"
+        icon="pi pi-server"
+        routerLink="/manager/storage"
+      />
+    </p-card>
 
-  <article class="panel feature-card">
-    <div class="feature-card__icon"><mr-icon name="storage" /></div>
-    <h2>{{ t().storage }}</h2>
-    <p class="muted">{{ t().storageCardDesc }}</p>
-    <a class="btn btn--sm" routerLink="/manager/storage">{{ t().openSection }}</a>
-  </article>
+    <p-card [header]="t().users">
+      <p class="mt-0 mb-4 text-sm text-mr-text-muted">{{ t().usersSummary }}</p>
+      <p-button
+        [label]="t().users"
+        icon="pi pi-users"
+        severity="secondary"
+        [outlined]="true"
+        routerLink="/manager/users"
+      />
+    </p-card>
   }
-</section>
+
+  @if (auth.canAccessDesignSystem()) {
+    <p-card header="Design System">
+      <p class="mt-0 mb-4 text-sm text-mr-text-muted">
+        Starfield tokens, 9 themes + system, density v3, Glitch Logo &amp; PrimeNG v22 previews.
+      </p>
+      <p-button
+        label="Open Design System"
+        icon="pi pi-palette"
+        severity="warn"
+        [outlined]="true"
+        routerLink="/manager/design-system"
+      />
+    </p-card>
+  }
+</div>

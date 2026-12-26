@@ -91,7 +91,7 @@ class PreferencesControllerTest {
             put("/api/v1/manager/me/preferences")
                 .header("Authorization", AUTH)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"theme\":\"invalid\",\"unknown\":true,\"language\":null}"))
+                .content("{\"theme\":\"../invalid\",\"unknown\":true,\"language\":null}"))
         .andExpect(status().isBadRequest())
         .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
         .andExpect(jsonPath("$.type").value("urn:movierecord:error:preferences-invalid"))
@@ -100,7 +100,9 @@ class PreferencesControllerTest {
         .andExpect(jsonPath("$.detail").value("Invalid user preferences payload"))
         .andExpect(jsonPath("$.instance").value("/api/v1/manager/me/preferences"))
         .andExpect(jsonPath("$.code").value("PREFERENCES_INVALID"))
-        .andExpect(jsonPath("$.errors.theme").value("Allowed values: dark, light, system"))
+        .andExpect(
+            jsonPath("$.errors.theme")
+                .value("Expected a safe lowercase identifier (1-64 chars: a-z, 0-9, -, _)"))
         .andExpect(jsonPath("$.errors.unknown").value("Unknown preference field"))
         .andExpect(jsonPath("$.errors.language").value("Must not be null"));
   }

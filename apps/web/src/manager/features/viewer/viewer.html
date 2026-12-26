@@ -1,0 +1,59 @@
+<mr-page-heading
+  title="Online Viewer"
+  subtitle="Extensible MediaViewerRegistry supporting video (HTTP Range), audio (.mp3), Markdown (.md), and opt-in Nostalgist."
+/>
+
+<div class="flex flex-col gap-6">
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    @for (def of registry.all(); track def.kind) {
+      <div class="rounded-lg border border-mr-border bg-mr-surface p-3">
+        <div class="flex items-center gap-2 text-sm font-semibold text-mr-text">
+          <i [class]="def.icon + ' text-mr-accent'" aria-hidden="true"></i>
+          <span>{{ def.label }}</span>
+        </div>
+        <div class="mr-literal mt-1 text-[11px] text-mr-text-muted">{{ def.extensions.join(', ') }}</div>
+      </div>
+    }
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+    @for (item of items(); track item.id) {
+      <p-card [header]="item.title">
+        <div class="flex flex-col gap-3">
+          <div class="flex gap-2">
+            <p-tag [value]="item.kind" severity="info" />
+            <p-tag [value]="item.format" severity="secondary" />
+          </div>
+          <p class="m-0 text-sm text-mr-text-muted">{{ item.summary }}</p>
+          <p-button
+            label="Preview"
+            icon="pi pi-play"
+            size="small"
+            [outlined]="true"
+            (onClick)="activeItem.set(item)"
+          />
+        </div>
+      </p-card>
+    }
+  </div>
+
+  @if (activeItem(); as item) {
+    <section class="rounded-lg border border-mr-accent bg-mr-surface p-5">
+      <div class="mb-3 flex items-center justify-between gap-2">
+        <h2 class="mr-display m-0 text-base text-mr-text">{{ item.title }}</h2>
+        <p-button icon="pi pi-times" severity="secondary" [text]="true" (onClick)="activeItem.set(null)" />
+      </div>
+      @if (item.kind === 'markdown') {
+        <pre class="mr-literal m-0 whitespace-pre-wrap rounded border border-mr-border bg-mr-surface-sunken p-4 text-xs text-mr-text">{{ item.content }}</pre>
+      } @else if (item.kind === 'game') {
+        <p-message severity="info">
+          Nostalgist opt-in sandbox ready. Load a local synthetic/homebrew ROM manually to start emulation.
+        </p-message>
+      } @else {
+        <p-message severity="info">
+          Connected to extensible <code>/api/v1/manager/viewer/items/{{ item.id }}/stream</code> (HTTP Range 206 Partial Content).
+        </p-message>
+      }
+    </section>
+  }
+</div>

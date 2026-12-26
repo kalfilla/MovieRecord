@@ -1,0 +1,44 @@
+<mr-page-heading
+  title="Master Data"
+  subtitle="Canonical content types, game platforms/consoles, and sidecar extensions."
+/>
+
+<p-tabs value="types">
+  <p-tablist>
+    <p-tab value="types">Content Types</p-tab>
+    <p-tab value="platforms">Consoles / Platforms</p-tab>
+    <p-tab value="sidecars">Sidecar Extensions</p-tab>
+  </p-tablist>
+  <p-tabpanels>
+    <p-tabpanel value="types">
+      <div class="pt-4">
+        <p-table [value]="contentTypes()" rowHover>
+          <ng-template #header><tr><th>Code</th><th>Label</th></tr></ng-template>
+          <ng-template #body let-row>
+            <tr><td class="mr-literal text-xs"><p-tag [value]="row.code" severity="info" /></td><td>{{ row.label }}</td></tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </p-tabpanel>
+    <p-tabpanel value="platforms">
+      <div class="pt-4">
+        <p-table [value]="platforms()" rowHover>
+          <ng-template #header><tr><th>Code</th><th>Label</th></tr></ng-template>
+          <ng-template #body let-row>
+            <tr><td class="mr-literal text-xs"><p-tag [value]="row.code" severity="warn" /></td><td>{{ row.label }}</td></tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </p-tabpanel>
+    <p-tabpanel value="sidecars">
+      <div class="pt-4">
+        <p-table [value]="sidecars()" rowHover>
+          <ng-template #header><tr><th>Code</th><th>Label</th></tr></ng-template>
+          <ng-template #body let-row>
+            <tr><td class="mr-literal text-xs"><p-tag [value]="row.code" severity="secondary" /></td><td>{{ row.label }}</td></tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </p-tabpanel>
+  </p-tabpanels>
+</p-tabs>

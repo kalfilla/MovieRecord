@@ -1,20 +1,17 @@
-import { Component, input, output } from '@angular/core';
-import { Icon } from '../icon/icon';
+import { Component, inject } from '@angular/core';
+import { BreadcrumbsService } from '../../core/navigation/breadcrumbs.service';
 
 export interface BreadcrumbItem {
-  label: string;
   key: string;
+  label: string;
   current?: boolean;
 }
 
 @Component({
   selector: 'mr-breadcrumbs',
-  imports: [Icon],
   templateUrl: './breadcrumbs.html',
-  styleUrl: './breadcrumbs.scss',
+  styleUrl: './breadcrumbs.css',
 })
 export class Breadcrumbs {
-  readonly items = input.required<readonly BreadcrumbItem[]>();
-  readonly ariaLabel = input('Breadcrumb');
-  readonly selected = output<string>();
+  protected readonly breadcrumbs = inject(BreadcrumbsService);
 }

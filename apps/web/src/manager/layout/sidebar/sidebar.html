@@ -1,40 +1,80 @@
 <aside
   id="mr-sidebar-nav"
-  class="sidebar"
-  [class.collapsed]="collapsed()"
-  [class.mobile-open]="mobileOpen()"
+  class="mr-sidebar hidden flex-col border-r border-mr-border md:flex"
+  [class.is-collapsed]="collapsed()"
   [attr.aria-label]="t().navigation"
 >
-  <button
-    type="button"
-    class="sidebar-toggle"
-    (click)="toggleCollapse()"
-    [attr.aria-expanded]="!collapsed()"
-    [attr.aria-label]="collapsed() ? t().expand : t().collapse"
-    [matTooltip]="collapsed() ? t().expand : t().collapse"
-    [matTooltipDisabled]="!collapsed()"
-    matTooltipPosition="right"
-  >
-    <span class="nav-icon"><mr-icon name="menu" /></span>
-    <span class="nav-label">{{ collapsed() ? t().expand : t().collapse }}</span>
-  </button>
-
-  <nav class="nav-list" [attr.aria-label]="t().navigation">
-    @for (item of navItems(); track item.id) {
-    <a
-      class="nav-item"
-      [routerLink]="item.route"
-      routerLinkActive="active"
-      [routerLinkActiveOptions]="{ exact: item.exact }"
-      ariaCurrentWhenActive="page"
-      [matTooltip]="item.label"
-      [matTooltipDisabled]="!collapsed()"
-      matTooltipPosition="right"
-      (click)="navigateItem.emit()"
-    >
-      <span class="nav-icon"><mr-icon [name]="item.icon" /></span>
-      <span class="nav-label">{{ item.label }}</span>
-    </a>
+  <nav class="flex flex-1 flex-col gap-3 overflow-y-auto p-2" [attr.aria-label]="t().navigation">
+    @for (group of navGroups(); track group.id; let first = $first) {
+      <div class="flex flex-col gap-1" [class.border-t]="!first" [class.border-mr-border]="!first" [class.pt-3]="!first">
+        @for (item of group.items; track item.id) {
+          <a
+            class="mr-nav-item flex items-center gap-3 rounded-md px-3 py-2 text-sm text-mr-text-muted transition hover:bg-mr-surface-raised hover:text-mr-text"
+            [routerLink]="item.route"
+            routerLinkActive="is-active"
+            [routerLinkActiveOptions]="{ exact: item.exact }"
+            ariaCurrentWhenActive="page"
+            [pTooltip]="item.label"
+            [tooltipDisabled]="!collapsed()"
+            tooltipPosition="right"
+          >
+            <i [class]="item.icon + ' shrink-0 text-base'" aria-hidden="true"></i>
+            @if (!collapsed()) {
+              <span class="mr-mono truncate text-xs uppercase tracking-wide">{{ item.label }}</span>
+            }
+          </a>
+        }
+      </div>
     }
   </nav>
+
+  <div class="mt-auto border-t border-mr-border p-2">
+    <button
+      type="button"
+      class="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-mr-text-muted transition hover:bg-mr-surface-raised hover:text-mr-text"
+      [class.justify-center]="collapsed()"
+      (click)="toggleCollapse()"
+      [attr.aria-expanded]="!collapsed()"
+      [attr.aria-label]="collapsed() ? t().expand : t().collapse"
+      [pTooltip]="collapsed() ? t().expand : t().collapse"
+      [tooltipDisabled]="!collapsed()"
+      tooltipPosition="right"
+    >
+      <i
+        class="pi text-base"
+        [class.pi-angle-double-right]="collapsed()"
+        [class.pi-angle-double-left]="!collapsed()"
+        aria-hidden="true"
+      ></i>
+      @if (!collapsed()) {
+        <span class="mr-mono truncate text-xs uppercase tracking-wide">{{ t().collapse }}</span>
+      }
+    </button>
+  </div>
 </aside>
+
+<p-drawer
+  [visible]="mobileOpen()"
+  (visibleChange)="mobileOpenChange.emit($event)"
+  [header]="t().navigation"
+  styleClass="w-64"
+>
+  <nav class="flex flex-col gap-3" [attr.aria-label]="t().navigation">
+    @for (group of navGroups(); track group.id; let first = $first) {
+      <div class="flex flex-col gap-1" [class.border-t]="!first" [class.border-mr-border]="!first" [class.pt-3]="!first">
+        @for (item of group.items; track item.id) {
+          <a
+            class="mr-nav-item flex items-center gap-3 rounded-md px-3 py-2 text-sm text-mr-text-muted transition hover:bg-mr-surface-raised hover:text-mr-text"
+            [routerLink]="item.route"
+            routerLinkActive="is-active"
+            [routerLinkActiveOptions]="{ exact: item.exact }"
+            (click)="closeMobile()"
+          >
+            <i [class]="item.icon + ' shrink-0 text-base'" aria-hidden="true"></i>
+            <span class="mr-mono truncate text-xs uppercase tracking-wide">{{ item.label }}</span>
+          </a>
+        }
+      </div>
+    }
+  </nav>
+</p-drawer>

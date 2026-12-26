@@ -1,6 +1,11 @@
-import { DestroyRef, Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { ButtonModule } from 'primeng/button';
+import { MessageModule } from 'primeng/message';
+import { SelectModule } from 'primeng/select';
+import { TableModule } from 'primeng/table';
 import { parseApiError } from '../../core/api/api-error';
 import { ManagerApiService } from '../../core/api/manager-api.service';
 import { I18nService } from '../../core/i18n/i18n.service';
@@ -12,8 +17,6 @@ import {
 } from '../../core/models/manager.models';
 import { BreadcrumbsService } from '../../core/navigation/breadcrumbs.service';
 import { BreadcrumbItem } from '../../shared/breadcrumbs/breadcrumbs';
-import { Feedback } from '../../shared/feedback/feedback';
-import { Icon } from '../../shared/icon/icon';
 import { PageHeading } from '../../shared/page-heading/page-heading';
 import {
   storageDeepLinkUrl,
@@ -23,9 +26,9 @@ import {
 
 @Component({
   selector: 'mr-storage',
-  imports: [PageHeading, Feedback, Icon],
+  imports: [FormsModule, PageHeading, SelectModule, ButtonModule, MessageModule, TableModule],
   templateUrl: './storage.html',
-  styleUrl: './storage.scss',
+  styleUrl: './storage.css',
 })
 export class Storage {
   private readonly api = inject(ManagerApiService);
@@ -57,8 +60,7 @@ export class Storage {
 
   protected readonly reasonText = computed(() => {
     const r = this.reason();
-    if (!r) return this.t().unavailable;
-    return this.t().storageReasons[r];
+    return r ? this.t().storageReasons[r] : this.t().unavailable;
   });
 
   protected readonly parentPath = computed<string | null>(() => {
@@ -70,8 +72,7 @@ export class Storage {
 
   protected readonly pageShareUrl = computed(() => {
     const rootId = this.selectedRootId();
-    if (rootId) return storageDeepLinkUrl(rootId, this.storagePath());
-    return '/manager/storage';
+    return rootId ? storageDeepLinkUrl(rootId, this.storagePath()) : '/manager/storage';
   });
 
   constructor() {
@@ -93,22 +94,15 @@ export class Storage {
           let acc = '';
           for (let i = 0; i < parts.length; i += 1) {
             acc = acc ? `${acc}/${parts[i]}` : parts[i];
-            items.push({
-              key: `path:${acc}`,
-              label: parts[i],
-              current: i === parts.length - 1,
-            });
+            items.push({ key: `path:${acc}`, label: parts[i], current: i === parts.length - 1 });
           }
         }
       }
-
       this.breadcrumbs.setItems(items, (key) => this.onBreadcrumbSelect(key));
     });
 
     this.destroyRef.onDestroy(() => {
-      if (this.copiedTimer !== null) {
-        window.clearTimeout(this.copiedTimer);
-      }
+      if (this.copiedTimer !== null) window.clearTimeout(this.copiedTimer);
     });
 
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
@@ -118,26 +112,31 @@ export class Storage {
 
   protected async refresh(): Promise<void> {
     this.loaded.set(false);
-    const params = this.route.snapshot.queryParamMap;
-    await this.syncStorage(params.get('root'), params.get('path') ?? '');
+    await this.syncStorage(this.selectedRootId(), this.storagePath());
   }
 
-  protected async openRoot(root: StorageRoot): Promise<void> {
+  protected async selectRoot(rootId: string | null): Promise<void> {
     await this.router.navigate(['/manager/storage'], {
-      queryParams: storageQueryParams(root.id, ''),
+      queryParams: rootId ? storageQueryParams(rootId, '') : {},
     });
   }
 
-  protected async openDirectory(path: string): Promise<void> {
+  protected async openEntry(entry: StorageEntry): Promise<void> {
+    if (entry.type !== 'directory') return;
     const rootId = this.selectedRootId();
     if (!rootId) return;
     await this.router.navigate(['/manager/storage'], {
-      queryParams: storageQueryParams(rootId, path),
+      queryParams: storageQueryParams(rootId, entry.path),
     });
   }
 
-  protected async backToRoots(): Promise<void> {
-    await this.router.navigate(['/manager/storage']);
+  protected async goUp(): Promise<void> {
+    const rootId = this.selectedRootId();
+    const parent = this.parentPath();
+    if (!rootId || parent === null) return;
+    await this.router.navigate(['/manager/storage'], {
+      queryParams: storageQueryParams(rootId, parent),
+    });
   }
 
   protected async copyPageLink(): Promise<void> {
@@ -145,97 +144,60 @@ export class Storage {
       await navigator.clipboard.writeText(toAbsoluteUrl(this.pageShareUrl()));
       this.pageCopied.set(true);
       if (this.copiedTimer !== null) window.clearTimeout(this.copiedTimer);
-      this.copiedTimer = window.setTimeout(() => this.pageCopied.set(false), 1800);
+      this.copiedTimer = window.setTimeout(() => this.pageCopied.set(false), 2000);
     } catch {
-      this.pageCopied.set(false);
+      this.error.set(this.t().error);
     }
   }
 
-  private async onBreadcrumbSelect(key: string): Promise<void> {
+  private onBreadcrumbSelect(key: string): void {
     if (key === 'home') {
-      await this.router.navigateByUrl('/manager');
-      return;
-    }
-    if (key === 'storage') {
-      await this.backToRoots();
-      return;
-    }
-    if (key.startsWith('root:')) {
-      await this.router.navigate(['/manager/storage'], {
-        queryParams: storageQueryParams(key.slice(5), ''),
+      void this.router.navigateByUrl('/manager');
+    } else if (key === 'storage') {
+      void this.selectRoot(null);
+    } else if (key.startsWith('root:')) {
+      void this.selectRoot(key.slice(5));
+    } else if (key.startsWith('path:') && this.selectedRootId()) {
+      void this.router.navigate(['/manager/storage'], {
+        queryParams: storageQueryParams(this.selectedRootId()!, key.slice(5)),
       });
-      return;
-    }
-    if (key.startsWith('path:')) {
-      await this.openDirectory(key.slice(5));
     }
   }
 
-  private async syncStorage(rootId: string | null, relPath: string): Promise<void> {
+  private async syncStorage(rootId: string | null, path: string): Promise<void> {
     const generation = ++this.storageGeneration;
-    this.error.set('');
-    if (!this.loaded()) {
-      await this.loadRoots();
-      if (generation !== this.storageGeneration) return;
-    }
-    if (!this.available() || !rootId) {
-      this.selectedRootId.set(null);
-      this.storagePath.set('');
-      this.entries.set([]);
-      return;
-    }
-    const exists = this.roots().some((r) => r.id === rootId);
-    if (!exists) {
-      this.selectedRootId.set(null);
-      this.storagePath.set('');
-      this.entries.set([]);
-      this.error.set(this.t().notFound);
-      return;
-    }
-    await this.loadEntries(rootId, relPath, generation);
-  }
-
-  private async loadRoots(): Promise<void> {
     this.busy.set(true);
     this.error.set('');
     try {
-      const data = await this.api.getStorageRoots();
-      this.available.set(Boolean(data.available));
-      this.roots.set(Array.isArray(data.roots) ? data.roots : []);
-      this.reason.set(
-        data.available ? null : isStorageReason(data.reason) ? data.reason : 'io_error',
-      );
-      this.loaded.set(true);
-    } catch {
-      this.available.set(false);
-      this.roots.set([]);
-      this.reason.set('io_error');
-      this.loaded.set(true);
-    } finally {
-      this.busy.set(false);
-    }
-  }
+      if (!this.loaded()) {
+        const res = await this.api.getStorageRoots();
+        if (generation !== this.storageGeneration) return;
+        this.available.set(res.available);
+        this.reason.set(isStorageReason(res.reason) ? res.reason : null);
+        this.roots.set(res.roots);
+        this.loaded.set(true);
+      }
 
-  private async loadEntries(rootId: string, path: string, generation: number): Promise<void> {
-    this.busy.set(true);
-    this.error.set('');
-    try {
-      const data = await this.api.getStorageEntries(rootId, path);
-      if (generation !== this.storageGeneration) return;
+      if (!this.available()) {
+        this.entries.set([]);
+        return;
+      }
+
       this.selectedRootId.set(rootId);
       this.storagePath.set(path);
-      this.entries.set(Array.isArray(data.entries) ? data.entries : []);
+
+      if (!rootId) {
+        this.entries.set([]);
+        return;
+      }
+
+      const data = await this.api.getStorageEntries(rootId, path);
+      if (generation !== this.storageGeneration) return;
+      this.entries.set(data.entries);
     } catch (err) {
       if (generation !== this.storageGeneration) return;
       const parsed = parseApiError(err);
-      if (parsed.status === 503) {
-        this.available.set(false);
-        this.reason.set('io_error');
-      } else if (parsed.status === 404) {
-        this.error.set(this.t().notFound);
-      } else {
-        this.error.set(this.t().error);
-      }
+      this.error.set(parsed.detail || this.t().error);
       this.entries.set([]);
     } finally {
       if (generation === this.storageGeneration) {

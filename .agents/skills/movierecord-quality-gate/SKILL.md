@@ -17,7 +17,7 @@ Run the checks matching every area you modified (and both toolchains for shared 
 | Changed area                                      | Required checks                                                                                                                                                                      |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `apps/backend/**`                                 | `bash scripts/java-format.sh check`, `mvn -f apps/backend/pom.xml test` (includes `ModulithArchitectureTest`), `mvn -f apps/backend/pom.xml package -DskipTests`                     |
-| `apps/web/**`                                     | `pnpm --filter movierecord-web run build`, `pnpm --filter movierecord-web run build:tv`, Prettier on touched files                                                                   |
+| `apps/web/**`                                     | `pnpm --dir apps/web run build`, `pnpm --dir apps/web exec playwright test` (Chromium E2E into git-ignored `evidences/`), Prettier on touched files                                                                |
 | `prototypes/**`, `scripts/serve-prototypes.mjs`   | `node --check` on all touched `prototypes/**/*.js` and `scripts/serve-prototypes.mjs`, Prettier on touched files, verify `Vista previa === Código` (`textContent`) on showroom edits |
 | `.devcontainer/**`, `scripts/check-devcontainer*` | `python3 scripts/check-devcontainer-config.py`, `bash scripts/test-devcontainer-ca.sh` (when CA scripts change)                                                                      |
 | `.agents/**`, `docs/**`, `AGENTS.md`              | `python3 scripts/check-agents.py`, Prettier on touched Markdown files                                                                                                                |
@@ -38,6 +38,7 @@ Run the checks matching every area you modified (and both toolchains for shared 
 3. Update owning documentation without losing history:
    - [docs/decisions.md](../../../docs/decisions.md) (explicit status: `Approved`, `Implemented`, `Proposed`, `Deferred`)
    - [docs/backlog.md](../../../docs/backlog.md) (separate implemented items from pending runtime checks)
+   - [docs/evidence-report.md](../../../docs/evidence-report.md) and the git-ignored navigable `evidences/index.html` dashboard with iteration test outcomes and screenshots before closing each vertical.
    - Owning reference doc (`architecture.md`, `design-system.md`, `product.md`, `devcontainers.md`, or `agents.md`).
 4. Never commit, push, reset, stash, clean, or file issues without explicit user approval.
 

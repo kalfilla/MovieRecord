@@ -1,91 +1,118 @@
-<mr-page-heading [title]="t().users">
-  <div actions class="heading-actions">
-    <button type="button" class="btn btn--sm" (click)="copyPageLink()">
-      <mr-icon [name]="pageCopied() ? 'check' : 'copy'" [size]="15" />
-      <span>{{ pageCopied() ? t().copied : t().copy }}</span>
-    </button>
-    <button type="button" class="btn btn--primary btn--sm" (click)="openCreateUser()">
-      <mr-icon name="plus" [size]="15" />
-      <span>{{ t().add }}</span>
-    </button>
+<mr-page-heading [title]="t().users" [subtitle]="t().usersSummary">
+  <div actions class="flex flex-wrap gap-2">
+    <p-button
+      [icon]="pageCopied() ? 'pi pi-check' : 'pi pi-link'"
+      [label]="pageCopied() ? t().copied : t().copyLink"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="copyPageLink()"
+    />
+    <p-button
+      [label]="t().createUser"
+      icon="pi pi-user-plus"
+      (onClick)="openCreateUser()"
+    />
   </div>
 </mr-page-heading>
 
-@if (usersLoading() && !usersPage()) {
-<p class="muted">{{ t().loading }}</p>
-} @else {
-<mr-data-grid
-  [pageIndex]="usersPage()?.page?.number ?? 0"
-  [totalPages]="usersPage()?.page?.totalPages ?? 0"
-  [totalElements]="usersPage()?.page?.totalElements ?? 0"
-  [disabled]="usersLoading()"
-  [pageLabelTemplate]="t().pageOf"
-  [totalLabelTemplate]="t().totalItems"
-  [previousLabel]="t().previous"
-  [nextLabel]="t().next"
-  (pageChange)="loadUsers($event)"
->
-  <table class="data-table">
-    <thead>
+<section class="rounded-lg border border-mr-border bg-mr-surface p-4">
+  <p-table
+    [value]="usersPage()?.content ?? []"
+    [loading]="usersLoading()"
+    [tableStyle]="{ 'min-width': '36rem' }"
+    rowHover
+  >
+    <ng-template #header>
       <tr>
-        <th scope="col">{{ t().name }}</th>
-        <th scope="col">{{ t().username }}</th>
-        <th scope="col">{{ t().status }}</th>
-        <th scope="col" class="col-actions">{{ t().actions }}</th>
+        <th>{{ t().username }}</th>
+        <th>{{ t().displayName }}</th>
+        <th>{{ t().status }}</th>
+        <th class="text-right">{{ t().actions }}</th>
       </tr>
-    </thead>
-    <tbody>
-      @for (person of usersPage()?.content; track person.id) {
+    </ng-template>
+    <ng-template #body let-user>
       <tr>
-        <td>{{ person.name }}</td>
-        <td class="mr-mono">{{ person.username }}</td>
+        <td class="mr-mono text-sm">{{ user.username }}</td>
+        <td class="text-sm font-medium text-mr-text">{{ user.name }}</td>
         <td>
-          <span
-            class="status-pill"
-            [class.status--success]="person.enabled"
-            [class.status--warn]="!person.enabled"
-          >
-            <mr-icon [name]="person.enabled ? 'checkCircle' : 'warning'" [size]="13" />
-            <span>{{ person.enabled ? t().enabled : t().disabled }}</span>
-          </span>
+          <p-tag
+            [value]="user.enabled ? t().active : t().inactive"
+            [severity]="user.enabled ? 'success' : 'secondary'"
+          />
         </td>
-        <td class="col-actions">
-          <div class="row-actions">
-            <button
-              type="button"
-              class="btn btn--ghost btn--sm"
-              (click)="openUserDialog(person, 'view')"
-            >
-              <mr-icon name="eye" [size]="15" />
-              <span>{{ t().view }}</span>
-            </button>
-            <button
-              type="button"
-              class="btn btn--ghost btn--sm"
-              (click)="openUserDialog(person, 'edit')"
-            >
-              <mr-icon name="edit" [size]="15" />
-              <span>{{ t().edit }}</span>
-            </button>
+        <td class="text-right">
+          <div class="inline-flex items-center gap-1">
+            <p-button
+              icon="pi pi-eye"
+              severity="secondary"
+              [text]="true"
+              [rounded]="true"
+              [pTooltip]="t().view"
+              (onClick)="openUserDialog(user, 'view')"
+            />
+            <p-button
+              icon="pi pi-pencil"
+              severity="secondary"
+              [text]="true"
+              [rounded]="true"
+              [pTooltip]="t().edit"
+              (onClick)="openUserDialog(user, 'edit')"
+            />
+            <p-button
+              [icon]="user.enabled ? 'pi pi-ban' : 'pi pi-check-circle'"
+              [severity]="user.enabled ? 'warn' : 'success'"
+              [text]="true"
+              [rounded]="true"
+              [pTooltip]="user.enabled ? t().deactivate : t().activate"
+              (onClick)="confirmToggleEnabled(user)"
+            />
           </div>
         </td>
       </tr>
-      } @empty {
+    </ng-template>
+    <ng-template #emptymessage>
       <tr>
-        <td colspan="4" class="empty-cell">{{ t().empty }}</td>
+        <td colspan="4" class="py-6 text-center text-sm text-mr-text-muted">
+          {{ t().noUsers }}
+        </td>
       </tr>
-      }
-    </tbody>
-  </table>
-</mr-data-grid>
-} @if (dialogMode(); as mode) {
+    </ng-template>
+  </p-table>
+
+  @if (usersPage(); as page) {
+    @if (page.page.totalPages > 1) {
+      <div class="mt-4 flex items-center justify-end gap-2">
+        <p-button
+          icon="pi pi-chevron-left"
+          severity="secondary"
+          [outlined]="true"
+          size="small"
+          [disabled]="usersPageIndex() <= 0"
+          (onClick)="loadUsers(usersPageIndex() - 1)"
+        />
+        <span class="mr-mono text-xs text-mr-text-muted">
+          {{ usersPageIndex() + 1 }} / {{ page.page.totalPages }}
+        </span>
+        <p-button
+          icon="pi pi-chevron-right"
+          severity="secondary"
+          [outlined]="true"
+          size="small"
+          [disabled]="usersPageIndex() + 1 >= page.page.totalPages"
+          (onClick)="loadUsers(usersPageIndex() + 1)"
+        />
+      </div>
+    }
+  }
+</section>
+
 <mr-user-dialog
-  [mode]="mode"
+  [mode]="dialogMode()"
   [user]="activeUser()"
   [busy]="busy()"
   [formError]="formError()"
-  (close)="closeUserDialog()"
-  (switchToEdit)="switchToEdit()"
-  (save)="saveUser($event)"
+  (closed)="closeDialog()"
+  (saved)="saveUser($event)"
+  (editRequested)="switchToEdit()"
+  (toggleEnabledRequested)="activeUser() && confirmToggleEnabled(activeUser()!)"
 />
-}

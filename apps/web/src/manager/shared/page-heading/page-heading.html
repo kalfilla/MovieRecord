@@ -1,14 +1,16 @@
-<div class="mr-page-heading">
-  <div class="mr-page-heading__titles">
-    <div class="mr-page-heading__row">
-      <h1 [attr.id]="headingId()">{{ title() }}</h1>
+<div class="flex flex-wrap items-start justify-between gap-3 border-b border-mr-border pb-3 mb-4">
+  <div class="min-w-0">
+    <div class="flex flex-wrap items-center gap-2">
+      <h1 class="mr-display m-0 text-xl font-normal tracking-wide text-mr-text md:text-2xl">
+        {{ title() }}
+      </h1>
       <ng-content select="[badge]" />
     </div>
     @if (subtitle()) {
-    <p class="mr-page-heading__subtitle">{{ subtitle() }}</p>
+      <p class="mt-1 mb-0 text-sm text-mr-text-muted">{{ subtitle() }}</p>
     }
   </div>
-  <div class="mr-page-heading__actions">
+  <div class="flex shrink-0 flex-wrap items-center gap-2">
     <ng-content select="[actions]" />
   </div>
 </div>

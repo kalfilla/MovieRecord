@@ -41,7 +41,14 @@ try:
     client.update({"redirectUris": ["http://localhost:4200/*"],
                    "webOrigins": ["http://localhost:4200"], "standardFlowEnabled": True})
     api("PUT", "/clients/" + client["id"], client)
-    api("PUT", "", {"realm": "movierecord-dev", "accessTokenLifespan": 300})
+    api("PUT", "", {
+        "realm": "movierecord-dev",
+        "accessTokenLifespan": 300,
+        "loginTheme": "movierecord",
+        "internationalizationEnabled": True,
+        "supportedLocales": ["en", "es", "ca"],
+        "defaultLocale": "es",
+    })
     try:
         user_admin_role = api("GET", "/roles/movierecord-user-admin")
     except urllib.error.HTTPError as error:
@@ -49,6 +56,13 @@ try:
             raise
         api("POST", "/roles", {"name": "movierecord-user-admin"})
         user_admin_role = api("GET", "/roles/movierecord-user-admin")
+    try:
+        dev_role = api("GET", "/roles/movierecord-dev")
+    except urllib.error.HTTPError as error:
+        if error.code != 404:
+            raise
+        api("POST", "/roles", {"name": "movierecord-dev"})
+        dev_role = api("GET", "/roles/movierecord-dev")
     catalog_role = api("GET", "/roles/movierecord-catalog-admin")
     users = api("GET", "/users?username=admin&exact=true")
     if not users:
@@ -58,12 +72,12 @@ try:
                                "credentials": [{"type": "password", "value": "admin",
                                                 "temporary": False}]})
         users = api("GET", "/users?username=admin&exact=true")
-        api("POST", "/users/" + users[0]["id"] + "/role-mappings/realm", [catalog_role, user_admin_role])
+        api("POST", "/users/" + users[0]["id"] + "/role-mappings/realm", [catalog_role, user_admin_role, dev_role])
     else:
         print("Existing admin retained; password and existing roles were not changed.")
     assigned = api("GET", "/users/" + users[0]["id"] + "/role-mappings/realm/composite")
     assigned_names = {role.get("name") for role in assigned}
-    missing_roles = [role for role in (catalog_role, user_admin_role)
+    missing_roles = [role for role in (catalog_role, user_admin_role, dev_role)
                      if role.get("name") not in assigned_names]
     if missing_roles:
         api("POST", "/users/" + users[0]["id"] + "/role-mappings/realm", missing_roles)

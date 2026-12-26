@@ -10,6 +10,10 @@ description: >-
 
 Follow [docs/design-system.md](../../../docs/design-system.md) and the `movierecord-design-system` skill for visual tokens, typography, proportional density, and component patterns.
 
+## Status: Frozen Visual Specification
+
+`prototypes/` (`proto 6.9`) is frozen as the read-only visual and behavioral reference for the Angular SPA migration (`V0 → V5`). Do not add jQuery, do not rewrite `prototypes/` to Tailwind/PrimeNG, and do not add new feature work under `prototypes/` unless the user explicitly requests prototyping a brand-new uncharted flow first.
+
 ## URLs & Serving
 
 - **Primary (NGINX on port `4200`):**

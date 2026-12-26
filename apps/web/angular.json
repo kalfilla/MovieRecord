@@ -15,7 +15,7 @@
             "tsConfig": "tsconfig.app.json",
             "outputPath": "dist/manager",
             "assets": [{ "glob": "**/*", "input": "public" }],
-            "styles": ["src/styles.scss"]
+            "styles": ["src/styles.css"]
           },
           "configurations": {
             "production": { "optimization": true, "outputHashing": "all" },
@@ -28,28 +28,6 @@
           "options": { "host": "0.0.0.0", "port": 4201, "allowedHosts": ["localhost"] },
           "configurations": { "development": { "buildTarget": "manager:build:development" } },
           "defaultConfiguration": "development"
-        }
-      }
-    },
-    "tv": {
-      "projectType": "application",
-      "root": "",
-      "sourceRoot": "src",
-      "architect": {
-        "build": {
-          "builder": "@angular/build:application",
-          "options": {
-            "browser": "src/main.ts",
-            "index": "src/index.html",
-            "tsConfig": "tsconfig.tv.json",
-            "outputPath": "dist/tv",
-            "assets": [{ "glob": "**/*", "input": "public" }]
-          },
-          "configurations": {
-            "production": { "optimization": true, "outputHashing": "all" },
-            "development": { "optimization": false, "sourceMap": true }
-          },
-          "defaultConfiguration": "production"
         }
       }
     }

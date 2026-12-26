@@ -1,0 +1,95 @@
+/* MovieRecord Design System — Central Stylesheet (PrimeNG v22 + Tailwind CSS v4)
+ * Starfield Command Center identity with 1:1 token parity with prototypes/layout/tokens.css.
+ * Local typography only — zero external font CDNs or remote icon fonts.
+ */
+
+@import 'tailwindcss';
+@plugin 'tailwindcss-primeui';
+@import 'primeicons/primeicons.css';
+@import './styles/starfield-tokens.css';
+
+@font-face {
+  font-family: 'Cascadia Code';
+  src: url('/fonts/CascadiaCode.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Allerta Stencil';
+  src: url('/fonts/AllertaStencil-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Tailwind v4 theme bridge to Starfield custom properties */
+@theme inline {
+  --color-mr-bg: var(--mr-bg);
+  --color-mr-surface: var(--mr-surface);
+  --color-mr-surface-sunken: var(--mr-surface-sunken);
+  --color-mr-surface-raised: var(--mr-surface-raised);
+  --color-mr-surface-overlay: var(--mr-surface-overlay);
+  --color-mr-border: var(--mr-border);
+  --color-mr-border-strong: var(--mr-border-strong);
+  --color-mr-text: var(--mr-text);
+  --color-mr-text-muted: var(--mr-text-muted);
+  --color-mr-accent: var(--mr-accent);
+  --color-mr-accent-secondary: var(--mr-accent-secondary);
+  --color-mr-info: var(--mr-info);
+  --color-mr-warn: var(--mr-warn);
+  --color-mr-error: var(--mr-error);
+  --color-mr-success: var(--mr-success);
+  --font-display: var(--mr-font-display);
+  --font-mono: var(--mr-font-mono);
+  --font-sans: var(--mr-font-sans);
+}
+
+/* Base document styling */
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background-color: var(--mr-bg);
+  color: var(--mr-text);
+  font-family: var(--mr-font-sans);
+  font-size: var(--mr-text-base, 14px);
+  line-height: var(--mr-line-height, 1.5);
+  -webkit-font-smoothing: antialiased;
+}
+
+.mr-display {
+  font-family: var(--mr-font-display);
+  letter-spacing: 0.04em;
+}
+
+.mr-mono {
+  font-family: var(--mr-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.mr-literal {
+  font-family: var(--mr-font-mono);
+  font-variant-ligatures: none;
+  font-feature-settings:
+    'liga' 0,
+    'calt' 0;
+}
+
+/* Utility focus ring consistent with Starfield tokens */
+:focus-visible {
+  outline: 2px solid var(--mr-focus, var(--mr-accent));
+  outline-offset: 2px;
+}
+
+/* Header & sidebar layout variables */
+:root {
+  --mr-header-h: 88px;
+  --mr-sidebar-w: 236px;
+  --mr-sidebar-w-collapsed: 64px;
+}
+
+:root[data-header-size='short'] {
+  --mr-header-h: 54px;
+}

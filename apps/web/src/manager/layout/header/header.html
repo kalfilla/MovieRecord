@@ -1,54 +1,160 @@
 <header
-  class="site-header"
+  class="mr-shell-header sticky top-0 z-40 flex items-center justify-between gap-4 border-b border-mr-border px-4 md:px-5"
   [class.is-shrunk]="isShrunk()"
   [attr.data-header-size]="preferences.headerSize()"
 >
-  <div class="header-left">
+  <div class="flex min-w-0 items-center gap-3">
     <button
       type="button"
-      class="btn btn--icon btn--ghost mobile-menu-btn"
+      class="inline-flex h-9 w-9 items-center justify-center rounded-md text-mr-text hover:bg-mr-surface-raised md:hidden"
       (click)="mobileMenuToggle.emit()"
       [attr.aria-label]="t().navigation"
-      aria-controls="mr-sidebar-nav"
       [attr.aria-expanded]="mobileMenuOpen()"
     >
-      <mr-icon name="menu" />
+      <i class="pi pi-bars text-base" aria-hidden="true"></i>
     </button>
 
-    <button type="button" class="brand-btn" (click)="goHome()" [attr.aria-label]="t().managerTitle">
+    <button
+      type="button"
+      class="flex min-w-0 items-center gap-3 text-left"
+      (click)="goHome()"
+      [attr.aria-label]="t().managerTitle"
+    >
       <mr-brand-logo size="header" />
-      <span class="brand-command">
-        <span class="brand-command__title">{{ t().commandTitle }}</span>
-        <span class="brand-command__sub">{{ t().commandSubtitle }}</span>
+      <span class="hidden min-w-0 flex-col sm:flex">
+        <span class="mr-display truncate text-sm leading-tight tracking-wider text-mr-text">
+          {{ t().commandTitle }}
+        </span>
+        <span class="mr-mono truncate text-[10px] uppercase tracking-widest text-mr-text-muted">
+          {{ t().commandSubtitle }}
+        </span>
       </span>
     </button>
   </div>
 
-  @if (auth.me()) {
-  <div class="header-right">
-    <button
-      type="button"
-      class="avatar-trigger"
-      [matMenuTriggerFor]="accountMenu"
-      [attr.aria-label]="t().accountMenu"
-    >
-      @if (auth.avatarUrl()) {
-      <img [src]="auth.avatarUrl()" alt="" />
-      } @else {
-      <span class="avatar-initials" aria-hidden="true">{{ auth.profileInitials() }}</span>
-      }
-    </button>
+  @if (auth.me(); as user) {
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        class="mr-avatar-trigger inline-flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-mr-border bg-mr-surface-raised text-xs font-bold text-mr-text hover:border-mr-accent"
+        (click)="accountPopover.toggle($event)"
+        [attr.aria-label]="t().accountMenu"
+      >
+        @if (auth.avatarUrl()) {
+          <img [src]="auth.avatarUrl()" alt="" class="h-full w-full object-cover" />
+        } @else {
+          <span aria-hidden="true">{{ auth.profileInitials() }}</span>
+        }
+      </button>
 
-    <mat-menu #accountMenu="matMenu" xPosition="before">
-      <button mat-menu-item type="button" (click)="goProfile()">
-        <mr-icon name="profile" [size]="16" />
-        <span>{{ t().profile }}</span>
-      </button>
-      <button mat-menu-item type="button" (click)="logout()">
-        <mr-icon name="logout" [size]="16" />
-        <span>{{ t().logout }}</span>
-      </button>
-    </mat-menu>
-  </div>
+      <p-popover #accountPopover>
+        <div class="flex w-64 flex-col gap-3 p-1">
+          <div class="flex items-start justify-between gap-2 border-b border-mr-border pb-2">
+            <div class="min-w-0">
+              <div class="truncate text-sm font-semibold text-mr-text">{{ user.name }}</div>
+              <div class="mr-mono truncate text-xs text-mr-text-muted">{{ user.username }}</div>
+            </div>
+            <div class="flex shrink-0 gap-1">
+              @if (user.admin) {
+                <p-tag value="admin" severity="info" />
+              }
+              @if (user.dev) {
+                <p-tag value="dev" severity="warn" />
+              }
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2 border-b border-mr-border pb-2">
+            <div class="flex flex-col gap-1">
+              <span class="mr-mono text-[10px] uppercase tracking-wider text-mr-text-muted">
+                {{ t().themeLabel }}
+              </span>
+              <p-select
+                [options]="themeOptions"
+                optionLabel="label"
+                optionValue="value"
+                [ngModel]="preferences.theme()"
+                (ngModelChange)="setTheme($event)"
+                size="small"
+                styleClass="w-full"
+              />
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <span class="mr-mono text-[10px] uppercase tracking-wider text-mr-text-muted">
+                {{ t().densityLabel }}
+              </span>
+              <div class="grid grid-cols-3 gap-1">
+                @for (d of densities; track d) {
+                  <button
+                    type="button"
+                    class="rounded border px-2 py-1 text-[11px] font-medium capitalize transition"
+                    [class.border-mr-accent]="preferences.density() === d"
+                    [class.bg-mr-surface-raised]="preferences.density() === d"
+                    [class.text-mr-accent]="preferences.density() === d"
+                    [class.border-mr-border]="preferences.density() !== d"
+                    [class.text-mr-text-muted]="preferences.density() !== d"
+                    (click)="setDensity(d)"
+                  >
+                    {{ d }}
+                  </button>
+                }
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <span class="mr-mono text-[10px] uppercase tracking-wider text-mr-text-muted">
+                {{ t().language }}
+              </span>
+              <div class="grid grid-cols-3 gap-1">
+                @for (lang of languageOptions; track lang.value) {
+                  <button
+                    type="button"
+                    class="mr-mono rounded border px-2 py-1 text-[11px] font-semibold transition"
+                    [class.border-mr-accent]="preferences.language() === lang.value"
+                    [class.bg-mr-surface-raised]="preferences.language() === lang.value"
+                    [class.text-mr-accent]="preferences.language() === lang.value"
+                    [class.border-mr-border]="preferences.language() !== lang.value"
+                    [class.text-mr-text-muted]="preferences.language() !== lang.value"
+                    (click)="setLanguage(lang.value)"
+                  >
+                    {{ lang.label }}
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <button
+              type="button"
+              class="flex items-center gap-2 rounded px-2 py-1.5 text-left text-sm text-mr-text hover:bg-mr-surface-raised"
+              (click)="accountPopover.hide(); goProfile()"
+            >
+              <i class="pi pi-user text-sm" aria-hidden="true"></i>
+              <span>{{ t().profile }}</span>
+            </button>
+            @if (auth.canAccessDesignSystem()) {
+              <button
+                type="button"
+                class="flex items-center gap-2 rounded px-2 py-1.5 text-left text-sm text-mr-text hover:bg-mr-surface-raised"
+                (click)="accountPopover.hide(); goDesignSystem()"
+              >
+                <i class="pi pi-palette text-sm" aria-hidden="true"></i>
+                <span>Design System</span>
+              </button>
+            }
+            <button
+              type="button"
+              class="flex items-center gap-2 rounded px-2 py-1.5 text-left text-sm text-mr-error hover:bg-mr-surface-raised"
+              (click)="accountPopover.hide(); logout()"
+            >
+              <i class="pi pi-sign-out text-sm" aria-hidden="true"></i>
+              <span>{{ t().logout }}</span>
+            </button>
+          </div>
+        </div>
+      </p-popover>
+    </div>
   }
 </header>

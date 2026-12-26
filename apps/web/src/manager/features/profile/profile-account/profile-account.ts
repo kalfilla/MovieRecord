@@ -1,4 +1,5 @@
-import { DestroyRef, Component, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { ButtonModule } from 'primeng/button';
 import { parseApiError } from '../../../core/api/api-error';
 import { ManagerApiService } from '../../../core/api/manager-api.service';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -8,8 +9,9 @@ import { NotificationService } from '../../../core/navigation/notification.servi
 
 @Component({
   selector: 'mr-profile-account',
+  imports: [ButtonModule],
   templateUrl: './profile-account.html',
-  styleUrl: './profile-account.scss',
+  styleUrl: './profile-account.css',
 })
 export class ProfileAccount {
   private readonly api = inject(ManagerApiService);
@@ -26,9 +28,7 @@ export class ProfileAccount {
   protected readonly busy = signal(false);
 
   constructor() {
-    this.destroyRef.onDestroy(() => {
-      this.revokePreviewUrl();
-    });
+    this.destroyRef.onDestroy(() => this.revokePreviewUrl());
   }
 
   protected async selectAvatar(avatar: string): Promise<void> {

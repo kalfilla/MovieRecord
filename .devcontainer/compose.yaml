@@ -37,7 +37,18 @@ services:
       KC_HTTP_ENABLED: 'true'
       KC_PROXY_HEADERS: xforwarded
     volumes:
-      - ./services/movierecord-dev-realm.json:/opt/keycloak/data/import/movierecord-dev-realm.json:ro
+      - type: bind
+        source: ./keycloak/import
+        target: /opt/keycloak/data/import
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./keycloak/themes/movierecord
+        target: /opt/keycloak/themes/movierecord
+        read_only: true
+        bind:
+          create_host_path: false
 
   nginx:
     image: nginx:1.27-alpine

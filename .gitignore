@@ -15,6 +15,7 @@ media/
 *.key
 *.pem
 artifacts/
+evidences/
 coverage/
 build/
 .gradle/

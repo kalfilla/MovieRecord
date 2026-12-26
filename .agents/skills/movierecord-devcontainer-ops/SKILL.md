@@ -31,8 +31,9 @@ Follow [docs/devcontainers.md](../../../docs/devcontainers.md) and [.devcontaine
      ```bash
      docker compose -f .devcontainer/compose.yaml up -d --force-recreate nginx
      ```
-4. **Keycloak Local Provisioning**:
-   - `scripts/provision-manager-dev.py` ensures local accounts (`admin`/`admin`, `user`/`user`), redirect URIs, and service-account roles exist without overwriting existing accounts.
+4. **Keycloak Local Provisioning & Theme Location**:
+   - Keep Keycloak theme and service customizations under `.devcontainer/keycloak/` (e.g., `.devcontainer/keycloak/themes/movierecord/login/`); **never create an ad-hoc root `infra/` directory**.
+   - `scripts/provision-manager-dev.py` ensures local accounts (`admin`/`admin`, `user`/`user`), `movierecord-dev` + admin roles, `loginTheme: "movierecord"`, redirect URIs, and service-account roles exist without overwriting existing accounts.
    - Pass `MR_KEYCLOAK_BOOTSTRAP_USER` / `MR_KEYCLOAK_BOOTSTRAP_PASSWORD` explicitly only for older volumes initialized with legacy bootstrap credentials.
 
 ## Verification Steps

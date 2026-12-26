@@ -1,19 +1,19 @@
 import { Component, effect, inject } from '@angular/core';
-import { MatTabsModule } from '@angular/material/tabs';
 import { Router } from '@angular/router';
+import { TabsModule } from 'primeng/tabs';
+import { TagModule } from 'primeng/tag';
 import { AuthService } from '../../core/auth/auth.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { BreadcrumbsService } from '../../core/navigation/breadcrumbs.service';
-import { Icon } from '../../shared/icon/icon';
 import { PageHeading } from '../../shared/page-heading/page-heading';
 import { ProfileAccount } from './profile-account/profile-account';
 import { ProfileAppearance } from './profile-appearance/profile-appearance';
 
 @Component({
   selector: 'mr-profile',
-  imports: [MatTabsModule, Icon, PageHeading, ProfileAccount, ProfileAppearance],
+  imports: [TabsModule, TagModule, PageHeading, ProfileAccount, ProfileAppearance],
   templateUrl: './profile.html',
-  styleUrl: './profile.scss',
+  styleUrl: './profile.css',
 })
 export class Profile {
   private readonly breadcrumbs = inject(BreadcrumbsService);
@@ -32,9 +32,7 @@ export class Profile {
           { key: 'profile', label: dict.profile, current: true },
         ],
         (key) => {
-          if (key === 'home') {
-            void this.router.navigateByUrl('/manager');
-          }
+          if (key === 'home') void this.router.navigateByUrl('/manager');
         },
       );
     });

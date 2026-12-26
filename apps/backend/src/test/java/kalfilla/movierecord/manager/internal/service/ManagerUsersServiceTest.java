@@ -121,7 +121,8 @@ class ManagerUsersServiceTest {
             true,
             "http://keycloak:8080",
             "svc",
-            "secret");
+            "secret",
+            "");
     assertEquals("movierecord-dev", dev.realm());
 
     var prod =
@@ -134,10 +135,11 @@ class ManagerUsersServiceTest {
             false,
             "https://id.example.test",
             "svc",
-            "secret");
+            "secret",
+            "");
     assertEquals("custom-realm", prod.realm());
 
-    var fallback = new ManagerProperties("", "c", "b", "a", "j", false, "u", "svc", "secret");
+    var fallback = new ManagerProperties("", "c", "b", "a", "j", false, "u", "svc", "secret", "");
     assertEquals("movierecord-dev", fallback.realm());
   }
 }

@@ -1,11 +1,14 @@
 import { Component, computed, inject } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatButtonToggleModule } from '@angular/material/button-toggle';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { FormsModule } from '@angular/forms';
+import { ButtonModule } from 'primeng/button';
+import { SelectModule } from 'primeng/select';
+import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import {
+  BUILTIN_DENSITIES,
+  BUILTIN_HEADER_SIZES,
+  BUILTIN_LOCALES,
+  BUILTIN_THEMES,
   DensityPreference,
   HeaderSizePreference,
   Locale,
@@ -13,20 +16,12 @@ import {
 } from '../../../core/models/manager.models';
 import { NotificationService } from '../../../core/navigation/notification.service';
 import { PreferencesService } from '../../../core/preferences/preferences.service';
-import { Icon } from '../../../shared/icon/icon';
 
 @Component({
   selector: 'mr-profile-appearance',
-  imports: [
-    MatButtonToggleModule,
-    MatFormFieldModule,
-    MatSelectModule,
-    MatSlideToggleModule,
-    MatButtonModule,
-    Icon,
-  ],
+  imports: [FormsModule, ButtonModule, SelectModule, ToggleSwitchModule],
   templateUrl: './profile-appearance.html',
-  styleUrl: './profile-appearance.scss',
+  styleUrl: './profile-appearance.css',
 })
 export class ProfileAppearance {
   private readonly notifications = inject(NotificationService);
@@ -34,6 +29,30 @@ export class ProfileAppearance {
   protected readonly i18n = inject(I18nService);
   protected readonly preferences = inject(PreferencesService);
   protected readonly t = this.i18n.t;
+
+  protected readonly themeOptions = BUILTIN_THEMES.map((value) => ({
+    value,
+    label: value
+      .split('-')
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(' '),
+  }));
+
+  protected readonly densityOptions = BUILTIN_DENSITIES.map((value) => ({
+    value,
+    label: value.charAt(0).toUpperCase() + value.slice(1),
+  }));
+
+  protected readonly headerOptions = BUILTIN_HEADER_SIZES.map((value) => ({
+    value,
+    label: value.charAt(0).toUpperCase() + value.slice(1),
+  }));
+
+  protected readonly languageOptions = [
+    { value: BUILTIN_LOCALES[0], label: 'English' },
+    { value: BUILTIN_LOCALES[1], label: 'Español' },
+    { value: BUILTIN_LOCALES[2], label: 'Català' },
+  ];
 
   protected readonly scrollShrinkDisabled = computed(
     () => this.preferences.headerSize() === 'short',

@@ -1,0 +1,159 @@
+/* MovieRecord Starfield Command Center — Keycloak 26 Login Theme
+ * Extends keycloak.v2 (PatternFly v5). Local fonts only — zero external CDNs.
+ */
+
+@font-face {
+  font-family: 'Allerta Stencil';
+  src: url('../fonts/AllertaStencil-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Cascadia Code';
+  src: url('../fonts/CascadiaCode.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --mr-kc-bg: #0d131f;
+  --mr-kc-surface: #131b29;
+  --mr-kc-surface-raised: #182233;
+  --mr-kc-border: #283448;
+  --mr-kc-border-strong: #475569;
+  --mr-kc-text: #f1f5f9;
+  --mr-kc-muted: #94a3b8;
+  --mr-kc-accent: #00e5ff;
+  --mr-kc-accent-hover: #33ebff;
+  --mr-kc-on-accent: #0b1120;
+  --mr-kc-warn: #ffaa2b;
+  --mr-kc-error: #ff4d6d;
+  --mr-kc-font-display: 'Allerta Stencil', 'Cascadia Code', ui-monospace, monospace;
+  --mr-kc-font-mono: 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --mr-kc-font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+html,
+body,
+.login-pf body,
+.pf-v5-c-login {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 20% 10%, rgb(0 229 255 / 12%), transparent 46%),
+    radial-gradient(ellipse at 85% 90%, rgb(255 170 43 / 8%), transparent 45%),
+    var(--mr-kc-bg) !important;
+  color: var(--mr-kc-text);
+  font-family: var(--mr-kc-font-sans);
+}
+
+.pf-v5-c-login__container {
+  max-width: 480px;
+}
+
+.pf-v5-c-login__main {
+  background: var(--mr-kc-surface) !important;
+  border: 1px solid var(--mr-kc-border-strong);
+  border-top: 3px solid var(--mr-kc-accent);
+  border-radius: 12px;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 50%);
+  overflow: hidden;
+}
+
+.pf-v5-c-login__main-header {
+  border-bottom: 1px solid var(--mr-kc-border);
+  padding-bottom: 1rem;
+}
+
+#kc-header-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--mr-kc-font-display);
+  letter-spacing: 0.08em;
+  color: var(--mr-kc-text);
+}
+
+.mr-kc-logo {
+  display: block;
+  width: min(280px, 78%);
+  height: auto;
+}
+
+.mr-kc-kicker {
+  font-family: var(--mr-kc-font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mr-kc-accent);
+}
+
+.pf-v5-c-login__main-title,
+#kc-page-title {
+  font-family: var(--mr-kc-font-display);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--mr-kc-text) !important;
+}
+
+.pf-v5-c-form__label-text,
+label {
+  color: var(--mr-kc-muted) !important;
+  font-family: var(--mr-kc-font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.pf-v5-c-form-control,
+input[type='text'],
+input[type='password'],
+input[type='email'] {
+  background: var(--mr-kc-surface-raised) !important;
+  color: var(--mr-kc-text) !important;
+  border: 1px solid var(--mr-kc-border) !important;
+  border-radius: 6px !important;
+}
+
+.pf-v5-c-form-control:focus-within,
+input:focus {
+  border-color: var(--mr-kc-accent) !important;
+  outline: 2px solid rgb(0 229 255 / 25%) !important;
+  outline-offset: 1px;
+}
+
+.pf-v5-c-button.pf-m-primary,
+#kc-login {
+  background: var(--mr-kc-accent) !important;
+  color: var(--mr-kc-on-accent) !important;
+  font-family: var(--mr-kc-font-mono);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 0 !important;
+  border-radius: 6px !important;
+}
+
+.pf-v5-c-button.pf-m-primary:hover,
+#kc-login:hover {
+  background: var(--mr-kc-accent-hover) !important;
+}
+
+a {
+  color: var(--mr-kc-accent);
+}
+
+.pf-v5-c-alert.pf-m-danger,
+.alert-error {
+  border-left: 3px solid var(--mr-kc-error);
+  background: rgb(255 77 109 / 12%);
+  color: var(--mr-kc-text);
+}
+
+.pf-v5-c-login__main-footer {
+  border-top: 1px solid var(--mr-kc-border);
+  background: var(--mr-kc-bg);
+}

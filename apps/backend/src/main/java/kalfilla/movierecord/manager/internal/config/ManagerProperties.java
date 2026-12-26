@@ -12,7 +12,8 @@ public record ManagerProperties(
     boolean development,
     String adminUrl,
     String adminClient,
-    String adminSecret) {
+    String adminSecret,
+    String primeUiLicense) {
 
   private static final String REALMS_MARKER = "/realms/";
   private static final String DEFAULT_REALM = "movierecord-dev";

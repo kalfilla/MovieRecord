@@ -1,4 +1,6 @@
 spring:
+  config:
+    import: optional:file:.env[.properties],optional:file:../../.env[.properties]
   datasource:
     url: jdbc:postgresql://db:5432/movierecord
     username: movierecord
@@ -7,8 +9,6 @@ movierecord:
   features:
     manager:
       enabled: true
-    tv:
-      enabled: false
   storage:
     mock-file: /workspaces/MovieRecord/tests/mockdata-filesystem.json
   manager:

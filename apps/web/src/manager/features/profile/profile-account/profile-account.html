@@ -1,65 +1,66 @@
-<div class="account-grid">
-  <section class="panel stack">
-    <h2>{{ t().profileSummary }}</h2>
-    <dl class="detail-list">
-      <dt>{{ t().name }}</dt>
-      <dd>{{ auth.me()?.name }}</dd>
-      <dt>{{ t().username }}</dt>
-      <dd class="mr-mono">{{ auth.me()?.username }}</dd>
-    </dl>
-  </section>
-
-  <section class="panel stack">
-    <h2>{{ t().avatar }}</h2>
-    <div class="avatar-current">
-      @if (auth.avatarUrl()) {
-      <img class="avatar-image" [src]="auth.avatarUrl()" [alt]="t().avatar" />
+<section class="flex flex-col gap-6 rounded-lg border border-mr-border bg-mr-surface p-5">
+  <div class="flex flex-wrap items-center gap-4">
+    <div
+      class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-mr-border bg-mr-surface-raised text-lg font-bold text-mr-text"
+    >
+      @if (previewUrl() || auth.avatarUrl()) {
+        <img [src]="previewUrl() || auth.avatarUrl()" alt="" class="h-full w-full object-cover" />
       } @else {
-      <div class="avatar-placeholder" aria-hidden="true">{{ auth.profileInitials() }}</div>
-      } @if (previewUrl()) {
-      <div class="avatar-preview">
-        <img class="avatar-image" [src]="previewUrl()" [alt]="t().preview" />
-        <button
-          type="button"
-          class="btn btn--primary btn--sm"
-          [disabled]="busy()"
-          (click)="saveImage()"
-        >
-          {{ t().save }}
-        </button>
-      </div>
+        <span>{{ auth.profileInitials() }}</span>
       }
     </div>
+    <div class="min-w-0">
+      <div class="text-base font-semibold text-mr-text">{{ auth.me()?.name }}</div>
+      <div class="mr-mono text-xs text-mr-text-muted">{{ auth.me()?.username }}</div>
+    </div>
+  </div>
 
-    <div class="avatars" role="group" [attr.aria-label]="t().avatar">
+  <div class="flex flex-col gap-2">
+    <span class="mr-mono text-xs uppercase tracking-wider text-mr-text-muted">
+      {{ t().avatarPresets }}
+    </span>
+    <div class="flex flex-wrap gap-2">
       @for (preset of avatarPresets; track preset) {
-      <button
-        type="button"
-        class="avatar"
-        [class.selected]="auth.me()?.avatar === preset"
-        [attr.aria-pressed]="auth.me()?.avatar === preset"
-        [attr.data-avatar]="preset"
-        [attr.aria-label]="t().avatar + ' ' + preset.slice(-1)"
-        (click)="selectAvatar(preset)"
-      >
-        <span aria-hidden="true" class="avatar-portrait"></span>
-      </button>
+        <p-button
+          [label]="preset"
+          size="small"
+          [severity]="auth.me()?.avatar === preset ? 'primary' : 'secondary'"
+          [outlined]="auth.me()?.avatar !== preset"
+          (onClick)="selectAvatar(preset)"
+        />
       }
     </div>
+  </div>
 
-    <div class="field">
-      <label for="avatar-upload">{{ t().upload }}</label>
-      <input
-        id="avatar-upload"
-        type="file"
-        accept="image/jpeg,image/png"
-        (change)="onFileSelected($event)"
+  <div class="flex flex-wrap items-center gap-2 border-t border-mr-border pt-4">
+    <input
+      #fileInput
+      type="file"
+      accept="image/png,image/jpeg"
+      class="hidden"
+      (change)="onFileSelected($event)"
+    />
+    <p-button
+      [label]="t().uploadImage"
+      icon="pi pi-upload"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="fileInput.click()"
+    />
+    @if (selectedFile()) {
+      <p-button
+        [label]="t().save"
+        icon="pi pi-check"
+        [loading]="busy()"
+        (onClick)="saveImage()"
       />
-      <span class="field-hint">{{ t().uploadHint }}</span>
-    </div>
-
-    <div>
-      <button type="button" class="btn btn--sm" (click)="removeImage()">{{ t().remove }}</button>
-    </div>
-  </section>
-</div>
+    }
+    <p-button
+      [label]="t().removeImage"
+      icon="pi pi-trash"
+      severity="danger"
+      [text]="true"
+      (onClick)="removeImage()"
+    />
+  </div>
+</section>

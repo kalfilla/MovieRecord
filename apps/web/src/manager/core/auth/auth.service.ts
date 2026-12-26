@@ -23,6 +23,9 @@ export class AuthService {
   readonly authReady = signal(false);
   readonly authError = signal('');
   readonly avatarUrl = signal<string | null>(null);
+  readonly isAdmin = computed(() => this.me()?.admin ?? false);
+  readonly isDev = computed(() => this.me()?.dev ?? false);
+  readonly canAccessDesignSystem = computed(() => this.isAdmin() || this.isDev());
 
   readonly profileInitials = computed(() => {
     const profile = this.me();

@@ -5,5 +5,6 @@ public record ProfileResponse(
     String username,
     String name,
     boolean admin,
+    boolean dev,
     String avatar,
     PreferencesResponse preferences) {}

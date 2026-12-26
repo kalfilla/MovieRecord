@@ -51,13 +51,23 @@ class UserPreferencesServiceTest {
   }
 
   @Test
-  void ignoresInvalidStoredFieldValuesWhenReading() {
+  void acceptsCustomMasterIdentifiersWhenReading() {
     when(repository.findPreferencesJson(SUBJECT))
         .thenReturn(
             Optional.of(
-                "{\"theme\":\"sepia\",\"density\":\"comfy\",\"headerScrollShrink\":\"yes\",\"language\":\"es\"}"));
+                "{\"theme\":\"light-atelier\",\"density\":\"spacious\",\"headerScrollShrink\":\"yes\",\"language\":\"es\"}"));
     assertEquals(
-        new UserPreferences("dark", "comfy", "tall", true, false, "es"), service.current(SUBJECT));
+        new UserPreferences("light-atelier", "spacious", "tall", true, false, "es"),
+        service.current(SUBJECT));
+  }
+
+  @Test
+  void rejectsUnsafePreferenceIdentifiers() {
+    JsonNode body = objectMapper.readTree("{\"theme\":\"../evil\"}");
+    ManagerApiException ex =
+        assertThrows(ManagerApiException.class, () -> service.update(SUBJECT, body));
+    assertEquals(HttpStatus.BAD_REQUEST, ex.status());
+    verify(repository, never()).mergePreferencesJson(anyString(), anyString());
   }
 
   @Test
@@ -141,18 +151,18 @@ class UserPreferencesServiceTest {
   }
 
   @Test
-  void rejectsUnknownKeysExplicitNullsAndInvalidEnumsOrTypes() {
+  void rejectsUnknownKeysExplicitNullsAndUnsafeIdentifiersOrTypes() {
     JsonNode invalid =
         objectMapper.readTree(
             """
             {
               "extraField": "nope",
-              "theme": "neon",
+              "theme": "BAD THEME!",
               "density": null,
-              "headerSize": "huge",
+              "headerSize": "../huge",
               "headerScrollShrink": "true",
               "sidebarCollapsed": 1,
-              "language": "fr"
+              "language": "ES_UPPER"
             }
             """);
 
@@ -161,15 +171,16 @@ class UserPreferencesServiceTest {
     assertEquals(HttpStatus.BAD_REQUEST, ex.status());
     assertEquals("PREFERENCES_INVALID", ex.code());
     assertEquals("Invalid user preferences payload", ex.detail());
+    String safeError = "Expected a safe lowercase identifier (1-64 chars: a-z, 0-9, -, _)";
     assertEquals(
         Map.of(
             "extraField", "Unknown preference field",
-            "theme", "Allowed values: dark, light, system",
+            "theme", safeError,
             "density", "Must not be null",
-            "headerSize", "Allowed values: tall, short",
+            "headerSize", safeError,
             "headerScrollShrink", "Expected a boolean value",
             "sidebarCollapsed", "Expected a boolean value",
-            "language", "Allowed values: en, es, ca"),
+            "language", safeError),
         ex.errors());
     verify(repository, never()).mergePreferencesJson(anyString(), anyString());
   }

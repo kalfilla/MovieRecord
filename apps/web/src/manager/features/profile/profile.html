@@ -1,20 +1,30 @@
 <mr-page-heading [title]="t().profile" [subtitle]="t().profileSummary">
-  <span badge class="badge" [class.badge--accent]="auth.me()?.admin">
-    <mr-icon [name]="auth.me()?.admin ? 'shield' : 'profile'" [size]="14" />
-    <span>{{ auth.me()?.admin ? t().adminBadge : t().memberBadge }}</span>
+  <span badge class="flex gap-1">
+    <p-tag
+      [value]="auth.me()?.admin ? t().adminBadge : t().memberBadge"
+      [severity]="auth.me()?.admin ? 'info' : 'secondary'"
+    />
+    @if (auth.isDev()) {
+      <p-tag value="dev" severity="warn" />
+    }
   </span>
 </mr-page-heading>
 
-<mat-tab-group animationDuration="120ms">
-  <mat-tab [label]="t().accountTab">
-    <div class="tab-panel">
-      <mr-profile-account />
-    </div>
-  </mat-tab>
-
-  <mat-tab [label]="t().appearanceTab">
-    <div class="tab-panel">
-      <mr-profile-appearance />
-    </div>
-  </mat-tab>
-</mat-tab-group>
+<p-tabs value="account">
+  <p-tablist>
+    <p-tab value="account">{{ t().accountTab }}</p-tab>
+    <p-tab value="appearance">{{ t().appearanceTab }}</p-tab>
+  </p-tablist>
+  <p-tabpanels>
+    <p-tabpanel value="account">
+      <div class="pt-4">
+        <mr-profile-account />
+      </div>
+    </p-tabpanel>
+    <p-tabpanel value="appearance">
+      <div class="pt-4">
+        <mr-profile-appearance />
+      </div>
+    </p-tabpanel>
+  </p-tabpanels>
+</p-tabs>

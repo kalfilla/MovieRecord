@@ -5,14 +5,20 @@
   "editor.detectIndentation": false,
   "editor.tabSize": 2,
   "editor.insertSpaces": true,
-  "editor.rulers": [100],
+  "editor.rulers": [
+    100
+  ],
   "prettier.requireConfig": true,
   "npm.packageManager": "pnpm",
   "npm.scriptRunner": "pnpm",
   "xml.format.enabled": false,
   "xml.validation.enabled": true,
-  "[xml]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
-  "[java]": { "editor.formatOnSave": false },
+  "[xml]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[java]": {
+    "editor.formatOnSave": false
+  },
   "[typescript][javascript][html][css][scss][json][jsonc][yaml][markdown]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode",
     "editor.formatOnSave": true
@@ -25,5 +31,6 @@
   "java.compile.nullAnalysis.mode": "automatic",
   "java.configuration.detectJdksAtStart": true,
   "java.configuration.updateBuildConfiguration": "automatic",
-  "java.jdt.ls.lombokSupport.enabled": true
+  "java.jdt.ls.lombokSupport.enabled": true,
+  "python.terminal.useEnvFile": true
 }

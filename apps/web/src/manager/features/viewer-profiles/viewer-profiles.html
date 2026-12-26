@@ -1,0 +1,18 @@
+<mr-page-heading
+  title="Viewer Profiles"
+  subtitle="Restrictive Perfil ∩ Usuario visibility ceiling, 4-digit PIN lock, Favorites, and Shared Playlists."
+/>
+
+<div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+  @for (profile of profiles(); track profile.name) {
+    <p-card [header]="profile.name">
+      <div class="flex flex-wrap gap-2">
+        <p-tag [value]="profile.mode" [severity]="profile.mode === 'KIDS' ? 'success' : 'info'" />
+        @if (profile.pinProtected) {
+          <p-tag value="4-digit PIN" severity="warn" icon="pi pi-lock" />
+        }
+        <p-tag [value]="profile.playlists + ' playlists'" severity="secondary" />
+      </div>
+    </p-card>
+  }
+</div>

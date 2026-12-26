@@ -1,31 +1,21 @@
-import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { MessageService } from 'primeng/api';
 
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
-  private readonly destroyRef = inject(DestroyRef);
-  private noticeTimer: number | null = null;
+  private readonly messages = inject(MessageService);
 
   readonly error = signal('');
   readonly notice = signal('');
 
-  constructor() {
-    this.destroyRef.onDestroy(() => {
-      if (this.noticeTimer !== null) {
-        window.clearTimeout(this.noticeTimer);
-      }
-    });
-  }
-
   showNotice(message: string, durationMs = 3200): void {
     this.notice.set(message);
-    if (this.noticeTimer !== null) {
-      window.clearTimeout(this.noticeTimer);
-    }
-    this.noticeTimer = window.setTimeout(() => this.notice.set(''), durationMs);
+    this.messages.add({ severity: 'success', detail: message, life: durationMs });
   }
 
   setError(message: string): void {
     this.error.set(message);
+    this.messages.add({ severity: 'error', detail: message, life: 5000 });
   }
 
   clearError(): void {
@@ -34,9 +24,5 @@ export class NotificationService {
 
   clearNotice(): void {
     this.notice.set('');
-    if (this.noticeTimer !== null) {
-      window.clearTimeout(this.noticeTimer);
-      this.noticeTimer = null;
-    }
   }
 }

@@ -13,8 +13,6 @@ movierecord:
   features:
     manager:
       enabled: false
-    tv:
-      enabled: true
     api:
       enabled: true
     jobsubmission:
@@ -31,6 +29,8 @@ movierecord:
       enabled: false
     mcp:
       enabled: false
+  manager:
+    prime-ui-license: ${MR_PRIMEUI_LICENSE:}
   identity:
     mode: external
     issuer: ${OIDC_ISSUER:}

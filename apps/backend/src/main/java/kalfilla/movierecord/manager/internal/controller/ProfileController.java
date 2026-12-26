@@ -49,6 +49,12 @@ public final class ProfileController {
     String avatar = avatars.currentAvatar(subject);
     PreferencesResponse userPreferences = PreferencesResponse.from(preferences.current(subject));
     return new ProfileResponse(
-        subject, username, name, identity.isAdmin(claims), avatar, userPreferences);
+        subject,
+        username,
+        name,
+        identity.isAdmin(claims),
+        identity.isDev(claims),
+        avatar,
+        userPreferences);
   }
 }

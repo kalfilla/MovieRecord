@@ -41,6 +41,7 @@ class ProfileControllerTest {
             .build();
     when(identity.requireIdentity(AUTH)).thenReturn(claims);
     when(identity.isAdmin(claims)).thenReturn(true);
+    when(identity.isDev(claims)).thenReturn(true);
     when(avatars.currentAvatar(SUBJECT)).thenReturn("avatar-3");
     when(preferences.current(SUBJECT))
         .thenReturn(new UserPreferences("light", "comfy", "short", false, true, "es"));
@@ -52,6 +53,7 @@ class ProfileControllerTest {
         .andExpect(jsonPath("$.username").value("alice"))
         .andExpect(jsonPath("$.name").value("Alice Example"))
         .andExpect(jsonPath("$.admin").value(true))
+        .andExpect(jsonPath("$.dev").value(true))
         .andExpect(jsonPath("$.avatar").value("avatar-3"))
         .andExpect(jsonPath("$.preferences.theme").value("light"))
         .andExpect(jsonPath("$.preferences.density").value("comfy"))

@@ -15,7 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 public final class ManagerIdentity {
-  public record Config(String issuer, String client, String base) {}
+  public record Config(String issuer, String client, String base, String primeUiLicense) {}
 
   private final Config config;
   private final String audience;
@@ -26,7 +26,8 @@ public final class ManagerIdentity {
         new Config(
             required(properties.issuer(), "issuer"),
             required(properties.client(), "client"),
-            required(properties.base(), "base"));
+            required(properties.base(), "base"),
+            properties.primeUiLicense() == null ? "" : properties.primeUiLicense().trim());
     audience = required(properties.audience(), "audience");
     URI jwks = URI.create(required(properties.jwks(), "jwks"));
     boolean development = properties.development();
@@ -92,6 +93,12 @@ public final class ManagerIdentity {
     return claims.getClaim("realm_access") instanceof Map<?, ?> realm
         && realm.get("roles") instanceof List<?> roles
         && roles.contains("movierecord-user-admin");
+  }
+
+  public boolean isDev(JWTClaimsSet claims) {
+    return claims.getClaim("realm_access") instanceof Map<?, ?> realm
+        && realm.get("roles") instanceof List<?> roles
+        && roles.contains("movierecord-dev");
   }
 
   public void requireCatalogAdmin(String authorization) {

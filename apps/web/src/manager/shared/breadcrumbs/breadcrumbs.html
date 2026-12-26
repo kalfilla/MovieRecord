@@ -1,15 +1,18 @@
-<nav class="mr-breadcrumbs" [attr.aria-label]="ariaLabel()">
-  <ol>
-    @for (item of items(); track item.key; let last = $last) {
-    <li>
-      @if (last || item.current) {
-      <span aria-current="page">{{ item.label }}</span>
+@if (breadcrumbs.items().length > 0) {
+  <nav aria-label="Breadcrumb" class="mr-mono flex flex-wrap items-center gap-1.5 text-xs text-mr-text-muted">
+    @for (item of breadcrumbs.items(); track item.key; let last = $last) {
+      @if (item.current || last) {
+        <span class="font-semibold text-mr-text" aria-current="page">{{ item.label }}</span>
       } @else {
-      <button type="button" (click)="selected.emit(item.key)">{{ item.label }}</button>
-      } @if (!last) {
-      <mr-icon name="chevronRight" [size]="14" />
+        <button
+          type="button"
+          class="hover:text-mr-accent hover:underline"
+          (click)="breadcrumbs.handleSelect(item.key)"
+        >
+          {{ item.label }}
+        </button>
+        <i class="pi pi-chevron-right text-[10px] opacity-60" aria-hidden="true"></i>
       }
-    </li>
     }
-  </ol>
-</nav>
+  </nav>
+}
