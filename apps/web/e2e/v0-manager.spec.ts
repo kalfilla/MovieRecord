@@ -58,7 +58,9 @@ test('Full V0 → V5 visual evidence & smoke verification', async ({ page }) => 
   expect(sidebarText).not.toContain('sources');
   expect(sidebarText).toContain('storage');
   const groupTitles = await page
-    .locator('mr-sidebar .mr-nav-group-title, mr-sidebar [class*="group-title"], mr-sidebar .uppercase')
+    .locator(
+      'mr-sidebar .mr-nav-group-title, mr-sidebar [class*="group-title"], mr-sidebar .uppercase',
+    )
     .allInnerTexts();
   const normalizedGroups = groupTitles.map((g) => g.trim().toLowerCase()).filter(Boolean);
   expect(normalizedGroups.join(' | ')).toContain('operations');
@@ -100,8 +102,12 @@ test('Full V0 → V5 visual evidence & smoke verification', async ({ page }) => 
   const spaciousFontPx = await page.evaluate(() =>
     parseFloat(getComputedStyle(document.documentElement).fontSize),
   );
-  expect(compactFontPx, 'compact font should be smaller than standard').toBeLessThan(standardFontPx);
-  expect(spaciousFontPx, 'spacious font should be larger than standard').toBeGreaterThan(standardFontPx);
+  expect(compactFontPx, 'compact font should be smaller than standard').toBeLessThan(
+    standardFontPx,
+  );
+  expect(spaciousFontPx, 'spacious font should be larger than standard').toBeGreaterThan(
+    standardFontPx,
+  );
 
   // Switch theme to Light Atelier + Compact and verify reload persistence
   await page.locator('#pref-theme-select').click({ force: true });
@@ -149,7 +155,10 @@ test('Full V0 → V5 visual evidence & smoke verification', async ({ page }) => 
   });
   expect(tableContrast.thBg).not.toBe('');
   expect(tableContrast.thBg).not.toBe(tableContrast.tdBg);
-  await page.screenshot({ path: path.join(EVIDENCES_DIR, 'v0/07-users-table.png'), fullPage: true });
+  await page.screenshot({
+    path: path.join(EVIDENCES_DIR, 'v0/07-users-table.png'),
+    fullPage: true,
+  });
 
   // --- V0: Design System (3 tabs) ---
   await page.goto('/manager/design-system');
@@ -239,7 +248,9 @@ test('Full V0 → V5 visual evidence & smoke verification', async ({ page }) => 
   await page.locator('a[href="/manager/jobs"]').first().click();
   await page.waitForSelector('mr-jobs', { timeout: 10_000 });
   await page.waitForTimeout(400);
-  const qBtn = page.locator('mr-jobs button[pButton]:not([disabled])', { hasText: 'Quarantine' }).first();
+  const qBtn = page
+    .locator('mr-jobs button[pButton]:not([disabled])', { hasText: 'Quarantine' })
+    .first();
   if ((await qBtn.count()) > 0) {
     await qBtn.click();
     await page.waitForTimeout(300);
@@ -252,7 +263,9 @@ test('Full V0 → V5 visual evidence & smoke verification', async ({ page }) => 
   // --- V3: Masters & Dynamic Libraries ---
   await page.locator('a[href="/manager/masters"]').first().click();
   await page.waitForSelector('mr-masters', { timeout: 10_000 });
-  await expect(page.getByRole('tab', { name: /Access Groups|Grupos de acceso|Grups d'accés/i })).toBeVisible();
+  await expect(
+    page.getByRole('tab', { name: /Access Groups|Grupos de acceso|Grups d'accés/i }),
+  ).toBeVisible();
   await page.getByRole('tab', { name: /Consoles|Consolas/i }).click();
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.join(EVIDENCES_DIR, 'v3/masters.png'), fullPage: true });
@@ -291,7 +304,10 @@ test('Full V0 → V5 visual evidence & smoke verification', async ({ page }) => 
   if ((await videoCard.count()) > 0) {
     await videoCard.locator('button').click();
     await page.waitForTimeout(400);
-    await page.screenshot({ path: path.join(EVIDENCES_DIR, 'v5/viewer-video.png'), fullPage: true });
+    await page.screenshot({
+      path: path.join(EVIDENCES_DIR, 'v5/viewer-video.png'),
+      fullPage: true,
+    });
   }
 
   await page.locator('mr-viewer p-card', { hasText: 'Markdown' }).locator('button').click();

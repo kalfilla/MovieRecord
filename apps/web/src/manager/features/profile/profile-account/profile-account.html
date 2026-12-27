@@ -43,7 +43,13 @@
       class="hidden"
       (change)="onFileSelected($event)"
     />
-    <button type="button" pButton severity="secondary" [outlined]="true" (click)="fileInput.click()">
+    <button
+      type="button"
+      pButton
+      severity="secondary"
+      [outlined]="true"
+      (click)="fileInput.click()"
+    >
       <i class="pi pi-upload" aria-hidden="true"></i>
       <span>{{ t().uploadImage }}</span>
     </button>

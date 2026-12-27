@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -60,10 +68,7 @@ export class Users {
       if (status === 'active' && !user.enabled) return false;
       if (status === 'inactive' && user.enabled) return false;
       if (!query) return true;
-      return (
-        user.username.toLowerCase().includes(query) ||
-        user.name.toLowerCase().includes(query)
-      );
+      return user.username.toLowerCase().includes(query) || user.name.toLowerCase().includes(query);
     });
   });
 

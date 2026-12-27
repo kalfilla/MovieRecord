@@ -19,7 +19,7 @@ jobs:
   sync-wiki:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Generate Wiki Markdown pages
         run: python3 scripts/build-wiki.py --out-dir dist/wiki --repo "${{ github.repository }}"

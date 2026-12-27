@@ -39,8 +39,7 @@ export const routes: Routes = [
   },
   {
     path: 'manager/collections',
-    loadComponent: () =>
-      import('./features/collections/collections').then((m) => m.Collections),
+    loadComponent: () => import('./features/collections/collections').then((m) => m.Collections),
   },
   {
     path: 'manager/viewer-profiles',
@@ -66,8 +65,7 @@ export const routes: Routes = [
   {
     path: 'manager/theme-editor',
     canActivate: [designSystemGuard],
-    loadComponent: () =>
-      import('./features/theme-editor/theme-editor').then((m) => m.ThemeEditor),
+    loadComponent: () => import('./features/theme-editor/theme-editor').then((m) => m.ThemeEditor),
   },
   { path: '**', redirectTo: 'manager' },
 ];

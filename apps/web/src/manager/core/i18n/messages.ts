@@ -219,7 +219,8 @@ export const messages = {
     storageColFreeQuota: 'Free quota',
     storageUnknownQuota: 'UNKNOWN',
     storageNoUnits: 'No storage units found.',
-    storageAgentsHint: 'Outbound-only Local Discovery Agents (Java 25 · Javalin 6 · Swing/FlatLaf).',
+    storageAgentsHint:
+      'Outbound-only Local Discovery Agents (Java 25 · Javalin 6 · Swing/FlatLaf).',
     storageColHost: 'Host',
     storageColMutations: 'Mutations',
     storageColAllowedRoots: 'Allowed roots',
@@ -651,8 +652,7 @@ export const messages = {
     storageColFreeQuota: 'Cuota libre',
     storageUnknownQuota: 'DESCONOCIDA',
     storageNoUnits: 'No se encontraron unidades de almacenamiento.',
-    storageAgentsHint:
-      'Agentes locales salientes (Java 25 · Javalin 6 · Swing/FlatLaf).',
+    storageAgentsHint: 'Agentes locales salientes (Java 25 · Javalin 6 · Swing/FlatLaf).',
     storageColHost: 'Host',
     storageColMutations: 'Mutaciones',
     storageColAllowedRoots: 'Raíces permitidas',
@@ -1087,8 +1087,7 @@ export const messages = {
     storageColFreeQuota: 'Quota lliure',
     storageUnknownQuota: 'DESCONEGUDA',
     storageNoUnits: 'No s’han trobat unitats d’emmagatzematge.',
-    storageAgentsHint:
-      'Agents locals sortints (Java 25 · Javalin 6 · Swing/FlatLaf).',
+    storageAgentsHint: 'Agents locals sortints (Java 25 · Javalin 6 · Swing/FlatLaf).',
     storageColHost: 'Host',
     storageColMutations: 'Mutacions',
     storageColAllowedRoots: 'Arrels permeses',

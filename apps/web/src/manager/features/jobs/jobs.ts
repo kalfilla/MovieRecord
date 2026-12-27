@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
@@ -105,9 +112,7 @@ export class Jobs {
     this.launching.set(true);
     try {
       await this.api.createJob({ jobType });
-      this.notifications.showNotice(
-        this.t().jobsLaunchedNotice.replace('{type}', jobType),
-      );
+      this.notifications.showNotice(this.t().jobsLaunchedNotice.replace('{type}', jobType));
       await this.load();
     } catch {
       this.notifications.setError(this.t().error);
@@ -139,9 +144,7 @@ export class Jobs {
   protected async resetBreaker(cb: CircuitBreakerDto): Promise<void> {
     try {
       await this.api.resetCircuitBreaker(cb.key);
-      this.notifications.showNotice(
-        this.t().jobsCbResetNotice.replace('{key}', cb.key),
-      );
+      this.notifications.showNotice(this.t().jobsCbResetNotice.replace('{key}', cb.key));
       await this.load();
     } catch {
       this.notifications.setError(this.t().error);

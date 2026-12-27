@@ -1,6 +1,7 @@
 .mr-shell-header {
   min-height: var(--mr-header-height-tall, 88px);
-  background: linear-gradient(90deg, var(--mr-grid-glow, transparent), transparent 48%),
+  background:
+    linear-gradient(90deg, var(--mr-grid-glow, transparent), transparent 48%),
     var(--mr-header-bg, var(--mr-surface));
   box-shadow: inset 0 -1px 0 var(--mr-header-rule, var(--mr-border));
   transition:

@@ -53,7 +53,13 @@ function collectHtmlAndAssets() {
     const txt = fs.readFileSync(path.join(PROTO_DIR, h), 'utf8');
     const refs = [...txt.matchAll(/(?:href|src)="([^"]+)"/g)].map((m) => m[1]);
     for (const r of refs) {
-      if (r.startsWith('http://') || r.startsWith('https://') || r.startsWith('data:') || r.startsWith('#') || r.startsWith('mailto:')) {
+      if (
+        r.startsWith('http://') ||
+        r.startsWith('https://') ||
+        r.startsWith('data:') ||
+        r.startsWith('#') ||
+        r.startsWith('mailto:')
+      ) {
         continue;
       }
       const clean = r.split('?')[0].split('#')[0];
@@ -106,8 +112,12 @@ function makeSandbox(htmlFile, search = '') {
   MockNode.ELEMENT_NODE = 1;
   function mkEl(tag) {
     const styleObj = {
-      setProperty(k, v) { this[k] = v; },
-      removeProperty(k) { delete this[k]; },
+      setProperty(k, v) {
+        this[k] = v;
+      },
+      removeProperty(k) {
+        delete this[k];
+      },
     };
     const el = Object.assign(new MockNode(), {
       tagName: String(tag || 'div').toUpperCase(),
@@ -129,7 +139,9 @@ function makeSandbox(htmlFile, search = '') {
       childNodes: [],
       attributes: {},
       listeners: {},
-      append(...ns) { ns.forEach((n) => this.appendChild(n)); },
+      append(...ns) {
+        ns.forEach((n) => this.appendChild(n));
+      },
       appendChild(n) {
         if (n && typeof n === 'object') {
           n.parentNode = this;
@@ -153,7 +165,9 @@ function makeSandbox(htmlFile, search = '') {
         }
         return n;
       },
-      removeChild(n) { this.children = this.children.filter((c) => c !== n); },
+      removeChild(n) {
+        this.children = this.children.filter((c) => c !== n);
+      },
       remove() {},
       replaceWith() {},
       setAttribute(k, v) {
@@ -161,27 +175,61 @@ function makeSandbox(htmlFile, search = '') {
         if (k === 'id') this.id = String(v);
         if (k === 'class') this.className = String(v);
       },
-      getAttribute(k) { return k in this.attributes ? this.attributes[k] : null; },
-      hasAttribute(k) { return k in this.attributes; },
-      removeAttribute(k) { delete this.attributes[k]; },
-      addEventListener(e, fn) { (this.listeners[e] = this.listeners[e] || []).push(fn); },
+      getAttribute(k) {
+        return k in this.attributes ? this.attributes[k] : null;
+      },
+      hasAttribute(k) {
+        return k in this.attributes;
+      },
+      removeAttribute(k) {
+        delete this.attributes[k];
+      },
+      addEventListener(e, fn) {
+        (this.listeners[e] = this.listeners[e] || []).push(fn);
+      },
       removeEventListener() {},
-      dispatchEvent() { return true; },
-      querySelector() { return mkEl('span'); },
-      querySelectorAll() { return []; },
-      closest() { return null; },
-      contains() { return false; },
-      getBoundingClientRect() { return { top: 0, left: 0, right: 100, bottom: 30, width: 100, height: 30 }; },
-      classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
-      get firstChild() { return this.children[0] || null; },
+      dispatchEvent() {
+        return true;
+      },
+      querySelector() {
+        return mkEl('span');
+      },
+      querySelectorAll() {
+        return [];
+      },
+      closest() {
+        return null;
+      },
+      contains() {
+        return false;
+      },
+      getBoundingClientRect() {
+        return { top: 0, left: 0, right: 100, bottom: 30, width: 100, height: 30 };
+      },
+      classList: {
+        add() {},
+        remove() {},
+        toggle() {},
+        contains() {
+          return false;
+        },
+      },
+      get firstChild() {
+        return this.children[0] || null;
+      },
       showModal() {},
       close() {},
       focus() {},
       click() {},
     });
     el.style = new Proxy(styleObj, {
-      set(t, k, v) { t[k] = v; return true; },
-      get(t, k) { return k in t ? t[k] : ''; },
+      set(t, k, v) {
+        t[k] = v;
+        return true;
+      },
+      get(t, k) {
+        return k in t ? t[k] : '';
+      },
     });
     return el;
   }
@@ -208,9 +256,13 @@ function makeSandbox(htmlFile, search = '') {
     getElementById: (id) => (id === 'main-content' ? main : mkEl('div')),
     querySelector: (s) => (s === '#main-content' ? main : mkEl('div')),
     querySelectorAll: () => [],
-    addEventListener: (e, fn) => { if (e === 'DOMContentLoaded') domCbs.push(fn); },
+    addEventListener: (e, fn) => {
+      if (e === 'DOMContentLoaded') domCbs.push(fn);
+    },
     removeEventListener() {},
-    dispatchEvent() { return true; },
+    dispatchEvent() {
+      return true;
+    },
   };
   const allEls = [];
   const win = {
@@ -240,12 +292,25 @@ function makeSandbox(htmlFile, search = '') {
     URLSearchParams,
     URL,
     Blob,
-    CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o && o.detail; } },
-    Event: class { constructor(t) { this.type = t; } },
+    CustomEvent: class {
+      constructor(t, o) {
+        this.type = t;
+        this.detail = o && o.detail;
+      }
+    },
+    Event: class {
+      constructor(t) {
+        this.type = t;
+      }
+    },
     HTMLElement: MockNode,
     Node: MockNode,
     Element: MockNode,
-    DOMParser: class { parseFromString() { return { querySelector: () => null, documentElement: mkEl('svg') }; } },
+    DOMParser: class {
+      parseFromString() {
+        return { querySelector: () => null, documentElement: mkEl('svg') };
+      }
+    },
     requestAnimationFrame: () => 0,
     cancelAnimationFrame() {},
     setTimeout: () => 1,
@@ -311,14 +376,18 @@ async function main() {
       console.log(`BOOT_OK   ${(h + q).padEnd(32)}`);
     } catch (err) {
       failed++;
-      console.error(`BOOT_FAIL ${(h + q).padEnd(32)} -> ${err.stack.split('\n').slice(0, 3).join(' | ')}`);
+      console.error(
+        `BOOT_FAIL ${(h + q).padEnd(32)} -> ${err.stack.split('\n').slice(0, 3).join(' | ')}`,
+      );
     }
   }
   if (failed > 0) {
     console.error(`\nFAILED: ${failed} page/tab boot check(s) failed.`);
     process.exit(1);
   }
-  console.log(`\nVERIFY_PROTOTYPES_PASS (${targets.length}/${targets.length} pages/tabs booted cleanly)`);
+  console.log(
+    `\nVERIFY_PROTOTYPES_PASS (${targets.length}/${targets.length} pages/tabs booted cleanly)`,
+  );
 }
 
 main().catch((err) => {

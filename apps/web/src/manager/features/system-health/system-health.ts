@@ -65,9 +65,7 @@ function buildSparkline(
     return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) };
   });
 
-  const linePath = coords
-    .map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x} ${c.y}`)
-    .join(' ');
+  const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x} ${c.y}`).join(' ');
   const first = coords[0];
   const last = coords[coords.length - 1];
   const baseline = CHART_H - PAD_Y;
@@ -101,10 +99,38 @@ function buildFallbackHealth(range: string): SystemHealthDto {
     checkedAt: new Date().toISOString(),
     labels,
     globalMetrics: {
-      cpu: { label: 'CPU', unit: '%', current: 24, avg: 22, peak: 41, points: [18, 21, 28, 35, 22, 24] },
-      ram: { label: 'RAM', unit: '%', current: 58, avg: 56, peak: 64, points: [54, 55, 57, 61, 59, 58] },
-      io: { label: 'I/O', unit: 'MB/s', current: 18, avg: 14, peak: 38, points: [10, 12, 24, 31, 15, 18] },
-      latency: { label: 'Latency', unit: 'ms', current: 12, avg: 11, peak: 29, points: [9, 11, 14, 22, 10, 12] },
+      cpu: {
+        label: 'CPU',
+        unit: '%',
+        current: 24,
+        avg: 22,
+        peak: 41,
+        points: [18, 21, 28, 35, 22, 24],
+      },
+      ram: {
+        label: 'RAM',
+        unit: '%',
+        current: 58,
+        avg: 56,
+        peak: 64,
+        points: [54, 55, 57, 61, 59, 58],
+      },
+      io: {
+        label: 'I/O',
+        unit: 'MB/s',
+        current: 18,
+        avg: 14,
+        peak: 38,
+        points: [10, 12, 24, 31, 15, 18],
+      },
+      latency: {
+        label: 'Latency',
+        unit: 'ms',
+        current: 12,
+        avg: 11,
+        peak: 29,
+        points: [9, 11, 14, 22, 10, 12],
+      },
     },
     services: [
       {
@@ -118,7 +144,11 @@ function buildFallbackHealth(range: string): SystemHealthDto {
         ioLabel: '8.2 MB/s',
         endpoint: '/actuator/health',
         detail: 'Java 25 · Spring Boot 4.2 · Modulith 2.2',
-        series: { cpu: [12, 14, 18, 16, 13, 14], ram: [45, 46, 47, 48, 48, 48], latency: [9, 10, 13, 11, 10, 12] },
+        series: {
+          cpu: [12, 14, 18, 16, 13, 14],
+          ram: [45, 46, 47, 48, 48, 48],
+          latency: [9, 10, 13, 11, 10, 12],
+        },
         events: [{ time: 'just now', level: 'INFO', message: 'Health probe responded 200 OK.' }],
       },
       {
@@ -132,7 +162,11 @@ function buildFallbackHealth(range: string): SystemHealthDto {
         ioLabel: '6.4 MB/s',
         endpoint: 'jdbc:postgresql://postgres:5432',
         detail: 'Flyway migrations live · JDBC pool healthy',
-        series: { cpu: [6, 8, 9, 7, 8, 8], ram: [40, 40, 41, 41, 41, 41], latency: [3, 4, 4, 3, 4, 3] },
+        series: {
+          cpu: [6, 8, 9, 7, 8, 8],
+          ram: [40, 40, 41, 41, 41, 41],
+          latency: [3, 4, 4, 3, 4, 3],
+        },
         events: [{ time: '1m ago', level: 'INFO', message: 'Connection pool utilization at 18%.' }],
       },
       {
@@ -146,7 +180,11 @@ function buildFallbackHealth(range: string): SystemHealthDto {
         ioLabel: '1.1 MB/s',
         endpoint: '/realms/movierecord/.well-known/openid-configuration',
         detail: 'RS256 JWT · PKCE enabled',
-        series: { cpu: [5, 6, 7, 5, 6, 6], ram: [51, 51, 52, 52, 52, 52], latency: [14, 16, 15, 13, 14, 15] },
+        series: {
+          cpu: [5, 6, 7, 5, 6, 6],
+          ram: [51, 51, 52, 52, 52, 52],
+          latency: [14, 16, 15, 13, 14, 15],
+        },
         events: [{ time: '2m ago', level: 'INFO', message: 'JWKS cache refreshed.' }],
       },
       {
@@ -174,8 +212,14 @@ function buildFallbackHealth(range: string): SystemHealthDto {
         ioLabel: '0.0 MB/s',
         endpoint: 'http://127.0.0.1:4820/api/status',
         detail: 'Optional desktop companion offline / standby',
-        series: { cpu: [1, 1, 2, 1, 0, 1], ram: [12, 12, 12, 12, 12, 12], latency: [0, 0, 0, 0, 0, 0] },
-        events: [{ time: 'just now', level: 'WARN', message: 'No heartbeat received in loopback window.' }],
+        series: {
+          cpu: [1, 1, 2, 1, 0, 1],
+          ram: [12, 12, 12, 12, 12, 12],
+          latency: [0, 0, 0, 0, 0, 0],
+        },
+        events: [
+          { time: 'just now', level: 'WARN', message: 'No heartbeat received in loopback window.' },
+        ],
       },
       {
         id: 'worker',
@@ -188,7 +232,11 @@ function buildFallbackHealth(range: string): SystemHealthDto {
         ioLabel: '2.9 MB/s',
         endpoint: 'internal://jobs/leases',
         detail: 'Fencing tokens active · 0 stuck leases',
-        series: { cpu: [8, 12, 15, 10, 9, 11], ram: [27, 28, 29, 29, 28, 29], latency: [6, 7, 9, 7, 6, 7] },
+        series: {
+          cpu: [8, 12, 15, 10, 9, 11],
+          ram: [27, 28, 29, 29, 28, 29],
+          latency: [6, 7, 9, 7, 6, 7],
+        },
         events: [{ time: '3m ago', level: 'INFO', message: 'Lease sweep completed cleanly.' }],
       },
     ],
@@ -229,7 +277,10 @@ export class SystemHealth {
 
   protected readonly services = computed<SystemServiceHealthDto[]>(() => {
     const h = this.liveHealth();
-    const raw = h.services && h.services.length > 0 ? h.services : buildFallbackHealth(h.range).services ?? [];
+    const raw =
+      h.services && h.services.length > 0
+        ? h.services
+        : (buildFallbackHealth(h.range).services ?? []);
     return raw.map((svc) => {
       const r = svc as SystemServiceHealthDto & {
         category?: string;
@@ -252,27 +303,29 @@ export class SystemHealth {
           ram: r.ramSeries ?? [r.ramPct ?? 0],
           latency: r.ioSeries ?? [0],
         },
-        events: ((r.events ?? []) as Array<{ time?: string; timestamp?: string; level?: string; message: string }>).map(
-          (ev) => ({
-            time: ev.time || (ev.timestamp ? new Date(ev.timestamp).toLocaleTimeString() : '—'),
-            level: (ev.level || 'info').toUpperCase(),
-            message: ev.message,
-          }),
-        ),
+        events: (
+          (r.events ?? []) as Array<{
+            time?: string;
+            timestamp?: string;
+            level?: string;
+            message: string;
+          }>
+        ).map((ev) => ({
+          time: ev.time || (ev.timestamp ? new Date(ev.timestamp).toLocaleTimeString() : '—'),
+          level: (ev.level || 'info').toUpperCase(),
+          message: ev.message,
+        })),
       };
     });
   });
 
   protected readonly upCount = computed(
-    () =>
-      this.liveHealth().upCount ??
-      this.services().filter((s) => s.status === 'UP').length,
+    () => this.liveHealth().upCount ?? this.services().filter((s) => s.status === 'UP').length,
   );
 
   protected readonly degradedCount = computed(
     () =>
-      this.liveHealth().degradedCount ??
-      this.services().filter((s) => s.status !== 'UP').length,
+      this.liveHealth().degradedCount ?? this.services().filter((s) => s.status !== 'UP').length,
   );
 
   protected readonly checkedAtLabel = computed(() => {
@@ -288,10 +341,30 @@ export class SystemHealth {
     const gm = h.globalMetrics ?? fallback.globalMetrics!;
     const labels = h.labels ?? fallback.labels ?? [];
     return [
-      buildSparkline('cpu', { ...gm.cpu, label: gm.cpu.label ?? 'CPU' }, 'var(--mr-chart-1, #22d3ee)', labels),
-      buildSparkline('ram', { ...gm.ram, label: gm.ram.label ?? 'RAM' }, 'var(--mr-chart-2, #a78bfa)', labels),
-      buildSparkline('io', { ...gm.io, label: gm.io.label ?? 'I/O' }, 'var(--mr-chart-3, #34d399)', labels),
-      buildSparkline('latency', { ...gm.latency, label: gm.latency.label ?? 'Latency' }, 'var(--mr-chart-4, #fbbf24)', labels),
+      buildSparkline(
+        'cpu',
+        { ...gm.cpu, label: gm.cpu.label ?? 'CPU' },
+        'var(--mr-chart-1, #22d3ee)',
+        labels,
+      ),
+      buildSparkline(
+        'ram',
+        { ...gm.ram, label: gm.ram.label ?? 'RAM' },
+        'var(--mr-chart-2, #a78bfa)',
+        labels,
+      ),
+      buildSparkline(
+        'io',
+        { ...gm.io, label: gm.io.label ?? 'I/O' },
+        'var(--mr-chart-3, #34d399)',
+        labels,
+      ),
+      buildSparkline(
+        'latency',
+        { ...gm.latency, label: gm.latency.label ?? 'Latency' },
+        'var(--mr-chart-4, #fbbf24)',
+        labels,
+      ),
     ];
   });
 
@@ -318,19 +391,40 @@ export class SystemHealth {
     return [
       buildSparkline(
         'svc-cpu',
-        { label: 'CPU', unit: '%', current: cpuArr[cpuArr.length - 1] ?? 0, avg: avg(cpuArr), peak: peak(cpuArr), points: cpuArr },
+        {
+          label: 'CPU',
+          unit: '%',
+          current: cpuArr[cpuArr.length - 1] ?? 0,
+          avg: avg(cpuArr),
+          peak: peak(cpuArr),
+          points: cpuArr,
+        },
         'var(--mr-chart-1, #22d3ee)',
         labels,
       ),
       buildSparkline(
         'svc-ram',
-        { label: 'RAM', unit: '%', current: ramArr[ramArr.length - 1] ?? 0, avg: avg(ramArr), peak: peak(ramArr), points: ramArr },
+        {
+          label: 'RAM',
+          unit: '%',
+          current: ramArr[ramArr.length - 1] ?? 0,
+          avg: avg(ramArr),
+          peak: peak(ramArr),
+          points: ramArr,
+        },
         'var(--mr-chart-2, #a78bfa)',
         labels,
       ),
       buildSparkline(
         'svc-io',
-        { label: 'I/O', unit: 'MiB/s', current: latArr[latArr.length - 1] ?? 0, avg: avg(latArr), peak: peak(latArr), points: latArr },
+        {
+          label: 'I/O',
+          unit: 'MiB/s',
+          current: latArr[latArr.length - 1] ?? 0,
+          avg: avg(latArr),
+          peak: peak(latArr),
+          points: latArr,
+        },
         'var(--mr-chart-4, #fbbf24)',
         labels,
       ),
@@ -398,9 +492,7 @@ export class SystemHealth {
   protected async resetBreaker(cb: CircuitBreakerDto): Promise<void> {
     try {
       const updated = await this.api.resetCircuitBreaker(cb.key);
-      this.notifications.showNotice(
-        this.t().jobsCbResetNotice.replace('{key}', cb.key),
-      );
+      this.notifications.showNotice(this.t().jobsCbResetNotice.replace('{key}', cb.key));
       this.liveHealth.update((h) => ({
         ...h,
         circuitBreakers: (h.circuitBreakers ?? []).map((item) =>

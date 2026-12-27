@@ -4,7 +4,14 @@
       <i [class]="pageCopied() ? 'pi pi-check' : 'pi pi-link'" aria-hidden="true"></i>
       <span>{{ pageCopied() ? t().copied : t().copyLink }}</span>
     </button>
-    <button type="button" pButton severity="secondary" [outlined]="true" [disabled]="busy()" (click)="refresh()">
+    <button
+      type="button"
+      pButton
+      severity="secondary"
+      [outlined]="true"
+      [disabled]="busy()"
+      (click)="refresh()"
+    >
       <i [class]="busy() ? 'pi pi-spin pi-spinner' : 'pi pi-refresh'" aria-hidden="true"></i>
       <span>{{ t().refresh }}</span>
     </button>
@@ -20,7 +27,9 @@
 
   <p-tabpanels>
     <p-tabpanel value="explorer">
-      <section class="mt-4 flex flex-col gap-4 rounded-lg border border-mr-border bg-mr-surface p-4">
+      <section
+        class="mt-4 flex flex-col gap-4 rounded-lg border border-mr-border bg-mr-surface p-4"
+      >
         @if (!available()) {
           <p-message severity="warn">{{ reasonText() }}</p-message>
         } @else {
@@ -59,7 +68,10 @@
           @if (selectedRootId()) {
             <p-table [value]="filteredEntries()" [loading]="busy()" rowHover>
               <ng-template #header>
-                <tr><th>{{ t().entryName }}</th><th>{{ t().path }}</th></tr>
+                <tr>
+                  <th>{{ t().entryName }}</th>
+                  <th>{{ t().path }}</th>
+                </tr>
               </ng-template>
               <ng-template #body let-entry>
                 <tr [class.cursor-pointer]="entry.type === 'directory'" (click)="openEntry(entry)">
@@ -78,7 +90,11 @@
                 </tr>
               </ng-template>
               <ng-template #emptymessage>
-                <tr><td colspan="2" class="py-6 text-center text-sm text-mr-text-muted">{{ t().emptyFolder }}</td></tr>
+                <tr>
+                  <td colspan="2" class="py-6 text-center text-sm text-mr-text-muted">
+                    {{ t().emptyFolder }}
+                  </td>
+                </tr>
               </ng-template>
             </p-table>
           }
@@ -87,7 +103,9 @@
     </p-tabpanel>
 
     <p-tabpanel value="units">
-      <section class="mt-4 flex flex-col gap-4 rounded-lg border border-mr-border bg-mr-surface p-4">
+      <section
+        class="mt-4 flex flex-col gap-4 rounded-lg border border-mr-border bg-mr-surface p-4"
+      >
         <div class="mr-storage-kpis">
           <div class="mr-storage-kpi">
             <span class="mr-storage-kpi__label">{{ t().storageKpiTotalUnits }}</span>
@@ -130,20 +148,37 @@
               <td class="mr-literal text-xs">{{ unit.code }}</td>
               <td class="font-medium">{{ unit.label }}</td>
               <td class="mr-literal text-xs text-mr-text-muted">{{ unit.mountPath }}</td>
-              <td><p-tag [value]="unit.accessMode" [severity]="unit.accessMode === 'RO' ? 'warn' : 'success'" /></td>
+              <td>
+                <p-tag
+                  [value]="unit.accessMode"
+                  [severity]="unit.accessMode === 'RO' ? 'warn' : 'success'"
+                />
+              </td>
               <td><p-tag [value]="unit.status" severity="info" /></td>
-              <td class="mr-mono text-xs">{{ unit.freeBytes === null ? t().storageUnknownQuota : (unit.freeBytes / 1073741824).toFixed(0) + ' GiB' }}</td>
+              <td class="mr-mono text-xs">
+                {{
+                  unit.freeBytes === null
+                    ? t().storageUnknownQuota
+                    : (unit.freeBytes / 1073741824).toFixed(0) + ' GiB'
+                }}
+              </td>
             </tr>
           </ng-template>
           <ng-template #emptymessage>
-            <tr><td colspan="6" class="py-6 text-center text-sm text-mr-text-muted">{{ t().storageNoUnits }}</td></tr>
+            <tr>
+              <td colspan="6" class="py-6 text-center text-sm text-mr-text-muted">
+                {{ t().storageNoUnits }}
+              </td>
+            </tr>
           </ng-template>
         </p-table>
       </section>
     </p-tabpanel>
 
     <p-tabpanel value="agents">
-      <section class="mt-4 flex flex-col gap-4 rounded-lg border border-mr-border bg-mr-surface p-4">
+      <section
+        class="mt-4 flex flex-col gap-4 rounded-lg border border-mr-border bg-mr-surface p-4"
+      >
         <div class="flex flex-wrap items-center justify-between gap-3">
           <p class="m-0 text-sm text-mr-text-muted">{{ t().storageAgentsHint }}</p>
           <div class="flex flex-wrap items-center gap-2">
@@ -181,12 +216,23 @@
             <tr>
               <td class="mr-literal text-xs">{{ agent.name }}</td>
               <td class="text-sm">{{ agent.hostLabel }}</td>
-              <td><p-tag [value]="agent.allowMutations ? 'RW' : t().storageRoLock" [severity]="agent.allowMutations ? 'warn' : 'success'" /></td>
+              <td>
+                <p-tag
+                  [value]="agent.allowMutations ? 'RW' : t().storageRoLock"
+                  [severity]="agent.allowMutations ? 'warn' : 'success'"
+                />
+              </td>
               <td><p-tag [value]="agent.status" severity="info" /></td>
               <td class="mr-literal text-xs text-mr-text-muted">{{ agent.allowedRootsJson }}</td>
               <td class="text-right">
                 <div class="flex flex-wrap justify-end gap-2">
-                  <button type="button" pButton size="small" [outlined]="true" (click)="sendHeartbeat(agent)">
+                  <button
+                    type="button"
+                    pButton
+                    size="small"
+                    [outlined]="true"
+                    (click)="sendHeartbeat(agent)"
+                  >
                     <i class="pi pi-heart" aria-hidden="true"></i>
                     <span>{{ t().storageSendHeartbeat }}</span>
                   </button>
@@ -200,7 +246,10 @@
                     [attr.aria-label]="t().storageRevokeAgentAria.replace('{name}', agent.name)"
                     (click)="revokeAgent(agent)"
                   >
-                    <i [class]="revokingId() === agent.id ? 'pi pi-spin pi-spinner' : 'pi pi-ban'" aria-hidden="true"></i>
+                    <i
+                      [class]="revokingId() === agent.id ? 'pi pi-spin pi-spinner' : 'pi pi-ban'"
+                      aria-hidden="true"
+                    ></i>
                     <span>{{ t().storageRevokeAgent }}</span>
                   </button>
                 </div>
@@ -208,7 +257,11 @@
             </tr>
           </ng-template>
           <ng-template #emptymessage>
-            <tr><td colspan="6" class="py-6 text-center text-sm text-mr-text-muted">{{ t().storageNoAgents }}</td></tr>
+            <tr>
+              <td colspan="6" class="py-6 text-center text-sm text-mr-text-muted">
+                {{ t().storageNoAgents }}
+              </td>
+            </tr>
           </ng-template>
         </p-table>
       </section>
@@ -311,7 +364,9 @@
       <div class="mr-agent-secret-box">
         <span class="mr-agent-secret-box__label">{{ t().storageWindowsInstallerLabel }}</span>
         <div class="flex flex-col gap-2">
-          <code class="mr-agent-secret-box__value mr-literal w-full">{{ result.windowsInstallerCommand }}</code>
+          <code class="mr-agent-secret-box__value mr-literal w-full">{{
+            result.windowsInstallerCommand
+          }}</code>
           <div class="flex flex-wrap items-center gap-2">
             <button
               type="button"
@@ -320,14 +375,38 @@
               [disabled]="packageBusy() || !packageBaseJarAvailable()"
               (click)="downloadAgentPackage()"
             >
-              <i [class]="packageBusy() ? 'pi pi-spin pi-spinner' : 'pi pi-box'" aria-hidden="true"></i>
-              <span>{{ packageBusy() ? t().storageDownloadingPackage : t().storageDownloadPackage }}</span>
+              <i
+                [class]="packageBusy() ? 'pi pi-spin pi-spinner' : 'pi pi-box'"
+                aria-hidden="true"
+              ></i>
+              <span>{{
+                packageBusy() ? t().storageDownloadingPackage : t().storageDownloadPackage
+              }}</span>
             </button>
-            <button type="button" pButton size="small" severity="secondary" [outlined]="true" (click)="copyInstallerCommand()">
-              <i [class]="installerCmdCopied() ? 'pi pi-check' : 'pi pi-copy'" aria-hidden="true"></i>
-              <span>{{ installerCmdCopied() ? t().storageCommandCopied : t().storageCopyCommand }}</span>
+            <button
+              type="button"
+              pButton
+              size="small"
+              severity="secondary"
+              [outlined]="true"
+              (click)="copyInstallerCommand()"
+            >
+              <i
+                [class]="installerCmdCopied() ? 'pi pi-check' : 'pi pi-copy'"
+                aria-hidden="true"
+              ></i>
+              <span>{{
+                installerCmdCopied() ? t().storageCommandCopied : t().storageCopyCommand
+              }}</span>
             </button>
-            <button type="button" pButton size="small" severity="secondary" [outlined]="true" (click)="downloadAgentIni()">
+            <button
+              type="button"
+              pButton
+              size="small"
+              severity="secondary"
+              [outlined]="true"
+              (click)="downloadAgentIni()"
+            >
               <i class="pi pi-download" aria-hidden="true"></i>
               <span>{{ t().storageDownloadIni }}</span>
             </button>
@@ -354,11 +433,18 @@
           pButton
           severity="secondary"
           [outlined]="true"
-          [disabled]="packageBusy() || !packageBaseJarAvailable() || !agentName().trim() || !serverUrl().trim()"
+          [disabled]="
+            packageBusy() ||
+            !packageBaseJarAvailable() ||
+            !agentName().trim() ||
+            !serverUrl().trim()
+          "
           (click)="downloadAgentPackage()"
         >
           <i [class]="packageBusy() ? 'pi pi-spin pi-spinner' : 'pi pi-box'" aria-hidden="true"></i>
-          <span>{{ packageBusy() ? t().storageDownloadingPackage : t().storageDownloadPackage }}</span>
+          <span>{{
+            packageBusy() ? t().storageDownloadingPackage : t().storageDownloadPackage
+          }}</span>
         </button>
         <button
           type="button"

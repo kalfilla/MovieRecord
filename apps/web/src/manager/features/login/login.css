@@ -4,7 +4,11 @@
   align-items: center;
   justify-content: center;
   background:
-    radial-gradient(ellipse at 20% 10%, var(--mr-accent-soft, rgb(0 229 255 / 12%)), transparent 46%),
+    radial-gradient(
+      ellipse at 20% 10%,
+      var(--mr-accent-soft, rgb(0 229 255 / 12%)),
+      transparent 46%
+    ),
     radial-gradient(ellipse at 85% 90%, var(--mr-warn-soft, rgb(255 170 43 / 8%)), transparent 45%),
     var(--mr-bg);
   color: var(--mr-text);

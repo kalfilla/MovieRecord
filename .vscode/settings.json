@@ -5,9 +5,7 @@
   "editor.detectIndentation": false,
   "editor.tabSize": 2,
   "editor.insertSpaces": true,
-  "editor.rulers": [
-    100
-  ],
+  "editor.rulers": [100],
   "prettier.requireConfig": true,
   "npm.packageManager": "pnpm",
   "npm.scriptRunner": "pnpm",

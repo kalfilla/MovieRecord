@@ -43,7 +43,9 @@
           <td>
             <p-tag
               [value]="pr.status"
-              [severity]="pr.status === 'APPROVED' ? 'success' : pr.status === 'REJECTED' ? 'danger' : 'warn'"
+              [severity]="
+                pr.status === 'APPROVED' ? 'success' : pr.status === 'REJECTED' ? 'danger' : 'warn'
+              "
             />
           </td>
           <td class="text-right">

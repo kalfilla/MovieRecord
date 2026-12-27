@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
@@ -99,9 +106,7 @@ export class Collections {
         tier: this.formTier(),
       });
       this.createDialogOpen.set(false);
-      this.notifications.showNotice(
-        this.t().collectionsCreatedNotice.replace('{name}', name),
-      );
+      this.notifications.showNotice(this.t().collectionsCreatedNotice.replace('{name}', name));
       await this.load();
     } catch {
       this.notifications.setError(this.t().error);

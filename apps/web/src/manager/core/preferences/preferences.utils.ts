@@ -171,9 +171,7 @@ export function applyPreferencesToDom(prefs: UiPreferences, root: HTMLElement): 
   }
 
   const prefersDark =
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const isDark =
-    DARK_THEMES.has(prefs.theme) || (prefs.theme === 'system' && prefersDark);
+    typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const isDark = DARK_THEMES.has(prefs.theme) || (prefs.theme === 'system' && prefersDark);
   root.classList.toggle('mr-dark-theme', isDark);
 }

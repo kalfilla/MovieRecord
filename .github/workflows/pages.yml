@@ -31,17 +31,32 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/configure-pages@v5
+      - uses: actions/checkout@v5
 
       - name: Build Starfield documentation site
         run: python3 scripts/build-pages-site.py --out-dir dist/pages --repo "${{ github.repository }}"
 
+      - name: Check if GitHub Pages is enabled
+        id: check-pages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh api "repos/${{ github.repository }}/pages" >/dev/null 2>&1; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::GitHub Pages is not enabled for this repository yet. Enable it once under Settings -> Pages -> Build and deployment -> Source -> GitHub Actions (public repo required on GitHub Free), then re-run this workflow."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/configure-pages@v5
+        if: steps.check-pages.outputs.enabled == 'true'
+
       - uses: actions/upload-pages-artifact@v3
+        if: steps.check-pages.outputs.enabled == 'true'
         with:
           path: dist/pages
 
       - name: Deploy to GitHub Pages
         id: deployment
+        if: steps.check-pages.outputs.enabled == 'true'
         uses: actions/deploy-pages@v4

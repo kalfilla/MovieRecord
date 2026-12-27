@@ -1,7 +1,4 @@
-<mr-page-heading
-  [title]="t().navStackHealth"
-  [subtitle]="t().healthSubtitle"
->
+<mr-page-heading [title]="t().navStackHealth" [subtitle]="t().healthSubtitle">
   <div actions class="flex flex-wrap items-center gap-2">
     <div class="flex gap-1">
       @for (range of ranges; track range) {
@@ -43,7 +40,9 @@
 </mr-page-heading>
 
 <!-- Status Summary Bar -->
-<div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-mr-border bg-mr-surface px-4 py-2.5">
+<div
+  class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-mr-border bg-mr-surface px-4 py-2.5"
+>
   <div class="flex flex-wrap items-center gap-3">
     <span class="mr-mono inline-flex items-center gap-1.5 text-xs font-semibold text-mr-success">
       <span class="h-2 w-2 rounded-full bg-mr-success" aria-hidden="true"></span>
@@ -73,18 +72,45 @@
           </span>
         </div>
 
-        <svg viewBox="0 0 280 88" class="h-24 w-full overflow-visible" role="img" [attr.aria-label]="chart.label">
+        <svg
+          viewBox="0 0 280 88"
+          class="h-24 w-full overflow-visible"
+          role="img"
+          [attr.aria-label]="chart.label"
+        >
           <defs>
             <linearGradient [attr.id]="'mr-grad-' + chart.id" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" [attr.stop-color]="chart.color" stop-opacity="0.32" />
               <stop offset="100%" [attr.stop-color]="chart.color" stop-opacity="0.02" />
             </linearGradient>
           </defs>
-          <line x1="6" y1="22" x2="274" y2="22" stroke="var(--mr-border)" stroke-dasharray="3 3" stroke-width="1" />
-          <line x1="6" y1="50" x2="274" y2="50" stroke="var(--mr-border)" stroke-dasharray="3 3" stroke-width="1" />
+          <line
+            x1="6"
+            y1="22"
+            x2="274"
+            y2="22"
+            stroke="var(--mr-border)"
+            stroke-dasharray="3 3"
+            stroke-width="1"
+          />
+          <line
+            x1="6"
+            y1="50"
+            x2="274"
+            y2="50"
+            stroke="var(--mr-border)"
+            stroke-dasharray="3 3"
+            stroke-width="1"
+          />
           <line x1="6" y1="80" x2="274" y2="80" stroke="var(--mr-border-strong)" stroke-width="1" />
           <path [attr.d]="chart.areaPath" [attr.fill]="'url(#mr-grad-' + chart.id + ')'" />
-          <path [attr.d]="chart.linePath" fill="none" [attr.stroke]="chart.color" stroke-width="2" stroke-linejoin="round" />
+          <path
+            [attr.d]="chart.linePath"
+            fill="none"
+            [attr.stroke]="chart.color"
+            stroke-width="2"
+            stroke-linejoin="round"
+          />
           <circle [attr.cx]="chart.endX" [attr.cy]="chart.endY" r="3.5" [attr.fill]="chart.color" />
         </svg>
 
@@ -94,7 +120,9 @@
           <span>{{ chart.endTick }}</span>
         </div>
 
-        <div class="mr-mono flex items-center justify-between border-t border-mr-border pt-1.5 text-[11px] text-mr-text-muted">
+        <div
+          class="mr-mono flex items-center justify-between border-t border-mr-border pt-1.5 text-[11px] text-mr-text-muted"
+        >
           <span>{{ t().healthAvg }}: {{ chart.avg }}{{ chart.unit }}</span>
           <span>{{ t().healthPeak }}: {{ chart.peak }}{{ chart.unit }}</span>
         </div>
@@ -119,10 +147,7 @@
           <div class="truncate text-sm font-semibold text-mr-text">{{ svc.name }}</div>
           <div class="mr-mono truncate text-[11px] text-mr-text-muted">{{ svc.role }}</div>
         </div>
-        <p-tag
-          [value]="svc.status"
-          [severity]="svc.status === 'UP' ? 'success' : 'warn'"
-        />
+        <p-tag [value]="svc.status" [severity]="svc.status === 'UP' ? 'success' : 'warn'" />
       </div>
 
       <div class="grid grid-cols-2 gap-3">
@@ -149,7 +174,9 @@
         <span>{{ t().healthIo }}: {{ svc.ioLabel }}</span>
       </div>
 
-      <div class="mr-literal truncate rounded bg-mr-surface-sunken px-2 py-1 text-[10px] text-mr-text-muted">
+      <div
+        class="mr-literal truncate rounded bg-mr-surface-sunken px-2 py-1 text-[10px] text-mr-text-muted"
+      >
         {{ svc.endpoint }}
       </div>
     </button>
@@ -159,12 +186,23 @@
 <!-- Drill-Down Panel -->
 @if (selectedService(); as svc) {
   <div class="mt-5 rounded-lg border border-mr-border-strong bg-mr-surface p-4">
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-mr-border pb-3">
+    <div
+      class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-mr-border pb-3"
+    >
       <div>
-        <div class="text-base font-semibold text-mr-text">{{ svc.name }} — {{ t().healthDrilldownTitle }}</div>
+        <div class="text-base font-semibold text-mr-text">
+          {{ svc.name }} — {{ t().healthDrilldownTitle }}
+        </div>
         <div class="mr-mono text-xs text-mr-text-muted">{{ svc.detail }}</div>
       </div>
-      <button type="button" pButton size="small" severity="secondary" [outlined]="true" (click)="selectedServiceId.set(null)">
+      <button
+        type="button"
+        pButton
+        size="small"
+        severity="secondary"
+        [outlined]="true"
+        (click)="selectedServiceId.set(null)"
+      >
         <span>{{ t().close }}</span>
       </button>
     </div>
@@ -174,21 +212,32 @@
         <div class="rounded border border-mr-border bg-mr-surface-sunken p-3">
           <div class="mb-1 flex items-baseline justify-between">
             <span class="mr-mono text-[11px] uppercase text-mr-text-muted">{{ chart.label }}</span>
-            <span class="mr-mono text-sm font-bold" [style.color]="chart.color">{{ chart.current }}{{ chart.unit }}</span>
+            <span class="mr-mono text-sm font-bold" [style.color]="chart.color"
+              >{{ chart.current }}{{ chart.unit }}</span
+            >
           </div>
           <svg viewBox="0 0 280 88" class="h-20 w-full">
             <path [attr.d]="chart.areaPath" [attr.fill]="chart.color" fill-opacity="0.14" />
-            <path [attr.d]="chart.linePath" fill="none" [attr.stroke]="chart.color" stroke-width="2" />
+            <path
+              [attr.d]="chart.linePath"
+              fill="none"
+              [attr.stroke]="chart.color"
+              stroke-width="2"
+            />
           </svg>
         </div>
       }
     </div>
 
     <div>
-      <div class="mr-mono mb-2 text-xs font-semibold uppercase tracking-wider text-mr-text-muted">{{ t().healthRecentEvents }}</div>
+      <div class="mr-mono mb-2 text-xs font-semibold uppercase tracking-wider text-mr-text-muted">
+        {{ t().healthRecentEvents }}
+      </div>
       <div class="flex flex-col gap-1.5">
         @for (ev of svc.events; track ev.time + ev.message) {
-          <div class="mr-mono flex items-center gap-3 rounded border border-mr-border bg-mr-surface-sunken px-3 py-2 text-xs">
+          <div
+            class="mr-mono flex items-center gap-3 rounded border border-mr-border bg-mr-surface-sunken px-3 py-2 text-xs"
+          >
             <p-tag [value]="ev.level" [severity]="ev.level === 'WARN' ? 'warn' : 'info'" />
             <span class="text-mr-text-muted">{{ ev.time }}</span>
             <span class="text-mr-text">{{ ev.message }}</span>
@@ -233,7 +282,9 @@
         </div>
       </p-card>
     } @empty {
-      <div class="col-span-full rounded-lg border border-mr-border bg-mr-surface py-6 text-center text-sm text-mr-text-muted">
+      <div
+        class="col-span-full rounded-lg border border-mr-border bg-mr-surface py-6 text-center text-sm text-mr-text-muted"
+      >
         {{ t().healthCircuitBreakersEmpty }}
       </div>
     }

@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
@@ -120,9 +127,7 @@ export class Masters {
         label,
       });
       this.dialogOpen.set(false);
-      this.notifications.showNotice(
-        this.t().mastersCreatedNotice.replace('{code}', code),
-      );
+      this.notifications.showNotice(this.t().mastersCreatedNotice.replace('{code}', code));
       await this.load();
     } catch {
       this.notifications.setError(this.t().error);
@@ -134,9 +139,7 @@ export class Masters {
   protected async deleteMaster(row: MasterEntryDto): Promise<void> {
     try {
       await this.api.deleteMaster(row.id);
-      this.notifications.showNotice(
-        this.t().mastersDeletedNotice.replace('{code}', row.code),
-      );
+      this.notifications.showNotice(this.t().mastersDeletedNotice.replace('{code}', row.code));
       await this.load();
     } catch {
       this.notifications.setError(this.t().error);

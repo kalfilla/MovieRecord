@@ -84,7 +84,9 @@
           @for (unit of units(); track unit.id) {
             <div class="mr-source-row">
               <div class="min-w-0">
-                <div class="mr-mono truncate text-xs font-semibold text-mr-text">{{ unit.code }}</div>
+                <div class="mr-mono truncate text-xs font-semibold text-mr-text">
+                  {{ unit.code }}
+                </div>
                 <div class="truncate text-xs text-mr-text-muted">
                   {{ unit.label }} · {{ formatBytes(unit.freeBytes) }} · {{ unit.accessMode }}
                 </div>

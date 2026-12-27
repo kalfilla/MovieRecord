@@ -32,7 +32,11 @@ interface UpstreamDocLink {
   selector: 'mr-design-system',
   imports: [
     FormsModule,
-    Tabs, TabList, Tab, TabPanels, TabPanel,
+    Tabs,
+    TabList,
+    Tab,
+    TabPanels,
+    TabPanel,
     ButtonDirective,
     InputText,
     Select,
@@ -74,18 +78,62 @@ export class DesignSystem {
   ];
 
   protected readonly upstreamDocs: readonly UpstreamDocLink[] = [
-    { name: 'Button', description: 'Actions, icons, severities, and outlined variants.', url: 'https://primeng.org/button' },
-    { name: 'Table', description: 'DataGrid, sorting, pagination, and templates.', url: 'https://primeng.org/table' },
-    { name: 'TreeTable', description: 'Hierarchical storage & catalog exploration.', url: 'https://primeng.org/treetable' },
-    { name: 'Select', description: 'Single-value dropdowns and filtering.', url: 'https://primeng.org/select' },
-    { name: 'MultiSelect', description: 'Multi-value filter chips and checkboxes.', url: 'https://primeng.org/multiselect' },
+    {
+      name: 'Button',
+      description: 'Actions, icons, severities, and outlined variants.',
+      url: 'https://primeng.org/button',
+    },
+    {
+      name: 'Table',
+      description: 'DataGrid, sorting, pagination, and templates.',
+      url: 'https://primeng.org/table',
+    },
+    {
+      name: 'TreeTable',
+      description: 'Hierarchical storage & catalog exploration.',
+      url: 'https://primeng.org/treetable',
+    },
+    {
+      name: 'Select',
+      description: 'Single-value dropdowns and filtering.',
+      url: 'https://primeng.org/select',
+    },
+    {
+      name: 'MultiSelect',
+      description: 'Multi-value filter chips and checkboxes.',
+      url: 'https://primeng.org/multiselect',
+    },
     { name: 'Tabs', description: 'Tabbed navigation panels.', url: 'https://primeng.org/tabs' },
-    { name: 'Dialog', description: 'Modals for metadata and confirmations.', url: 'https://primeng.org/dialog' },
-    { name: 'Popover', description: 'Floating panels anchored to triggers.', url: 'https://primeng.org/popover' },
-    { name: 'ToggleSwitch', description: 'Binary settings and flags.', url: 'https://primeng.org/toggleswitch' },
-    { name: 'Tag', description: 'Status pills and semantic labels.', url: 'https://primeng.org/tag' },
-    { name: 'Message', description: 'Inline feedback and alerts.', url: 'https://primeng.org/message' },
-    { name: 'ProgressBar', description: 'Job and scan progress meters.', url: 'https://primeng.org/progressbar' },
+    {
+      name: 'Dialog',
+      description: 'Modals for metadata and confirmations.',
+      url: 'https://primeng.org/dialog',
+    },
+    {
+      name: 'Popover',
+      description: 'Floating panels anchored to triggers.',
+      url: 'https://primeng.org/popover',
+    },
+    {
+      name: 'ToggleSwitch',
+      description: 'Binary settings and flags.',
+      url: 'https://primeng.org/toggleswitch',
+    },
+    {
+      name: 'Tag',
+      description: 'Status pills and semantic labels.',
+      url: 'https://primeng.org/tag',
+    },
+    {
+      name: 'Message',
+      description: 'Inline feedback and alerts.',
+      url: 'https://primeng.org/message',
+    },
+    {
+      name: 'ProgressBar',
+      description: 'Job and scan progress meters.',
+      url: 'https://primeng.org/progressbar',
+    },
   ];
 
   protected readonly selectOptions = BUILTIN_THEMES.map((value) => ({

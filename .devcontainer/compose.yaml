@@ -62,8 +62,14 @@ services:
         bind:
           create_host_path: false
       - type: bind
-        source: ../
-        target: /usr/share/nginx/html/
+        source: ../prototypes
+        target: /usr/share/nginx/html/prototypes
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../brand
+        target: /usr/share/nginx/html/brand
         read_only: true
         bind:
           create_host_path: false

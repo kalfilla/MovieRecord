@@ -19,5 +19,8 @@ test('detectBrowserAgentOs detects Windows, macOS, and Linux desktop browsers', 
 
 test('detectBrowserAgentOs falls back to portable-jar on unknown or mobile platforms', () => {
   assert.equal(detectBrowserAgentOs('', ''), 'portable-jar');
-  assert.equal(detectBrowserAgentOs('Linux armv8l', 'Mozilla/5.0 (Linux; Android 14)'), 'portable-jar');
+  assert.equal(
+    detectBrowserAgentOs('Linux armv8l', 'Mozilla/5.0 (Linux; Android 14)'),
+    'portable-jar',
+  );
 });

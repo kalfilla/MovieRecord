@@ -48,4 +48,4 @@ Run from `/workspaces/MovieRecord` after frontend changes:
 1. `pnpm --dir apps/web run build` (must exit 0, zero warnings).
 2. `pnpm --dir apps/web exec playwright test` (Chromium E2E; writes HTML report & screenshots into git-ignored `evidences/`).
 3. Verify zero external font/CDN URLs (`fonts.googleapis`, `fonts.gstatic`, `Material+Icons`, `unpkg`, `jsdelivr`) were added under `apps/web/src/`.
-5. Explicitly report if live browser/Keycloak/visual matrix checks were not run in the session.
+4. Explicitly report if live browser/Keycloak/visual matrix checks were not run in the session.

@@ -1,4 +1,17 @@
-import { ChangeDetectionStrategy, AfterViewInit, Component, DestroyRef, ElementRef, effect, inject, input, output, signal, viewChild, ViewEncapsulation } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  AfterViewInit,
+  Component,
+  DestroyRef,
+  ElementRef,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+  ViewEncapsulation,
+} from '@angular/core';
 import {
   GLITCH_CHARS,
   GLITCH_TIMINGS,

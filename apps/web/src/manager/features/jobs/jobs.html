@@ -9,13 +9,7 @@
       size="small"
       [ariaLabel]="t().jobsLaunchProcess"
     />
-    <button
-      type="button"
-      pButton
-      size="small"
-      [disabled]="launching()"
-      (click)="launchJob()"
-    >
+    <button type="button" pButton size="small" [disabled]="launching()" (click)="launchJob()">
       <i class="pi pi-play" aria-hidden="true"></i>
       <span>{{ t().jobsLaunchButton }}</span>
     </button>
@@ -116,7 +110,15 @@
           <td>
             <p-tag
               [value]="job.status"
-              [severity]="job.status === 'COMPLETED' ? 'success' : job.status === 'RUNNING' ? 'info' : job.status === 'FAILED' ? 'danger' : 'warn'"
+              [severity]="
+                job.status === 'COMPLETED'
+                  ? 'success'
+                  : job.status === 'RUNNING'
+                    ? 'info'
+                    : job.status === 'FAILED'
+                      ? 'danger'
+                      : 'warn'
+              "
             />
           </td>
           <td class="min-w-40"><p-progressbar [value]="job.progressPct" /></td>
@@ -155,7 +157,11 @@
         </tr>
       </ng-template>
       <ng-template #emptymessage>
-        <tr><td colspan="6" class="py-6 text-center text-sm text-mr-text-muted">{{ t().jobsNoItems }}</td></tr>
+        <tr>
+          <td colspan="6" class="py-6 text-center text-sm text-mr-text-muted">
+            {{ t().jobsNoItems }}
+          </td>
+        </tr>
       </ng-template>
     </p-table>
   </section>

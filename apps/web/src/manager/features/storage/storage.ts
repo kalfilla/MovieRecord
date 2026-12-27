@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -41,7 +49,11 @@ import {
   imports: [
     FormsModule,
     PageHeading,
-    Tabs, TabList, Tab, TabPanels, TabPanel,
+    Tabs,
+    TabList,
+    Tab,
+    TabPanels,
+    TabPanel,
     Select,
     InputText,
     ButtonDirective,
@@ -105,12 +117,48 @@ export class Storage {
     const rec = this.t().storageRecommendedSuffix;
     const raw = this.packageOptions();
     const fallback: AgentPackageOptionDto[] = [
-      { id: 'windows', label: 'Windows EXE (.exe / jpackage)', mode: 'portable-bundle', nativeJpackage: false, available: true },
-      { id: 'windows-msi', label: 'Windows MSI (.msi / jpackage)', mode: 'portable-bundle', nativeJpackage: false, available: true },
-      { id: 'linux-deb', label: 'Linux Debian/Ubuntu (.deb via jpackage)', mode: 'jpackage-native', nativeJpackage: false, available: true },
-      { id: 'linux-app-image', label: 'Linux App Image (.zip via jpackage)', mode: 'jpackage-native', nativeJpackage: false, available: true },
-      { id: 'macos', label: 'macOS (.zip / jpackage)', mode: 'portable-bundle', nativeJpackage: false, available: true },
-      { id: 'portable-jar', label: 'Universal Portable JAR (.jar)', mode: 'portable-jar', nativeJpackage: false, available: true },
+      {
+        id: 'windows',
+        label: 'Windows EXE (.exe / jpackage)',
+        mode: 'portable-bundle',
+        nativeJpackage: false,
+        available: true,
+      },
+      {
+        id: 'windows-msi',
+        label: 'Windows MSI (.msi / jpackage)',
+        mode: 'portable-bundle',
+        nativeJpackage: false,
+        available: true,
+      },
+      {
+        id: 'linux-deb',
+        label: 'Linux Debian/Ubuntu (.deb via jpackage)',
+        mode: 'jpackage-native',
+        nativeJpackage: false,
+        available: true,
+      },
+      {
+        id: 'linux-app-image',
+        label: 'Linux App Image (.zip via jpackage)',
+        mode: 'jpackage-native',
+        nativeJpackage: false,
+        available: true,
+      },
+      {
+        id: 'macos',
+        label: 'macOS (.zip / jpackage)',
+        mode: 'portable-bundle',
+        nativeJpackage: false,
+        available: true,
+      },
+      {
+        id: 'portable-jar',
+        label: 'Universal Portable JAR (.jar)',
+        mode: 'portable-jar',
+        nativeJpackage: false,
+        available: true,
+      },
     ];
     const items = raw.length > 0 ? raw : fallback;
     return items.map((opt) => ({
@@ -224,10 +272,7 @@ export class Storage {
 
   protected async loadUnitsAndAgents(): Promise<void> {
     try {
-      const [units, agents] = await Promise.all([
-        this.api.getStorageUnits(),
-        this.api.getAgents(),
-      ]);
+      const [units, agents] = await Promise.all([this.api.getStorageUnits(), this.api.getAgents()]);
       this.units.set(units);
       this.agents.set(agents);
     } catch {
@@ -246,9 +291,7 @@ export class Storage {
         sourcePath: '/archive/sample.mkv',
         targetPath: '/incoming/sample.mkv',
       });
-      this.notifications.showNotice(
-        this.t().storageMovePlanned.replace('{mode}', res.mode),
-      );
+      this.notifications.showNotice(this.t().storageMovePlanned.replace('{mode}', res.mode));
     } catch (err) {
       const parsed = parseApiError(err);
       this.notifications.setError(parsed.detail || this.t().error);
@@ -258,9 +301,7 @@ export class Storage {
   protected async sendHeartbeat(agent: DiscoveryAgentDto): Promise<void> {
     try {
       await this.api.sendAgentHeartbeat(agent.id);
-      this.notifications.showNotice(
-        this.t().storageHeartbeatOk.replace('{name}', agent.name),
-      );
+      this.notifications.showNotice(this.t().storageHeartbeatOk.replace('{name}', agent.name));
       await this.loadUnitsAndAgents();
     } catch {
       this.notifications.setError(this.t().error);
@@ -375,7 +416,10 @@ export class Storage {
       if (this.pairingCodeCopiedTimer !== null) {
         window.clearTimeout(this.pairingCodeCopiedTimer);
       }
-      this.pairingCodeCopiedTimer = window.setTimeout(() => this.pairingCodeCopied.set(false), 2000);
+      this.pairingCodeCopiedTimer = window.setTimeout(
+        () => this.pairingCodeCopied.set(false),
+        2000,
+      );
     } catch {
       this.pairingError.set(this.t().error);
     }
@@ -423,9 +467,7 @@ export class Storage {
     this.revokingId.set(agent.id);
     try {
       await this.api.revokeAgent(agent.id);
-      this.notifications.showNotice(
-        this.t().storageAgentRevoked.replace('{name}', agent.name),
-      );
+      this.notifications.showNotice(this.t().storageAgentRevoked.replace('{name}', agent.name));
       await this.loadUnitsAndAgents();
     } catch (err) {
       const parsed = parseApiError(err);

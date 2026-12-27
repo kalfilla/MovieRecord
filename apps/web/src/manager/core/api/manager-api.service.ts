@@ -407,9 +407,7 @@ export class ManagerApiService {
     );
   }
 
-  async downloadAgentPackage(
-    payload: CreateAgentPackagePayload,
-  ): Promise<DownloadedAgentPackage> {
+  async downloadAgentPackage(payload: CreateAgentPackagePayload): Promise<DownloadedAgentPackage> {
     const response = await firstValueFrom(
       this.http.post(`${STORAGE_API_BASE}/agents/packages`, payload, {
         responseType: 'blob',
@@ -523,10 +521,7 @@ export class ManagerApiService {
     );
   }
 
-  grantCollectionAcl(
-    id: string,
-    payload: GrantCollectionAclPayload,
-  ): Promise<CollectionAclDto> {
+  grantCollectionAcl(id: string, payload: GrantCollectionAclPayload): Promise<CollectionAclDto> {
     return firstValueFrom(
       this.http.post<CollectionAclDto>(
         `${CATALOG_API_BASE}/collections/${encodeURIComponent(id)}/acl`,
@@ -549,9 +544,7 @@ export class ManagerApiService {
   }
 
   createViewerProfile(payload: CreateViewerProfilePayload): Promise<ViewerProfileDto> {
-    return firstValueFrom(
-      this.http.post<ViewerProfileDto>(`${VIEWER_API_BASE}/profiles`, payload),
-    );
+    return firstValueFrom(this.http.post<ViewerProfileDto>(`${VIEWER_API_BASE}/profiles`, payload));
   }
 
   verifyViewerProfilePin(id: string, pin: string): Promise<VerifyViewerProfilePinResponse> {

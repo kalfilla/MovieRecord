@@ -11,11 +11,8 @@ export type AgentPackageOs =
  */
 export function detectBrowserAgentOs(platform?: string, userAgent?: string): AgentPackageOs {
   const rawPlatform =
-    platform ??
-    (typeof navigator !== 'undefined' ? navigator.platform ?? '' : '');
-  const rawUa =
-    userAgent ??
-    (typeof navigator !== 'undefined' ? navigator.userAgent ?? '' : '');
+    platform ?? (typeof navigator !== 'undefined' ? (navigator.platform ?? '') : '');
+  const rawUa = userAgent ?? (typeof navigator !== 'undefined' ? (navigator.userAgent ?? '') : '');
   const fingerprint = `${rawPlatform} ${rawUa}`.toLowerCase();
 
   if (fingerprint.includes('win')) {

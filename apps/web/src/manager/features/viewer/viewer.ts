@@ -64,7 +64,10 @@ export class Viewer {
     });
   });
 
-  protected readonly filterOptions: readonly { value: ViewerKindFilter; labelKey: 'filterAll' | 'filterVideo' | 'filterAudio' | 'filterMarkdown' | 'filterGame' }[] = [
+  protected readonly filterOptions: readonly {
+    value: ViewerKindFilter;
+    labelKey: 'filterAll' | 'filterVideo' | 'filterAudio' | 'filterMarkdown' | 'filterGame';
+  }[] = [
     { value: 'all', labelKey: 'filterAll' },
     { value: 'video', labelKey: 'filterVideo' },
     { value: 'audio', labelKey: 'filterAudio' },

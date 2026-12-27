@@ -66,7 +66,9 @@
     <p-tabpanel value="brand">
       <div class="ds-section flex flex-col gap-4 pt-4">
         <p class="text-sm text-mr-text-muted">{{ t().dsBrandDesc }}</p>
-        <div class="flex items-center justify-center rounded-lg border border-mr-border bg-mr-surface-sunken p-8">
+        <div
+          class="flex items-center justify-center rounded-lg border border-mr-border bg-mr-surface-sunken p-8"
+        >
           <mr-brand-logo size="hero" />
         </div>
       </div>
@@ -76,13 +78,21 @@
       <div class="ds-section flex flex-col gap-6 pt-4">
         <p-message severity="info">{{ t().dsControlsNotice }}</p-message>
 
-        <div class="grid grid-cols-1 gap-4 rounded-lg border border-mr-border bg-mr-surface p-4 md:grid-cols-2">
+        <div
+          class="grid grid-cols-1 gap-4 rounded-lg border border-mr-border bg-mr-surface p-4 md:grid-cols-2"
+        >
           <div class="flex flex-col gap-3">
             <h3 class="text-sm font-semibold text-mr-text">{{ t().dsButtonsTagsTitle }}</h3>
             <div class="flex flex-wrap gap-2">
-              <button type="button" pButton><i class="pi pi-check" aria-hidden="true"></i><span>{{ t().dsPrimary }}</span></button>
-              <button type="button" pButton severity="secondary" [outlined]="true"><span>{{ t().dsSecondary }}</span></button>
-              <button type="button" pButton severity="danger" [text]="true"><span>{{ t().dsDanger }}</span></button>
+              <button type="button" pButton>
+                <i class="pi pi-check" aria-hidden="true"></i><span>{{ t().dsPrimary }}</span>
+              </button>
+              <button type="button" pButton severity="secondary" [outlined]="true">
+                <span>{{ t().dsSecondary }}</span>
+              </button>
+              <button type="button" pButton severity="danger" [text]="true">
+                <span>{{ t().dsDanger }}</span>
+              </button>
             </div>
             <div class="flex flex-wrap gap-2">
               <p-tag [value]="t().dsReady" severity="success" />

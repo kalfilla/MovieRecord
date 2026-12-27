@@ -7,11 +7,11 @@
     (mobileMenuToggle)="mobileMenuOpen.set(!mobileMenuOpen())"
   />
 
-  <div class="mr-workspace flex flex-1 min-w-0" [class.is-collapsed]="preferences.sidebarCollapsed()">
-    <mr-sidebar
-      [mobileOpen]="mobileMenuOpen()"
-      (mobileOpenChange)="mobileMenuOpen.set($event)"
-    />
+  <div
+    class="mr-workspace flex flex-1 min-w-0"
+    [class.is-collapsed]="preferences.sidebarCollapsed()"
+  >
+    <mr-sidebar [mobileOpen]="mobileMenuOpen()" (mobileOpenChange)="mobileMenuOpen.set($event)" />
 
     <main id="main-content" class="mr-main flex min-w-0 flex-1 flex-col gap-4 p-4 md:p-6">
       @if (breadcrumbs.menuItems().length > 0) {

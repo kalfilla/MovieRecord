@@ -12,7 +12,17 @@ import { ProfileAppearance } from './profile-appearance/profile-appearance';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'mr-profile',
-  imports: [Tabs, TabList, Tab, TabPanels, TabPanel, Tag, PageHeading, ProfileAccount, ProfileAppearance],
+  imports: [
+    Tabs,
+    TabList,
+    Tab,
+    TabPanels,
+    TabPanel,
+    Tag,
+    PageHeading,
+    ProfileAccount,
+    ProfileAppearance,
+  ],
   templateUrl: './profile.html',
   styleUrl: './profile.css',
 })
