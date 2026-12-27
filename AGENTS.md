@@ -6,7 +6,7 @@ Work only on synthetic fixtures. Never mount, enumerate, or change a personal co
 
 For parallel work, agree on contracts and assign non-overlapping files. Review independently and report commands, results, uncertainties, and untested behavior. Do not publish, push, or file issues without explicit approval.
 
-Run `node --test examples/*.test.mjs` from the repository root in the MovieRecord workspace. Keep the backlog current. Document changes to decisions and rationale.
+Run the module tests (`cd apps/backend && mvn -B test`, `cd apps/agent && mvn -B test`, `pnpm --filter movierecord-web test`) from the repository root in the MovieRecord workspace. Keep the backlog current. Document changes to decisions and rationale.
 
 ## Delivery rules
 
@@ -19,7 +19,7 @@ Prefer YAML for human-authored configuration where the tool supports it. Keep na
 
 ## Delivery order
 
-Prioritize the Manager: discovery, inventory, file management, and reviewable normalization. Next deliver the web viewer, then the Android TV client. Keep shared catalog, access, and job behavior independent of client placement. See [docs/product.md](docs/product.md).
+Prioritize the **Manager SPA (including Online Viewer) and Local Discovery Agent**. Keep shared catalog, access, and job behavior independent of client placement. See [docs/product.md](docs/product.md).
 
 ## Main session: product and delivery orchestrator
 
@@ -53,7 +53,7 @@ Get explicit human approval before production deployment or access, publishing/p
 
 ### Product, AI, and infrastructure
 
-Business value, reliability, accessibility, privacy, maintainability, and simplicity take priority over technology novelty. Evaluate deterministic alternatives before AI, require evidence of value, cost, and quality, and keep AI-generated output untrusted. No external AI or private data transfer without approval. Use synthetic data only. Production target: KALSERVER, WSL2, Docker Engine, Compose, and Portainer CE. Kubernetes and LiteLLM are excluded. `.devcontainer/compose.yaml` is development only. No Docker socket exposure. Do not invent deployed services or claim a prototype is production-ready.
+Business value, reliability, accessibility, privacy, maintainability, and simplicity take priority over technology novelty. Evaluate deterministic alternatives before AI, require evidence of value, cost, and quality, and keep AI-generated output untrusted. No external AI or private data transfer without approval. Use synthetic data only. Production target: self-hosted Docker Engine, Compose, and optional Portainer CE (Linux or WSL2). Kubernetes and LiteLLM are excluded. `.devcontainer/compose.yaml` is development only. No Docker socket exposure. Do not invent deployed services or claim a prototype is production-ready.
 
 ### Definition of done
 

@@ -10,7 +10,7 @@ tags:
 
 # MovieRecord documentation
 
-MovieRecord discovers and catalogs media across configured storage, helps an operator review and normalize files, and publishes curated libraries to viewers. Delivery follows **Manager → web viewer → Android TV**.
+MovieRecord discovers and catalogs media across configured storage, helps an operator review and normalize files, and publishes curated collections to viewers. Delivery covers the **Manager SPA (including Online Viewer) + Local Discovery Agent**.
 
 ## Documentation map
 
@@ -24,7 +24,7 @@ flowchart TD
   end
 
   subgraph Tech["Architecture & Engineering"]
-    A["architecture.md\nDomain · Runtime · KALSERVER"]
+    A["architecture.md\nDomain · Runtime · Deploy"]
     E["engineering.md\nSpring Modulith · Style"]
     A --> E
   end
@@ -45,7 +45,8 @@ flowchart TD
 | --------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | [Product](product.md)             | `product`      | Scope, delivery order, Manager workflows, libraries & profiles, and TV prototype overview.                                                |
 | [Design System](design-system.md) | `design`       | Starfield × MovieRecord 14-section spec: 3-tier tokens, typography, proportional scale, 20-effect Glitch Logo, components, and domain UX. |
-| [Architecture](architecture.md)   | `architecture` | System boundaries, domain & DB schema, runtime/jobs/paging/provider contracts, and KALSERVER deployment.                                  |
+| [Architecture](architecture.md)   | `architecture` | System boundaries, domain & DB schema, runtime/jobs/paging/provider contracts, and self-hosted topology.                                  |
+| [Deployment](deployment.md)       | `operations`   | Local all-in-one install, `deliver.sh` release bundles, free Docker hosting options, Keycloak prod realm, and DB backup/restore.          |
 | [Engineering](engineering.md)     | `engineering`  | Style & formatters, Lombok, **Spring Modulith + 3-layer `internal/` architecture**, and planned modules.                                  |
 | [Decisions](decisions.md)         | `governance`   | Unified design record, decision register, reconciled contradictions, and current implementation status.                                   |
 | [Backlog](backlog.md)             | `delivery`     | Acceptance backlog separated by implemented vs. pending verification.                                                                     |
@@ -56,7 +57,7 @@ flowchart TD
 > **Privacy, safety & status discipline:** Work only with synthetic fixtures in automated tests. Never mount, enumerate, commit, or expose personal collections, credentials, private paths, or provider payloads. `tests/mockdata-filesystem.json` is Git-ignored and read strictly as text data by the development mock provider. Always distinguish an approved decision, a proposal, a work in progress, and a verified capability. AI suggestions are untrusted and never perform file writes independently.
 
 > [!TIP]
-> **Quick local URLs & checks:** Manager `http://localhost:4200` · Prototypes `http://localhost:4200/prototypes/` (Studio: `http://localhost:4200/prototypes/panel.html`) · Swagger UI `http://localhost:4200/swagger-ui.html` · OpenAPI `http://localhost:4200/v3/api-docs` · Keycloak admin `http://localhost:9080/admin/`. Run `cd apps/backend && mvn test`, `bash scripts/java-format.sh check`, `python3 scripts/check-agents.py`, `pnpm run format:check`, and `pnpm test`.
+> **Quick local URLs & checks:** Manager `http://localhost:4200` · Prototypes `http://localhost:4200/prototypes/` (Studio: `http://localhost:4200/prototypes/panel.html`) · Swagger UI `http://localhost:4200/swagger-ui.html` · OpenAPI `http://localhost:4200/v3/api-docs` · Keycloak admin `http://localhost:9080/admin/`. Run `cd apps/backend && mvn -B test`, `cd apps/agent && mvn -B test package`, `bash scripts/java-format.sh check`, `python3 scripts/check-agents.py`, `python3 scripts/check-repo-hygiene.py`, `pnpm run format:check`, and `pnpm test`.
 
 ## Quick orientation
 

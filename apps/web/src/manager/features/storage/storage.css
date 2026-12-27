@@ -45,3 +45,32 @@
   font-variant-numeric: tabular-nums;
   color: var(--mr-text);
 }
+
+.mr-agent-secret-box {
+  display: grid;
+  gap: var(--mr-space-2);
+  padding: var(--mr-space-3);
+  border: 1px solid var(--mr-border);
+  border-radius: var(--mr-radius-sm);
+  background: var(--mr-surface-raised);
+}
+
+.mr-agent-secret-box__label {
+  font-family: var(--mr-font-mono);
+  font-size: var(--mr-font-xs);
+  color: var(--mr-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.mr-agent-secret-box__value {
+  display: block;
+  padding: var(--mr-space-2) var(--mr-space-3);
+  border: 1px solid var(--mr-border);
+  border-radius: var(--mr-radius-sm);
+  background: var(--mr-surface);
+  color: var(--mr-text);
+  font-size: var(--mr-font-xs);
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}

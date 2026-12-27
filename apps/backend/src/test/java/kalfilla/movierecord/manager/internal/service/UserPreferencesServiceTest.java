@@ -11,8 +11,8 @@ import static org.mockito.Mockito.when;
 
 import java.util.Map;
 import java.util.Optional;
-import kalfilla.movierecord.manager.ManagerApiException;
 import kalfilla.movierecord.manager.internal.repository.UserPreferencesRepository;
+import kalfilla.movierecord.security.ApiException;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.http.HttpStatus;
@@ -65,8 +65,7 @@ class UserPreferencesServiceTest {
   @Test
   void rejectsUnsafePreferenceIdentifiers() {
     JsonNode body = objectMapper.readTree("{\"theme\":\"../evil\"}");
-    ManagerApiException ex =
-        assertThrows(ManagerApiException.class, () -> service.update(SUBJECT, body));
+    ApiException ex = assertThrows(ApiException.class, () -> service.update(SUBJECT, body));
     assertEquals(HttpStatus.BAD_REQUEST, ex.status());
     verify(repository, never()).mergePreferencesJson(anyString(), anyString());
   }
@@ -135,15 +134,14 @@ class UserPreferencesServiceTest {
 
   @Test
   void rejectsNullOrNonObjectBody() {
-    ManagerApiException nullEx =
-        assertThrows(ManagerApiException.class, () -> service.update(SUBJECT, null));
+    ApiException nullEx = assertThrows(ApiException.class, () -> service.update(SUBJECT, null));
     assertEquals(HttpStatus.BAD_REQUEST, nullEx.status());
     assertEquals("PREFERENCES_INVALID", nullEx.code());
     assertEquals(Map.of("body", "Expected a JSON object"), nullEx.errors());
 
     JsonNode arrayNode = objectMapper.readTree("[1, 2, 3]");
-    ManagerApiException arrayEx =
-        assertThrows(ManagerApiException.class, () -> service.update(SUBJECT, arrayNode));
+    ApiException arrayEx =
+        assertThrows(ApiException.class, () -> service.update(SUBJECT, arrayNode));
     assertEquals(HttpStatus.BAD_REQUEST, arrayEx.status());
     assertEquals("PREFERENCES_INVALID", arrayEx.code());
     assertEquals(Map.of("body", "Expected a JSON object"), arrayEx.errors());
@@ -167,8 +165,7 @@ class UserPreferencesServiceTest {
             }
             """);
 
-    ManagerApiException ex =
-        assertThrows(ManagerApiException.class, () -> service.update(SUBJECT, invalid));
+    ApiException ex = assertThrows(ApiException.class, () -> service.update(SUBJECT, invalid));
     assertEquals(HttpStatus.BAD_REQUEST, ex.status());
     assertEquals("PREFERENCES_INVALID", ex.code());
     assertEquals("Invalid user preferences payload", ex.detail());

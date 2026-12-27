@@ -1,6 +1,13 @@
 spring:
   config:
     import: optional:file:.env[.properties],optional:file:../../.env[.properties]
+  devtools:
+    restart:
+      enabled: true
+      poll-interval: 1s
+      quiet-period: 400ms
+    livereload:
+      enabled: false
   datasource:
     url: jdbc:postgresql://db:5432/movierecord
     username: movierecord
@@ -28,3 +35,14 @@ springdoc:
     enabled: true
   swagger-ui:
     enabled: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,mappings,beans,env,flyway,loggers,conditions,modulith
+  endpoint:
+    health:
+      show-details: always
+logging:
+  level:
+    kalfilla.movierecord: DEBUG

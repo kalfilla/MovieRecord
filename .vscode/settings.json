@@ -28,6 +28,8 @@
   },
   "java.import.gradle.enabled": false,
   "java.import.maven.enabled": true,
+  "java.autobuild.enabled": true,
+  "java.debug.settings.hotCodeReplace": "auto",
   "java.compile.nullAnalysis.mode": "automatic",
   "java.configuration.detectJdksAtStart": true,
   "java.configuration.updateBuildConfiguration": "automatic",

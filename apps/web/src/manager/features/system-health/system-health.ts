@@ -14,6 +14,7 @@ import { Card } from 'primeng/card';
 import { Select } from 'primeng/select';
 import { Tag } from 'primeng/tag';
 import {
+  CircuitBreakerDto,
   ManagerApiService,
   SystemHealthDto,
   SystemMetricSeriesDto,
@@ -21,6 +22,7 @@ import {
 } from '../../core/api/manager-api.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { BreadcrumbsService } from '../../core/navigation/breadcrumbs.service';
+import { NotificationService } from '../../core/navigation/notification.service';
 import { PageHeading } from '../../shared/page-heading/page-heading';
 
 export interface SparklineGeom {
@@ -203,6 +205,7 @@ function buildFallbackHealth(range: string): SystemHealthDto {
 export class SystemHealth {
   private readonly api = inject(ManagerApiService);
   private readonly breadcrumbs = inject(BreadcrumbsService);
+  private readonly notifications = inject(NotificationService);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
@@ -285,10 +288,10 @@ export class SystemHealth {
     const gm = h.globalMetrics ?? fallback.globalMetrics!;
     const labels = h.labels ?? fallback.labels ?? [];
     return [
-      buildSparkline('cpu', gm.cpu, 'var(--mr-chart-1, #22d3ee)', labels),
-      buildSparkline('ram', gm.ram, 'var(--mr-chart-2, #a78bfa)', labels),
-      buildSparkline('io', gm.io, 'var(--mr-chart-3, #34d399)', labels),
-      buildSparkline('latency', gm.latency, 'var(--mr-chart-4, #fbbf24)', labels),
+      buildSparkline('cpu', { ...gm.cpu, label: gm.cpu.label ?? 'CPU' }, 'var(--mr-chart-1, #22d3ee)', labels),
+      buildSparkline('ram', { ...gm.ram, label: gm.ram.label ?? 'RAM' }, 'var(--mr-chart-2, #a78bfa)', labels),
+      buildSparkline('io', { ...gm.io, label: gm.io.label ?? 'I/O' }, 'var(--mr-chart-3, #34d399)', labels),
+      buildSparkline('latency', { ...gm.latency, label: gm.latency.label ?? 'Latency' }, 'var(--mr-chart-4, #fbbf24)', labels),
     ];
   });
 
@@ -297,6 +300,10 @@ export class SystemHealth {
     if (!id) return null;
     return this.services().find((s) => s.id === id) ?? null;
   });
+
+  protected readonly circuitBreakers = computed<CircuitBreakerDto[]>(
+    () => this.liveHealth().circuitBreakers ?? [],
+  );
 
   protected readonly drilldownSparklines = computed<SparklineGeom[]>(() => {
     const svc = this.selectedService();
@@ -322,8 +329,8 @@ export class SystemHealth {
         labels,
       ),
       buildSparkline(
-        'svc-lat',
-        { label: 'Latency', unit: 'ms', current: latArr[latArr.length - 1] ?? 0, avg: avg(latArr), peak: peak(latArr), points: latArr },
+        'svc-io',
+        { label: 'I/O', unit: 'MiB/s', current: latArr[latArr.length - 1] ?? 0, avg: avg(latArr), peak: peak(latArr), points: latArr },
         'var(--mr-chart-4, #fbbf24)',
         labels,
       ),
@@ -379,6 +386,30 @@ export class SystemHealth {
 
   protected selectService(id: string): void {
     this.selectedServiceId.set(this.selectedServiceId() === id ? null : id);
+  }
+
+  protected breakerSeverity(state: string): 'success' | 'danger' | 'warn' {
+    const s = state.toUpperCase();
+    if (s === 'CLOSED') return 'success';
+    if (s === 'OPEN') return 'danger';
+    return 'warn';
+  }
+
+  protected async resetBreaker(cb: CircuitBreakerDto): Promise<void> {
+    try {
+      const updated = await this.api.resetCircuitBreaker(cb.key);
+      this.notifications.showNotice(
+        this.t().jobsCbResetNotice.replace('{key}', cb.key),
+      );
+      this.liveHealth.update((h) => ({
+        ...h,
+        circuitBreakers: (h.circuitBreakers ?? []).map((item) =>
+          item.key === updated.key ? updated : item,
+        ),
+      }));
+    } catch {
+      this.notifications.setError(this.t().error);
+    }
   }
 
   private clearTimer(): void {

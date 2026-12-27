@@ -1,0 +1,148 @@
+name: movierecord-prod
+
+# Self-hosted production stack (Docker Engine, Compose, optional Portainer CE).
+# Strictly zero Docker socket exposure. Provide secrets via deploy/.env.prod (never commit).
+
+services:
+  db:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.prod}
+      MOVIERECORD_DB_PASSWORD: ${MOVIERECORD_DB_PASSWORD:?Set MOVIERECORD_DB_PASSWORD in .env.prod}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Set KEYCLOAK_DB_PASSWORD in .env.prod}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../.devcontainer/services/init-databases.sh:/docker-entrypoint-initdb.d/10-init-databases.sh:ro
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER:-postgres}" -d "$${POSTGRES_DB:-postgres}"',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks:
+      - internal
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4.7
+    restart: unless-stopped
+    command: ['start', '--import-realm']
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://db:5432/keycloak
+      KC_DB_USERNAME: ${KEYCLOAK_DB_USER:-keycloak}
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Set KEYCLOAK_DB_PASSWORD in .env.prod}
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_BOOTSTRAP_ADMIN_USERNAME:?Set KC_BOOTSTRAP_ADMIN_USERNAME in .env.prod}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD:?Set KC_BOOTSTRAP_ADMIN_PASSWORD in .env.prod}
+      KC_HOSTNAME: ${MR_PUBLIC_URL:?Set MR_PUBLIC_URL in .env.prod}/auth
+      KC_HOSTNAME_STRICT: 'true'
+      KC_HTTP_ENABLED: 'true'
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: 'true'
+    volumes:
+      - type: bind
+        source: ../.devcontainer/keycloak/themes/movierecord
+        target: /opt/keycloak/themes/movierecord
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./keycloak/movierecord-realm.prod.json
+        target: /opt/keycloak/data/import/movierecord-realm.json
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      - internal
+
+  backend:
+    image: ${BACKEND_IMAGE:-movierecord-backend:local}
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    user: '10001:10001'
+    restart: unless-stopped
+    mem_limit: ${BACKEND_MEM_LIMIT:-768m}
+    depends_on:
+      db:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
+      JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--XX:+UseCompactObjectHeaders -XX:MaxRAMPercentage=70.0 -XX:MaxHeapFreeRatio=30 -XX:MinHeapFreeRatio=15}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/movierecord
+      SPRING_DATASOURCE_USERNAME: ${MOVIERECORD_DB_USER:-movierecord}
+      SPRING_DATASOURCE_PASSWORD: ${MOVIERECORD_DB_PASSWORD:?Set MOVIERECORD_DB_PASSWORD in .env.prod}
+      OIDC_ISSUER: ${OIDC_ISSUER:?Set OIDC_ISSUER in .env.prod}
+      OIDC_AUDIENCE: ${OIDC_AUDIENCE:-movierecord}
+      OIDC_CLIENT: ${OIDC_CLIENT:-movierecord}
+      OIDC_JWKS: ${OIDC_JWKS:-http://keycloak:8080/realms/movierecord/protocol/openid-connect/certs}
+      MR_PUBLIC_URL: ${MR_PUBLIC_URL:?Set MR_PUBLIC_URL in .env.prod}
+      MR_PRIMEUI_LICENSE: ${MR_PRIMEUI_LICENSE:-}
+      INFERENCE_BASE_URL: ${INFERENCE_BASE_URL:-http://ollama:11434}
+      INFERENCE_MODEL: ${INFERENCE_MODEL:-}
+    volumes:
+      # Replace placeholders with approved target host media paths (never mount personal collections in dev/CI)
+      - type: bind
+        source: ${MEDIA_LIBRARY_RO_PATH:-./volumes/media-ro}
+        target: /media/ro
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${MEDIA_STAGING_RW_PATH:-./volumes/media-rw}
+        target: /media/rw
+        bind:
+          create_host_path: false
+    networks:
+      - internal
+
+  nginx:
+    image: ${WEB_IMAGE:-movierecord-web:local}
+    build:
+      context: ..
+      dockerfile: Dockerfile.web
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    ports:
+      - '${NGINX_BIND_HOST:-127.0.0.1}:${NGINX_PORT:-4200}:80'
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:80/healthz >/dev/null || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - edge
+      - internal
+
+  ollama:
+    image: ${OLLAMA_IMAGE:-ollama/ollama:latest}
+    profiles: ['ai']
+    restart: unless-stopped
+    volumes:
+      - ollama-data:/root/.ollama
+    networks:
+      - internal
+
+networks:
+  edge:
+  internal:
+    internal: true
+
+volumes:
+  pgdata:
+  ollama-data:

@@ -2,12 +2,20 @@
   "configurations": [
     {
       "type": "java",
+      "name": "AgentApplication",
+      "request": "launch",
+      "mainClass": "kalfilla.movierecord.agent.AgentApplication",
+      "projectName": "kalfilla-movierecord-agent"
+    },
+    {
+      "type": "java",
       "name": "Spring Boot-MovieRecordApplication<kalfilla-movierecord>",
       "request": "launch",
       "cwd": "${workspaceFolder}",
       "mainClass": "kalfilla.movierecord.MovieRecordApplication",
       "projectName": "kalfilla-movierecord",
       "args": "",
+      "vmArgs": "-Dspring.profiles.active=dev",
       "envFile": "${workspaceFolder}/.env"
     }
   ]

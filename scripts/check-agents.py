@@ -43,7 +43,6 @@ REQUIRED_PATHS = [
     "AGENTS.md",
     "apps/backend/AGENTS.md",
     "apps/web/AGENTS.md",
-    "apps/android-tv/AGENTS.md",
     ".devcontainer/AGENTS.md",
     "docs/README.md",
     "docs/product.md",

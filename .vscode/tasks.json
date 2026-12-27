@@ -24,6 +24,18 @@
       "type": "shell",
       "command": "pnpm run format",
       "problemMatcher": []
+    },
+    {
+      "label": "Backend · run (dev autoreload)",
+      "type": "shell",
+      "command": "mvn -f apps/backend/pom.xml spring-boot:run -Dspring-boot.run.profiles=dev",
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend · compile (trigger reload)",
+      "type": "shell",
+      "command": "mvn -f apps/backend/pom.xml compile",
+      "problemMatcher": []
     }
   ]
 }

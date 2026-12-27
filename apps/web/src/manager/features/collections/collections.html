@@ -1,4 +1,11 @@
-<mr-page-heading [title]="t().collectionsTitle" [subtitle]="t().collectionsSubtitle" />
+<mr-page-heading [title]="t().collectionsTitle" [subtitle]="t().collectionsSubtitle">
+  <div actions>
+    <button type="button" pButton size="small" (click)="openCreateDialog()">
+      <i class="pi pi-plus" aria-hidden="true"></i>
+      <span>{{ t().collectionsNewButton }}</span>
+    </button>
+  </div>
+</mr-page-heading>
 
 <section class="flex flex-col gap-4 rounded-lg border border-mr-border bg-mr-surface p-4">
   <div class="flex flex-wrap gap-2" role="group" [attr.aria-label]="t().collectionsColTier">
@@ -66,10 +73,23 @@
         <td class="mr-mono text-xs text-mr-text-muted">{{ col.ownerSubject }}</td>
         <td class="mr-mono text-xs">Rev #{{ col.revisionNumber }}</td>
         <td class="text-right">
-          <button type="button" pButton size="small" [outlined]="true" (click)="publish(col)">
-            <i class="pi pi-tag" aria-hidden="true"></i>
-            <span>{{ t().collectionsPublishRev }}</span>
-          </button>
+          <div class="flex flex-wrap justify-end gap-2">
+            <button
+              type="button"
+              pButton
+              size="small"
+              severity="secondary"
+              [outlined]="true"
+              (click)="openAclDialog(col)"
+            >
+              <i class="pi pi-share-alt" aria-hidden="true"></i>
+              <span>{{ t().collectionsShareButton }}</span>
+            </button>
+            <button type="button" pButton size="small" [outlined]="true" (click)="publish(col)">
+              <i class="pi pi-tag" aria-hidden="true"></i>
+              <span>{{ t().collectionsPublishRev }}</span>
+            </button>
+          </div>
         </td>
       </tr>
     </ng-template>
@@ -78,3 +98,124 @@
     </ng-template>
   </p-table>
 </section>
+
+<p-dialog
+  [visible]="createDialogOpen()"
+  (visibleChange)="createDialogOpen.set($event)"
+  [modal]="true"
+  [header]="t().collectionsDialogTitle"
+  [style]="{ width: '28rem', maxWidth: '95vw' }"
+>
+  <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-2">
+      <label for="collection-name" class="text-sm font-medium text-mr-text">
+        {{ t().collectionsFieldName }}
+      </label>
+      <input
+        id="collection-name"
+        pInputText
+        type="text"
+        class="w-full"
+        [ngModel]="formName()"
+        (ngModelChange)="formName.set($event)"
+      />
+    </div>
+    <div class="flex flex-col gap-2">
+      <label for="collection-tier" class="text-sm font-medium text-mr-text">
+        {{ t().collectionsFieldTier }}
+      </label>
+      <p-select
+        inputId="collection-tier"
+        appendTo="body"
+        [options]="tierOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="formTier()"
+        (ngModelChange)="formTier.set($event)"
+      />
+    </div>
+  </div>
+  <ng-template #footer>
+    <div class="flex justify-end gap-2">
+      <button
+        type="button"
+        pButton
+        severity="secondary"
+        [outlined]="true"
+        (click)="createDialogOpen.set(false)"
+      >
+        <span>{{ t().cancel }}</span>
+      </button>
+      <button
+        type="button"
+        pButton
+        [disabled]="creating() || !formName().trim()"
+        (click)="createCollection()"
+      >
+        <span>{{ t().save }}</span>
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  [visible]="aclDialogOpen()"
+  (visibleChange)="aclDialogOpen.set($event)"
+  [modal]="true"
+  [header]="t().collectionsAclDialogTitle"
+  [style]="{ width: '28rem', maxWidth: '95vw' }"
+>
+  <div class="flex flex-col gap-4">
+    @if (aclTarget(); as target) {
+      <div class="mr-mono text-xs text-mr-text-muted">{{ target.name }}</div>
+    }
+    <div class="flex flex-col gap-2">
+      <label for="acl-grantee" class="text-sm font-medium text-mr-text">
+        {{ t().collectionsAclGrantee }}
+      </label>
+      <input
+        id="acl-grantee"
+        pInputText
+        type="text"
+        class="w-full"
+        [ngModel]="aclGrantee()"
+        (ngModelChange)="aclGrantee.set($event)"
+      />
+    </div>
+    <div class="flex flex-col gap-2">
+      <label for="acl-level" class="text-sm font-medium text-mr-text">
+        {{ t().collectionsAclAccessLevel }}
+      </label>
+      <p-select
+        inputId="acl-level"
+        appendTo="body"
+        [options]="accessLevelOptions"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="aclLevel()"
+        (ngModelChange)="aclLevel.set($event)"
+      />
+    </div>
+  </div>
+  <ng-template #footer>
+    <div class="flex justify-end gap-2">
+      <button
+        type="button"
+        pButton
+        severity="secondary"
+        [outlined]="true"
+        (click)="aclDialogOpen.set(false)"
+      >
+        <span>{{ t().cancel }}</span>
+      </button>
+      <button
+        type="button"
+        pButton
+        [disabled]="grantingAcl() || !aclGrantee().trim()"
+        (click)="grantAcl()"
+      >
+        <span>{{ t().collectionsAclGrantButton }}</span>
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>

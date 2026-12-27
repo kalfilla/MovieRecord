@@ -198,3 +198,44 @@
     </div>
   </div>
 }
+
+<!-- Process Circuit Breakers Card Grid -->
+<section class="mt-5 flex flex-col gap-3">
+  <h2 class="mr-display m-0 text-base text-mr-text">{{ t().healthCircuitBreakersTitle }}</h2>
+  <div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+    @for (cb of circuitBreakers(); track cb.key) {
+      <p-card>
+        <div class="flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <span class="mr-mono text-sm font-semibold text-mr-text">{{ cb.key }}</span>
+            <p-tag [value]="cb.state" [severity]="breakerSeverity(cb.state)" />
+          </div>
+          <div class="mr-mono flex flex-col gap-1 text-xs text-mr-text-muted">
+            <span>{{ t().jobsCbFailures }}: {{ cb.failureCount }}</span>
+            @if (cb.nextRetryAt) {
+              <span>{{ t().jobsCbNextRetry }}: {{ cb.nextRetryAt }}</span>
+            }
+          </div>
+          <div class="flex justify-end">
+            <button
+              type="button"
+              pButton
+              size="small"
+              severity="secondary"
+              [outlined]="true"
+              [disabled]="cb.state === 'CLOSED' && cb.failureCount === 0"
+              (click)="resetBreaker(cb)"
+            >
+              <i class="pi pi-refresh" aria-hidden="true"></i>
+              <span>{{ t().jobsCbReset }}</span>
+            </button>
+          </div>
+        </div>
+      </p-card>
+    } @empty {
+      <div class="col-span-full rounded-lg border border-mr-border bg-mr-surface py-6 text-center text-sm text-mr-text-muted">
+        {{ t().healthCircuitBreakersEmpty }}
+      </div>
+    }
+  </div>
+</section>

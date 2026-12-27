@@ -23,8 +23,6 @@ public class SystemHealthController {
       @RequestHeader(value = "Authorization", required = false) String auth,
       @RequestParam(defaultValue = "1h") String range) {
     identity.requireCatalogAdmin(auth);
-    return ResponseEntity.ok()
-        .cacheControl(CacheControl.noStore())
-        .body(service.getHealth(range));
+    return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.getHealth(range));
   }
 }

@@ -144,7 +144,28 @@
 
     <p-tabpanel value="agents">
       <section class="mt-4 flex flex-col gap-4 rounded-lg border border-mr-border bg-mr-surface p-4">
-        <p class="m-0 text-sm text-mr-text-muted">{{ t().storageAgentsHint }}</p>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p class="m-0 text-sm text-mr-text-muted">{{ t().storageAgentsHint }}</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <a
+              [href]="localAgentSpaUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              pButton
+              size="small"
+              severity="secondary"
+              [outlined]="true"
+              [attr.aria-label]="t().storageOpenLocalAgentSpaAria"
+            >
+              <i class="pi pi-external-link" aria-hidden="true"></i>
+              <span>{{ t().storageOpenLocalAgentSpa }}</span>
+            </a>
+            <button type="button" pButton size="small" (click)="openRegisterDialog()">
+              <i class="pi pi-plus" aria-hidden="true"></i>
+              <span>{{ t().storageRegisterAgent }}</span>
+            </button>
+          </div>
+        </div>
         <p-table [value]="agents()" rowHover>
           <ng-template #header>
             <tr>
@@ -164,10 +185,25 @@
               <td><p-tag [value]="agent.status" severity="info" /></td>
               <td class="mr-literal text-xs text-mr-text-muted">{{ agent.allowedRootsJson }}</td>
               <td class="text-right">
-                <button type="button" pButton size="small" [outlined]="true" (click)="sendHeartbeat(agent)">
-                  <i class="pi pi-heart" aria-hidden="true"></i>
-                  <span>{{ t().storageSendHeartbeat }}</span>
-                </button>
+                <div class="flex flex-wrap justify-end gap-2">
+                  <button type="button" pButton size="small" [outlined]="true" (click)="sendHeartbeat(agent)">
+                    <i class="pi pi-heart" aria-hidden="true"></i>
+                    <span>{{ t().storageSendHeartbeat }}</span>
+                  </button>
+                  <button
+                    type="button"
+                    pButton
+                    size="small"
+                    severity="danger"
+                    [outlined]="true"
+                    [disabled]="revokingId() === agent.id"
+                    [attr.aria-label]="t().storageRevokeAgentAria.replace('{name}', agent.name)"
+                    (click)="revokeAgent(agent)"
+                  >
+                    <i [class]="revokingId() === agent.id ? 'pi pi-spin pi-spinner' : 'pi pi-ban'" aria-hidden="true"></i>
+                    <span>{{ t().storageRevokeAgent }}</span>
+                  </button>
+                </div>
               </td>
             </tr>
           </ng-template>
@@ -179,3 +215,174 @@
     </p-tabpanel>
   </p-tabpanels>
 </p-tabs>
+
+<p-dialog
+  [visible]="registerDialogOpen()"
+  (visibleChange)="onRegisterDialogVisibleChange($event)"
+  [modal]="true"
+  [header]="t().storageRegisterDialogTitle"
+  [style]="{ width: '36rem', maxWidth: '95vw' }"
+>
+  @if (!pairingResult()) {
+    <div class="flex flex-col gap-4">
+      <p class="m-0 text-sm text-mr-text-muted">{{ t().storageRegisterDialogIntro }}</p>
+
+      @if (pairingError()) {
+        <p-message severity="error">{{ pairingError() }}</p-message>
+      }
+
+      <div class="flex flex-col gap-2">
+        <label for="mr-agent-name" class="text-sm font-medium text-mr-text">
+          {{ t().storageFieldAgentName }}
+        </label>
+        <input
+          id="mr-agent-name"
+          pInputText
+          type="text"
+          class="w-full"
+          [ngModel]="agentName()"
+          (ngModelChange)="agentName.set($event)"
+          [placeholder]="t().storageFieldAgentNamePlaceholder"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="mr-agent-server-url" class="text-sm font-medium text-mr-text">
+          {{ t().storageFieldServerUrl }}
+        </label>
+        <input
+          id="mr-agent-server-url"
+          pInputText
+          type="url"
+          class="mr-literal w-full"
+          [ngModel]="serverUrl()"
+          (ngModelChange)="serverUrl.set($event)"
+          autocomplete="off"
+        />
+        <span class="text-xs text-mr-text-muted">{{ t().storageFieldServerUrlHint }}</span>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="mr-agent-target-os" class="text-sm font-medium text-mr-text">
+          {{ t().storageFieldTargetOs }}
+        </label>
+        <p-select
+          inputId="mr-agent-target-os"
+          appendTo="body"
+          [options]="osDropdownOptions()"
+          optionLabel="displayLabel"
+          optionValue="id"
+          [ngModel]="selectedOs()"
+          (ngModelChange)="selectedOs.set($event)"
+          class="w-full"
+        />
+        <span class="text-xs text-mr-text-muted">{{ selectedOsHint() }}</span>
+        @if (!packageBaseJarAvailable()) {
+          <p-message severity="warn">{{ t().storagePackageUnavailable }}</p-message>
+        }
+      </div>
+    </div>
+  } @else {
+    @let result = pairingResult()!;
+    <div class="flex flex-col gap-4">
+      <p-message severity="warn">{{ t().storagePairingReadyNotice }}</p-message>
+
+      @if (pairingError()) {
+        <p-message severity="error">{{ pairingError() }}</p-message>
+      }
+
+      <div class="mr-agent-secret-box">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="mr-agent-secret-box__label">{{ t().storagePairingCodeLabel }}</span>
+          <span class="mr-mono text-xs text-mr-text-muted">
+            {{ t().storagePairingExpires.replace('{expiresAt}', result.expiresAt) }}
+          </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <code class="mr-agent-secret-box__value mr-literal flex-1">{{ result.pairingCode }}</code>
+          <button type="button" pButton size="small" [outlined]="true" (click)="copyPairingCode()">
+            <i [class]="pairingCodeCopied() ? 'pi pi-check' : 'pi pi-copy'" aria-hidden="true"></i>
+            <span>{{ pairingCodeCopied() ? t().storageCodeCopied : t().storageCopyCode }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mr-agent-secret-box">
+        <span class="mr-agent-secret-box__label">{{ t().storageWindowsInstallerLabel }}</span>
+        <div class="flex flex-col gap-2">
+          <code class="mr-agent-secret-box__value mr-literal w-full">{{ result.windowsInstallerCommand }}</code>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              pButton
+              size="small"
+              [disabled]="packageBusy() || !packageBaseJarAvailable()"
+              (click)="downloadAgentPackage()"
+            >
+              <i [class]="packageBusy() ? 'pi pi-spin pi-spinner' : 'pi pi-box'" aria-hidden="true"></i>
+              <span>{{ packageBusy() ? t().storageDownloadingPackage : t().storageDownloadPackage }}</span>
+            </button>
+            <button type="button" pButton size="small" severity="secondary" [outlined]="true" (click)="copyInstallerCommand()">
+              <i [class]="installerCmdCopied() ? 'pi pi-check' : 'pi pi-copy'" aria-hidden="true"></i>
+              <span>{{ installerCmdCopied() ? t().storageCommandCopied : t().storageCopyCommand }}</span>
+            </button>
+            <button type="button" pButton size="small" severity="secondary" [outlined]="true" (click)="downloadAgentIni()">
+              <i class="pi pi-download" aria-hidden="true"></i>
+              <span>{{ t().storageDownloadIni }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <ng-template #footer>
+    <div class="flex flex-wrap justify-end gap-2">
+      @if (!pairingResult()) {
+        <button
+          type="button"
+          pButton
+          severity="secondary"
+          [outlined]="true"
+          (click)="onRegisterDialogVisibleChange(false)"
+        >
+          <span>{{ t().cancel }}</span>
+        </button>
+        <button
+          type="button"
+          pButton
+          severity="secondary"
+          [outlined]="true"
+          [disabled]="packageBusy() || !packageBaseJarAvailable() || !agentName().trim() || !serverUrl().trim()"
+          (click)="downloadAgentPackage()"
+        >
+          <i [class]="packageBusy() ? 'pi pi-spin pi-spinner' : 'pi pi-box'" aria-hidden="true"></i>
+          <span>{{ packageBusy() ? t().storageDownloadingPackage : t().storageDownloadPackage }}</span>
+        </button>
+        <button
+          type="button"
+          pButton
+          [disabled]="pairingBusy() || !agentName().trim() || !serverUrl().trim()"
+          (click)="generatePairingToken()"
+        >
+          <i [class]="pairingBusy() ? 'pi pi-spin pi-spinner' : 'pi pi-key'" aria-hidden="true"></i>
+          <span>{{ t().storageGenerateToken }}</span>
+        </button>
+      } @else {
+        <button
+          type="button"
+          pButton
+          severity="secondary"
+          [outlined]="true"
+          (click)="resetRegisterForm()"
+        >
+          <span>{{ t().storageRegisterAnother }}</span>
+        </button>
+        <button type="button" pButton (click)="onRegisterDialogVisibleChange(false)">
+          <span>{{ t().close }}</span>
+        </button>
+      }
+    </div>
+  </ng-template>
+</p-dialog>

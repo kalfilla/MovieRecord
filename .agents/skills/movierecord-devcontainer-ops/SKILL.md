@@ -13,7 +13,7 @@ Follow [docs/devcontainers.md](../../../docs/devcontainers.md) and [.devcontaine
 ## Non-Negotiable Invariants
 
 1. **Single Dev Container + Persistent Volumes**:
-   - `.devcontainer/compose.yaml` is for local development only (never KALSERVER production).
+   - `.devcontainer/compose.yaml` is for local development only (never self-hosted production).
    - Preserve named Docker volumes: `pgdata` (PostgreSQL 17 databases), `movierecord-vscode-server`, and `movierecord-gemini` (`/home/vscode/.gemini`). **Never delete `pgdata` to apply config changes.**
    - Keep zero legacy Codex mounts (`/home/vscode/.codex`), ports (`1455`/`1457`), env vars, or extensions.
 2. **Network, Ports & Mount Security**:

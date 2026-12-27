@@ -1,6 +1,67 @@
-<mr-page-heading [title]="t().jobsTitle" [subtitle]="t().jobsSubtitle" />
+<mr-page-heading [title]="t().jobsTitle" [subtitle]="t().jobsSubtitle">
+  <div actions class="flex flex-wrap items-center gap-2">
+    <p-select
+      [options]="processOptions"
+      optionLabel="label"
+      optionValue="value"
+      [ngModel]="selectedProcess()"
+      (ngModelChange)="selectedProcess.set($event)"
+      size="small"
+      [ariaLabel]="t().jobsLaunchProcess"
+    />
+    <button
+      type="button"
+      pButton
+      size="small"
+      [disabled]="launching()"
+      (click)="launchJob()"
+    >
+      <i class="pi pi-play" aria-hidden="true"></i>
+      <span>{{ t().jobsLaunchButton }}</span>
+    </button>
+  </div>
+</mr-page-heading>
 
 <div class="flex flex-col gap-6">
+  <!-- Circuit Breakers status strip -->
+  <section class="flex flex-col gap-3 rounded-lg border border-mr-border bg-mr-surface p-4">
+    <div class="flex items-center justify-between gap-2">
+      <h2 class="mr-display m-0 text-sm text-mr-text">{{ t().jobsCircuitBreakersTitle }}</h2>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      @for (cb of circuitBreakers(); track cb.key) {
+        <div
+          class="flex flex-wrap items-center gap-2 rounded-lg border border-mr-border bg-mr-surface-sunken px-3 py-2"
+        >
+          <span class="mr-mono text-xs font-semibold text-mr-text">{{ cb.key }}</span>
+          <p-tag [value]="cb.state" [severity]="breakerSeverity(cb.state)" />
+          <span class="mr-mono text-xs text-mr-text-muted">
+            {{ t().jobsCbFailures }}: {{ cb.failureCount }}
+          </span>
+          @if (cb.nextRetryAt) {
+            <span class="mr-mono text-xs text-mr-text-muted">
+              {{ t().jobsCbNextRetry }}: {{ cb.nextRetryAt }}
+            </span>
+          }
+          <button
+            type="button"
+            pButton
+            size="small"
+            severity="secondary"
+            [outlined]="true"
+            [disabled]="cb.state === 'CLOSED' && cb.failureCount === 0"
+            (click)="resetBreaker(cb)"
+          >
+            <i class="pi pi-refresh" aria-hidden="true"></i>
+            <span>{{ t().jobsCbReset }}</span>
+          </button>
+        </div>
+      } @empty {
+        <span class="text-xs text-mr-text-muted">{{ t().jobsCircuitBreakersEmpty }}</span>
+      }
+    </div>
+  </section>
+
   <section class="flex flex-col gap-3 rounded-lg border border-mr-border bg-mr-surface p-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <h2 class="mr-display m-0 text-base text-mr-text">{{ t().jobsActiveTitle }}</h2>
@@ -46,6 +107,7 @@
           <th>{{ t().jobsColProgress }}</th>
           <th>{{ t().jobsColLeaseOwner }}</th>
           <th>{{ t().jobsColFencing }}</th>
+          <th class="text-right">{{ t().actions }}</th>
         </tr>
       </ng-template>
       <ng-template #body let-job>
@@ -54,16 +116,46 @@
           <td>
             <p-tag
               [value]="job.status"
-              [severity]="job.status === 'COMPLETED' ? 'success' : job.status === 'RUNNING' ? 'info' : 'warn'"
+              [severity]="job.status === 'COMPLETED' ? 'success' : job.status === 'RUNNING' ? 'info' : job.status === 'FAILED' ? 'danger' : 'warn'"
             />
           </td>
           <td class="min-w-40"><p-progressbar [value]="job.progressPct" /></td>
           <td class="mr-mono text-xs text-mr-text-muted">{{ job.leaseOwner || '—' }}</td>
           <td class="mr-mono text-xs">#{{ job.fencingToken }}</td>
+          <td class="text-right">
+            <div class="flex flex-wrap justify-end gap-2">
+              @if (canCancel(job.status)) {
+                <button
+                  type="button"
+                  pButton
+                  size="small"
+                  severity="danger"
+                  [outlined]="true"
+                  (click)="cancelJob(job)"
+                >
+                  <i class="pi pi-stop-circle" aria-hidden="true"></i>
+                  <span>{{ t().jobsCancel }}</span>
+                </button>
+              }
+              @if (canRetry(job.status)) {
+                <button
+                  type="button"
+                  pButton
+                  size="small"
+                  severity="warn"
+                  [outlined]="true"
+                  (click)="retryJob(job)"
+                >
+                  <i class="pi pi-replay" aria-hidden="true"></i>
+                  <span>{{ t().jobsRetry }}</span>
+                </button>
+              }
+            </div>
+          </td>
         </tr>
       </ng-template>
       <ng-template #emptymessage>
-        <tr><td colspan="5" class="py-6 text-center text-sm text-mr-text-muted">{{ t().jobsNoItems }}</td></tr>
+        <tr><td colspan="6" class="py-6 text-center text-sm text-mr-text-muted">{{ t().jobsNoItems }}</td></tr>
       </ng-template>
     </p-table>
   </section>

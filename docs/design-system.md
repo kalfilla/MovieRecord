@@ -14,7 +14,7 @@ tags:
 # MovieRecord Design System & UX Specification (v2)
 
 > [!NOTE]
-> **Status:** Active v2 specification — **Prototype Studio v3** live in `prototypes/tokens.css`, `prototypes/vendor/bootstrap.min.css`, `prototypes/bootstrap-starfield.css`, `prototypes/shell.{js,css}`, `prototypes/i18n.js`, `prototypes/capabilities.mock.json`, `prototypes/ds-showroom.js`, `prototypes/brand-logo-glitch.js`, and dedicated pages (`panel.html`, `storage.html`, `jobs.html`, `libraries.html`, `design-system.html`, `keycloak-login.html`, `profile.html`, `users.html` + `prototypes/pages/*.{js,css}`) at **`http://localhost:4200/prototypes/`**. **Phase 2** Angular 22 implementation currently stays on `@angular/material` M3 + `@angular/cdk` in `apps/web/src/styles.scss` and `apps/web/src/manager/` until post-prototype sign-off in `docs/backlog.md`.
+> **Status:** Active v2 specification — `prototypes/` is frozen as the visual spec at `http://localhost:4200/prototypes/`. Angular 22.3 implementation uses **PrimeNG v22 (Community) + Tailwind CSS v4** in `apps/web/src/styles.css` and `apps/web/src/manager/` (`@angular/material` was removed).
 
 Benchmarked against **Material Design 3**, **IBM Carbon**, **GitHub Primer**, **Atlassian Design System**, **Microsoft Fluent 2**, and **Shopify Polaris**, adapted to a focused self-hosted media manager and living-room TV viewer. Every section prioritizes **practical readability, crisp ergonomics, and single-source token parity** over bureaucratic certification ceremony.
 

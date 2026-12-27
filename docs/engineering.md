@@ -64,15 +64,29 @@ MovieRecord runs **Spring Boot 4.2.1** with **Spring Modulith 2.2.0** (`spring-m
 ```mermaid
 flowchart LR
   features["features\n(Type.OPEN)"]
-  storage["storage\n(reusable by API & future runner)"]
-  manager["manager\n(Manager API)"]
+  security["security\n(Type.OPEN)"]
+  storage["storage\n(/api/v1/storage, /agent)"]
+  jobs["jobs\n(/api/v1/jobs, /circuit-breakers)"]
+  catalog["catalog\n(/api/v1/catalog)"]
+  viewer["viewer\n(/api/v1/viewer)"]
+  manager["manager\n(/api/v1/manager)"]
 
   storage --> features
+  storage --> security
+  jobs --> features
+  jobs --> security
+  catalog --> features
+  catalog --> security
+  viewer --> features
+  viewer --> security
   manager --> features
-  manager --> storage
+  manager --> security
+  manager --> jobs
 ```
 
 ### Current backend layout (`apps/backend/src/main/java/kalfilla/movierecord/`)
+
+> **Rule (Option A — approved):** Keep **one `@RestController` per resource** and **domain-scoped `/api/v1/<domain>/*` routes**. Never create god controllers (such as grouping storage, jobs, catalog, or viewer endpoints under `/api/v1/manager`). Centralize cross-module error handling and auth abstractions (`ApiException`, `IdentityVerifier`, `GlobalProblemDetailHandler`) in `kalfilla.movierecord.security` (`@ApplicationModule(type = Type.OPEN)`).
 
 ```text
 kalfilla/movierecord/
@@ -81,7 +95,13 @@ kalfilla/movierecord/
 │   ├── package-info.java
 │   ├── FeatureCondition.java
 │   └── ConditionalOn*.java
-├── storage/                             # @ApplicationModule(allowedDependencies = {"features"})
+├── security/                            # @ApplicationModule(type = Type.OPEN)
+│   ├── package-info.java
+│   ├── SecurityModule.java
+│   ├── ApiException.java                # Shared domain exception -> ProblemDetail
+│   ├── IdentityVerifier.java            # Shared auth contract (implemented by manager)
+│   └── GlobalProblemDetailHandler.java  # @RestControllerAdvice(basePackages = "kalfilla.movierecord")
+├── storage/                             # @ApplicationModule(allowedDependencies = {"features", "security"})
 │   ├── package-info.java
 │   ├── StorageModule.java
 │   ├── StorageCatalog.java              # Public service interface
@@ -89,27 +109,52 @@ kalfilla/movierecord/
 │   ├── StorageEntry.java                # Public record
 │   ├── StorageRootsResult.java          # Public record
 │   └── internal/
-│       ├── service/StorageCatalogService.java
-│       └── repository/{MockStorageRepository,MockStorageSnapshot}.java
-├── manager/                             # @ApplicationModule(allowedDependencies = {"features", "storage"})
+│       ├── config/StorageApiConfig.java
+│       ├── controller/{StorageRootsController,StorageUnitsController,
+│       │               StorageAgentsController,AgentProtocolController,
+│       │               StorageEntriesResponse,StorageRootsResponse}.java
+│       ├── service/{StorageCatalogService,StorageDomainService}.java
+│       └── repository/{MockStorageRepository,MockStorageSnapshot,StorageDomainRepository}.java
+├── jobs/                                # @ApplicationModule(allowedDependencies = {"features", "security"})
 │   ├── package-info.java
-│   ├── ManagerModule.java
+│   ├── JobsModule.java
+│   ├── JobProcessType.java              # Public enum (9 prototype processes)
+│   ├── ProcessCircuitBreakerRegistry.java # Public CLOSED/OPEN/HALF_OPEN registry
 │   └── internal/
-│       ├── config/{ManagerOpenApi,ManagerPage,ManagerProperties}.java
-│       ├── controller/{AvatarController,AvatarRequest,ProfileController,ProfileResponse,
-│       │               StorageController,StorageEntriesResponse,StorageRootsResponse,
-│       │               UsersController,CreateUserRequest,UpdateUserRequest,
-│       │               UserResponse,UsersResponse,PageInfo}.java
-│       ├── service/{AvatarService,ManagerIdentity,ManagerUsersService,SystemHealthService}.java
-│       └── repository/{AvatarRepository,DirectoryUser,UsersDirectory,KeycloakUsersClient,ManagerDomainRepository,SystemHealthProbeRepository}.java
+│       ├── controller/{JobsController,NormalizationController,CircuitBreakersController}.java
+│       ├── service/JobsService.java
+│       └── repository/JobsRepository.java
+├── catalog/                             # @ApplicationModule(allowedDependencies = {"features", "security"})
+│   ├── package-info.java
+│   ├── CatalogModule.java
+│   └── internal/
+│       ├── controller/{MastersController,LibrariesController,CollectionsController}.java
+│       ├── service/CatalogService.java
+│       └── repository/CatalogRepository.java
+├── viewer/                              # @ApplicationModule(allowedDependencies = {"features", "security"})
+│   ├── package-info.java
+│   ├── ViewerModule.java
+│   └── internal/
+│       ├── controller/{ViewerProfilesController,ViewerMediaController}.java
+│       ├── service/ViewerService.java
+│       └── repository/ViewerRepository.java
+└── manager/                             # @ApplicationModule(allowedDependencies = {"features", "security", "jobs"})
+    ├── package-info.java
+    ├── ManagerModule.java
+    └── internal/
+        ├── config/{ManagerDevSeedConfig,ManagerOpenApi,ManagerPage,ManagerProperties}.java
+        ├── controller/{AvatarController,AvatarRequest,PreferencesController,PreferencesResponse,
+        │               ProfileController,ProfileResponse,SystemHealthController,SystemHealthResponse,
+        │               UsersController,CreateUserRequest,UpdateUserRequest,
+        │               UserResponse,UsersResponse,PageInfo}.java
+        ├── service/{AvatarService,ManagerIdentity,ManagerUsersService,
+        │            SystemHealthService,UserPreferences,UserPreferencesService}.java
+        └── repository/{AvatarRepository,DirectoryUser,KeycloakUsersClient,
+                        SystemHealthProbeRepository,UserPreferencesRepository,UsersDirectory}.java
 ```
 
-### Planned future modules
+### Planned future module
 
-Maintain balanced granularity—cohesive domain modules rather than tiny single-class modules—as MovieRecord grows:
-
-- **`catalog`**: Works, editions, versions, physical file references, metadata, and published library revisions.
-- **`jobs`**: Coordinator for durable asynchronous jobs, leases, heartbeats, fencing, and progress events.
 - **`runner`**: Background worker process invoking `storage`, FFprobe/MediaInfo inspection, and approved file operations (without web controllers).
 
 > [!TIP]

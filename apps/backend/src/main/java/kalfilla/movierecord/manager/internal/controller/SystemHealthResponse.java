@@ -1,5 +1,6 @@
 package kalfilla.movierecord.manager.internal.controller;
 
+import java.time.Instant;
 import java.util.List;
 
 public record SystemHealthResponse(
@@ -11,7 +12,11 @@ public record SystemHealthResponse(
     List<String> labels,
     JvmMetrics jvm,
     GlobalMetrics globalMetrics,
-    List<ServiceStatus> services) {
+    List<ServiceStatus> services,
+    List<CircuitBreakerStatus> circuitBreakers) {
+
+  public record CircuitBreakerStatus(
+      String key, String state, int failureCount, String lastFailureReason, Instant nextRetryAt) {}
 
   public record JvmMetrics(
       long heapUsedBytes,

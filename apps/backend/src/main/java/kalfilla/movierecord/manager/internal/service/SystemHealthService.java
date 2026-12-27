@@ -8,14 +8,16 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import kalfilla.movierecord.manager.ManagerApiException;
+import kalfilla.movierecord.jobs.ProcessCircuitBreakerRegistry;
 import kalfilla.movierecord.manager.internal.controller.SystemHealthResponse;
+import kalfilla.movierecord.manager.internal.controller.SystemHealthResponse.CircuitBreakerStatus;
 import kalfilla.movierecord.manager.internal.controller.SystemHealthResponse.GlobalMetrics;
 import kalfilla.movierecord.manager.internal.controller.SystemHealthResponse.JvmMetrics;
 import kalfilla.movierecord.manager.internal.controller.SystemHealthResponse.MetricSeries;
 import kalfilla.movierecord.manager.internal.controller.SystemHealthResponse.ServiceEvent;
 import kalfilla.movierecord.manager.internal.controller.SystemHealthResponse.ServiceStatus;
 import kalfilla.movierecord.manager.internal.repository.SystemHealthProbeRepository;
+import kalfilla.movierecord.security.ApiException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 
@@ -25,11 +27,12 @@ public class SystemHealthService {
       Set.of("5m", "15m", "30m", "1h", "3h", "6h", "12h", "24h", "2d", "7d");
 
   private final SystemHealthProbeRepository probeRepository;
+  private final ProcessCircuitBreakerRegistry circuitBreakerRegistry;
 
   public SystemHealthResponse getHealth(String rawRange) {
     String range = rawRange == null || rawRange.isBlank() ? "1h" : rawRange.trim();
     if (!VALID_RANGES.contains(range)) {
-      throw new ManagerApiException(
+      throw new ApiException(
           HttpStatus.BAD_REQUEST,
           "INVALID_RANGE",
           "Unsupported health range: " + range,
@@ -75,7 +78,8 @@ public class SystemHealthService {
                 flatSeries(heapPct, 1.5),
                 flatSeries(1.2, 0.3),
                 List.of(
-                    new ServiceEvent(checkedAt, "INFO", "JVM heap within normal bounds (" + ramDetail + ")."))),
+                    new ServiceEvent(
+                        checkedAt, "INFO", "JVM heap within normal bounds (" + ramDetail + ")."))),
             new ServiceStatus(
                 "workers",
                 "Job Runners & Agents",
@@ -154,7 +158,8 @@ public class SystemHealthService {
                 flatSeries(1.1, 0.3),
                 flatSeries(4.2, 0.2),
                 flatSeries(0.8, 0.2),
-                List.of(new ServiceEvent(checkedAt, "INFO", "Reverse proxy active (HTTP/1.1 & TLS)."))),
+                List.of(
+                    new ServiceEvent(checkedAt, "INFO", "Reverse proxy active (HTTP/1.1 & TLS)."))),
             new ServiceStatus(
                 "storage",
                 "Storage Units",
@@ -186,6 +191,18 @@ public class SystemHealthService {
             series(5.3, "MiB/s", 50.0, 0.6),
             series(Math.max(1.0, dbProbe.latencyMs()), "ms", 200.0, 2.0));
 
+    List<CircuitBreakerStatus> circuitBreakers =
+        circuitBreakerRegistry.snapshots().stream()
+            .map(
+                s ->
+                    new CircuitBreakerStatus(
+                        s.key(),
+                        s.state().name(),
+                        s.failureCount(),
+                        s.lastFailureReason(),
+                        s.nextRetryAt()))
+            .toList();
+
     return new SystemHealthResponse(
         range,
         overallStatus,
@@ -195,7 +212,8 @@ public class SystemHealthService {
         labelsForRange(range),
         jvm,
         globalMetrics,
-        services);
+        services,
+        circuitBreakers);
   }
 
   private static List<String> labelsForRange(String range) {
@@ -233,7 +251,8 @@ public class SystemHealthService {
         peak = p;
       }
     }
-    return new MetricSeries(round1(current), round1(sum / pts.size()), round1(peak), unit, max, pts);
+    return new MetricSeries(
+        round1(current), round1(sum / pts.size()), round1(peak), unit, max, pts);
   }
 
   private static double round1(double value) {

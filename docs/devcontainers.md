@@ -15,7 +15,7 @@ tags:
 > [!WARNING]
 > **Preserve local data & privacy:** Never delete the named `pgdata` PostgreSQL volume to apply Dev Container or Keycloak configuration changes. Never commit `tests/mockdata-filesystem.json`, log its contents, or point automated tests at it.
 
-MovieRecord uses one VS Code Dev Container providing Java 25, Maven, Node 22, pnpm, and Python. Compose starts PostgreSQL 17 and Keycloak 26.4.7 alongside the workspace, plus NGINX as the local loopback proxy on `http://localhost:4200`. Use Android Studio with Android SDK 35 for Android TV.
+MovieRecord uses one VS Code Dev Container providing Java 25, Maven, Node 22, pnpm, and Python. Compose starts PostgreSQL 17 and Keycloak 26.4.7 alongside the workspace, plus NGINX as the local loopback proxy on `http://localhost:4200`.
 
 After changing `.devcontainer/devcontainer.json` or `.devcontainer/compose.yaml`, use **Dev Containers: Rebuild and Reopen in Container**. This preserves the named Docker volumes (`pgdata`, `movierecord-vscode-server`, and `movierecord-gemini`); never delete `pgdata` to apply configuration changes.
 

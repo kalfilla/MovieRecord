@@ -1,4 +1,11 @@
-<mr-page-heading [title]="t().mastersTitle" [subtitle]="t().mastersSubtitle" />
+<mr-page-heading [title]="t().mastersTitle" [subtitle]="t().mastersSubtitle">
+  <div actions>
+    <button type="button" pButton size="small" (click)="openCreateDialog()">
+      <i class="pi pi-plus" aria-hidden="true"></i>
+      <span>{{ t().mastersNewButton }}</span>
+    </button>
+  </div>
+</mr-page-heading>
 
 <section class="flex flex-col gap-4 rounded-lg border border-mr-border bg-mr-surface p-4">
   <div class="flex flex-wrap items-center justify-between gap-3">
@@ -24,16 +31,33 @@
         <div class="pt-4">
           <p-table [value]="contentTypes()" rowHover>
             <ng-template #header>
-              <tr><th>{{ t().storageColCode }}</th><th>{{ t().storageColLabel }}</th></tr>
+              <tr>
+                <th>{{ t().storageColCode }}</th>
+                <th>{{ t().storageColLabel }}</th>
+                <th class="text-right">{{ t().actions }}</th>
+              </tr>
             </ng-template>
             <ng-template #body let-row>
               <tr>
                 <td class="mr-literal text-xs"><p-tag [value]="row.code" severity="info" /></td>
                 <td>{{ row.label }}</td>
+                <td class="text-right">
+                  <button
+                    type="button"
+                    pButton
+                    size="small"
+                    severity="danger"
+                    [outlined]="true"
+                    [attr.aria-label]="t().mastersDeleteAria.replace('{code}', row.code)"
+                    (click)="deleteMaster(row)"
+                  >
+                    <i class="pi pi-trash" aria-hidden="true"></i>
+                  </button>
+                </td>
               </tr>
             </ng-template>
             <ng-template #emptymessage>
-              <tr><td colspan="2" class="py-6 text-center text-sm text-mr-text-muted">{{ t().mastersEmpty }}</td></tr>
+              <tr><td colspan="3" class="py-6 text-center text-sm text-mr-text-muted">{{ t().mastersEmpty }}</td></tr>
             </ng-template>
           </p-table>
         </div>
@@ -43,16 +67,33 @@
         <div class="pt-4">
           <p-table [value]="platforms()" rowHover>
             <ng-template #header>
-              <tr><th>{{ t().storageColCode }}</th><th>{{ t().storageColLabel }}</th></tr>
+              <tr>
+                <th>{{ t().storageColCode }}</th>
+                <th>{{ t().storageColLabel }}</th>
+                <th class="text-right">{{ t().actions }}</th>
+              </tr>
             </ng-template>
             <ng-template #body let-row>
               <tr>
                 <td class="mr-literal text-xs"><p-tag [value]="row.code" severity="warn" /></td>
                 <td>{{ row.label }}</td>
+                <td class="text-right">
+                  <button
+                    type="button"
+                    pButton
+                    size="small"
+                    severity="danger"
+                    [outlined]="true"
+                    [attr.aria-label]="t().mastersDeleteAria.replace('{code}', row.code)"
+                    (click)="deleteMaster(row)"
+                  >
+                    <i class="pi pi-trash" aria-hidden="true"></i>
+                  </button>
+                </td>
               </tr>
             </ng-template>
             <ng-template #emptymessage>
-              <tr><td colspan="2" class="py-6 text-center text-sm text-mr-text-muted">{{ t().mastersEmpty }}</td></tr>
+              <tr><td colspan="3" class="py-6 text-center text-sm text-mr-text-muted">{{ t().mastersEmpty }}</td></tr>
             </ng-template>
           </p-table>
         </div>
@@ -62,16 +103,33 @@
         <div class="pt-4">
           <p-table [value]="sidecars()" rowHover>
             <ng-template #header>
-              <tr><th>{{ t().storageColCode }}</th><th>{{ t().storageColLabel }}</th></tr>
+              <tr>
+                <th>{{ t().storageColCode }}</th>
+                <th>{{ t().storageColLabel }}</th>
+                <th class="text-right">{{ t().actions }}</th>
+              </tr>
             </ng-template>
             <ng-template #body let-row>
               <tr>
                 <td class="mr-literal text-xs"><p-tag [value]="row.code" severity="secondary" /></td>
                 <td>{{ row.label }}</td>
+                <td class="text-right">
+                  <button
+                    type="button"
+                    pButton
+                    size="small"
+                    severity="danger"
+                    [outlined]="true"
+                    [attr.aria-label]="t().mastersDeleteAria.replace('{code}', row.code)"
+                    (click)="deleteMaster(row)"
+                  >
+                    <i class="pi pi-trash" aria-hidden="true"></i>
+                  </button>
+                </td>
               </tr>
             </ng-template>
             <ng-template #emptymessage>
-              <tr><td colspan="2" class="py-6 text-center text-sm text-mr-text-muted">{{ t().mastersEmpty }}</td></tr>
+              <tr><td colspan="3" class="py-6 text-center text-sm text-mr-text-muted">{{ t().mastersEmpty }}</td></tr>
             </ng-template>
           </p-table>
         </div>
@@ -81,16 +139,33 @@
         <div class="pt-4">
           <p-table [value]="accessGroups()" rowHover>
             <ng-template #header>
-              <tr><th>{{ t().storageColCode }}</th><th>{{ t().storageColLabel }}</th></tr>
+              <tr>
+                <th>{{ t().storageColCode }}</th>
+                <th>{{ t().storageColLabel }}</th>
+                <th class="text-right">{{ t().actions }}</th>
+              </tr>
             </ng-template>
             <ng-template #body let-row>
               <tr>
                 <td class="mr-literal text-xs"><p-tag [value]="row.code" severity="success" /></td>
                 <td>{{ row.label }}</td>
+                <td class="text-right">
+                  <button
+                    type="button"
+                    pButton
+                    size="small"
+                    severity="danger"
+                    [outlined]="true"
+                    [attr.aria-label]="t().mastersDeleteAria.replace('{code}', row.code)"
+                    (click)="deleteMaster(row)"
+                  >
+                    <i class="pi pi-trash" aria-hidden="true"></i>
+                  </button>
+                </td>
               </tr>
             </ng-template>
             <ng-template #emptymessage>
-              <tr><td colspan="2" class="py-6 text-center text-sm text-mr-text-muted">{{ t().mastersEmpty }}</td></tr>
+              <tr><td colspan="3" class="py-6 text-center text-sm text-mr-text-muted">{{ t().mastersEmpty }}</td></tr>
             </ng-template>
           </p-table>
         </div>
@@ -98,3 +173,75 @@
     </p-tabpanels>
   </p-tabs>
 </section>
+
+<p-dialog
+  [visible]="dialogOpen()"
+  (visibleChange)="dialogOpen.set($event)"
+  [modal]="true"
+  [header]="t().mastersDialogTitle"
+  [style]="{ width: '28rem', maxWidth: '95vw' }"
+>
+  <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-2">
+      <label for="master-category" class="text-sm font-medium text-mr-text">
+        {{ t().mastersFieldCategory }}
+      </label>
+      <p-select
+        inputId="master-category"
+        appendTo="body"
+        [options]="categoryOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="formCategory()"
+        (ngModelChange)="formCategory.set($event)"
+      />
+    </div>
+    <div class="flex flex-col gap-2">
+      <label for="master-code" class="text-sm font-medium text-mr-text">
+        {{ t().mastersFieldCode }}
+      </label>
+      <input
+        id="master-code"
+        pInputText
+        type="text"
+        class="w-full"
+        [ngModel]="formCode()"
+        (ngModelChange)="formCode.set($event)"
+      />
+    </div>
+    <div class="flex flex-col gap-2">
+      <label for="master-label" class="text-sm font-medium text-mr-text">
+        {{ t().mastersFieldLabel }}
+      </label>
+      <input
+        id="master-label"
+        pInputText
+        type="text"
+        class="w-full"
+        [ngModel]="formLabel()"
+        (ngModelChange)="formLabel.set($event)"
+      />
+    </div>
+  </div>
+  <ng-template #footer>
+    <div class="flex justify-end gap-2">
+      <button
+        type="button"
+        pButton
+        severity="secondary"
+        [outlined]="true"
+        (click)="dialogOpen.set(false)"
+      >
+        <span>{{ t().cancel }}</span>
+      </button>
+      <button
+        type="button"
+        pButton
+        [disabled]="saving() || !formCode().trim() || !formLabel().trim()"
+        (click)="createMaster()"
+      >
+        <span>{{ t().save }}</span>
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>

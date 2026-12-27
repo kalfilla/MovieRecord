@@ -5,8 +5,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
-import kalfilla.movierecord.manager.ManagerApiException;
 import kalfilla.movierecord.manager.internal.repository.UserPreferencesRepository;
+import kalfilla.movierecord.security.ApiException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -23,7 +23,8 @@ public class UserPreferencesService {
   private static final Set<String> ALLOWED_KEYS =
       Set.of(
           "theme", "density", "headerSize", "headerScrollShrink", "sidebarCollapsed", "language");
-  private static final Pattern SAFE_PREFERENCE_VALUE = Pattern.compile("^[a-z0-9][a-z0-9_-]{0,63}$");
+  private static final Pattern SAFE_PREFERENCE_VALUE =
+      Pattern.compile("^[a-z0-9][a-z0-9_-]{0,63}$");
   private static final String SAFE_VALUE_ERROR =
       "Expected a safe lowercase identifier (1-64 chars: a-z, 0-9, -, _)";
 
@@ -57,7 +58,7 @@ public class UserPreferencesService {
 
   public UserPreferences update(String subject, JsonNode body) {
     if (body == null || !body.isObject()) {
-      throw new ManagerApiException(
+      throw new ApiException(
           HttpStatus.BAD_REQUEST,
           INVALID_CODE,
           INVALID_DETAIL,
@@ -89,7 +90,7 @@ public class UserPreferencesService {
     }
 
     if (!errors.isEmpty()) {
-      throw new ManagerApiException(HttpStatus.BAD_REQUEST, INVALID_CODE, INVALID_DETAIL, errors);
+      throw new ApiException(HttpStatus.BAD_REQUEST, INVALID_CODE, INVALID_DETAIL, errors);
     }
 
     if (patch.isEmpty()) {

@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
+import { Dialog } from 'primeng/dialog';
 import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
 import { Select } from 'primeng/select';
@@ -11,10 +12,13 @@ import { Tabs, TabList, Tab, TabPanels, TabPanel } from 'primeng/tabs';
 import { Tag } from 'primeng/tag';
 import { parseApiError } from '../../core/api/api-error';
 import {
+  AgentPackageOptionDto,
   DiscoveryAgentDto,
   ManagerApiService,
+  PairingTokenResponse,
   StorageUnitDto,
 } from '../../core/api/manager-api.service';
+import { AgentPackageOs, detectBrowserAgentOs } from './agent-os';
 import { I18nService } from '../../core/i18n/i18n.service';
 import {
   StorageEntry,
@@ -41,6 +45,7 @@ import {
     Select,
     InputText,
     ButtonDirective,
+    Dialog,
     Message,
     Table,
     Tag,
@@ -61,6 +66,10 @@ export class Storage {
 
   private storageGeneration = 0;
   private copiedTimer: number | null = null;
+  private pairingCodeCopiedTimer: number | null = null;
+  private installerCmdCopiedTimer: number | null = null;
+
+  protected readonly localAgentSpaUrl = 'http://127.0.0.1:4820';
 
   protected readonly available = signal(true);
   protected readonly reason = signal<StorageReason | null>(null);
@@ -75,6 +84,57 @@ export class Storage {
   protected readonly error = signal('');
   protected readonly pageCopied = signal(false);
   protected readonly explorerSearch = signal('');
+
+  protected readonly registerDialogOpen = signal(false);
+  protected readonly agentName = signal('');
+  protected readonly serverUrl = signal('');
+  protected readonly detectedOs = signal<AgentPackageOs>(detectBrowserAgentOs());
+  protected readonly selectedOs = signal<AgentPackageOs>(detectBrowserAgentOs());
+  protected readonly packageOptions = signal<AgentPackageOptionDto[]>([]);
+  protected readonly packageBaseJarAvailable = signal(true);
+  protected readonly packageBusy = signal(false);
+  protected readonly pairingBusy = signal(false);
+  protected readonly pairingError = signal('');
+  protected readonly pairingResult = signal<PairingTokenResponse | null>(null);
+  protected readonly pairingCodeCopied = signal(false);
+  protected readonly installerCmdCopied = signal(false);
+  protected readonly revokingId = signal<string | null>(null);
+
+  protected readonly osDropdownOptions = computed(() => {
+    const detected = this.detectedOs();
+    const rec = this.t().storageRecommendedSuffix;
+    const raw = this.packageOptions();
+    const fallback: AgentPackageOptionDto[] = [
+      { id: 'windows', label: 'Windows EXE (.exe / jpackage)', mode: 'portable-bundle', nativeJpackage: false, available: true },
+      { id: 'windows-msi', label: 'Windows MSI (.msi / jpackage)', mode: 'portable-bundle', nativeJpackage: false, available: true },
+      { id: 'linux-deb', label: 'Linux Debian/Ubuntu (.deb via jpackage)', mode: 'jpackage-native', nativeJpackage: false, available: true },
+      { id: 'linux-app-image', label: 'Linux App Image (.zip via jpackage)', mode: 'jpackage-native', nativeJpackage: false, available: true },
+      { id: 'macos', label: 'macOS (.zip / jpackage)', mode: 'portable-bundle', nativeJpackage: false, available: true },
+      { id: 'portable-jar', label: 'Universal Portable JAR (.jar)', mode: 'portable-jar', nativeJpackage: false, available: true },
+    ];
+    const items = raw.length > 0 ? raw : fallback;
+    return items.map((opt) => ({
+      ...opt,
+      displayLabel: opt.id === detected ? `${opt.label} — ${rec}` : opt.label,
+    }));
+  });
+
+  protected readonly selectedOsOption = computed(
+    () => this.osDropdownOptions().find((o) => o.id === this.selectedOs()) ?? null,
+  );
+
+  protected readonly selectedOsHint = computed(() => {
+    const opt = this.selectedOsOption();
+    const dict = this.t();
+    if (!opt) return dict.storagePackageEditableNote;
+    if (opt.mode === 'jpackage-native') {
+      return `${dict.storagePackageModeNative} ${dict.storagePackageEditableNote}`;
+    }
+    if (opt.mode === 'portable-bundle') {
+      return `${dict.storagePackageModeBundle} ${dict.storagePackageEditableNote}`;
+    }
+    return `${dict.storagePackageModeJar} ${dict.storagePackageEditableNote}`;
+  });
 
   protected readonly filteredEntries = computed(() => {
     const query = this.explorerSearch().trim().toLowerCase();
@@ -144,6 +204,8 @@ export class Storage {
 
     this.destroyRef.onDestroy(() => {
       if (this.copiedTimer !== null) window.clearTimeout(this.copiedTimer);
+      if (this.pairingCodeCopiedTimer !== null) window.clearTimeout(this.pairingCodeCopiedTimer);
+      if (this.installerCmdCopiedTimer !== null) window.clearTimeout(this.installerCmdCopiedTimer);
     });
 
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
@@ -203,6 +265,181 @@ export class Storage {
     } catch {
       this.notifications.setError(this.t().error);
     }
+  }
+
+  protected openRegisterDialog(): void {
+    const detected = detectBrowserAgentOs();
+    this.detectedOs.set(detected);
+    this.selectedOs.set(detected);
+    this.agentName.set('');
+    this.serverUrl.set(typeof window !== 'undefined' ? window.location.origin : '');
+    this.pairingError.set('');
+    this.pairingResult.set(null);
+    this.pairingCodeCopied.set(false);
+    this.installerCmdCopied.set(false);
+    this.registerDialogOpen.set(true);
+    void this.loadPackageOptions(detected);
+  }
+
+  private async loadPackageOptions(detected: AgentPackageOs): Promise<void> {
+    try {
+      const res = await this.api.getAgentPackageOptions();
+      this.packageOptions.set(res.targets);
+      this.packageBaseJarAvailable.set(res.baseJarAvailable);
+      const preferred = res.targets.find((t) => t.id === detected && t.available);
+      const fallback = res.targets.find((t) => t.available);
+      if (preferred) {
+        this.selectedOs.set(preferred.id as AgentPackageOs);
+      } else if (fallback) {
+        this.selectedOs.set(fallback.id as AgentPackageOs);
+      }
+    } catch {
+      // Keep client-side fallback options usable if metadata endpoint is unreachable.
+    }
+  }
+
+  protected async downloadAgentPackage(): Promise<void> {
+    const name = (this.pairingResult()?.agentName || this.agentName()).trim();
+    const url = (this.pairingResult()?.serverUrl || this.serverUrl()).trim();
+    const os = this.selectedOs();
+    if (!name || !url || !os) return;
+    this.packageBusy.set(true);
+    this.pairingError.set('');
+    try {
+      const pkg = await this.api.downloadAgentPackage({
+        os,
+        agentName: name,
+        serverUrl: url,
+      });
+      const blobUrl = URL.createObjectURL(pkg.blob);
+      try {
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        link.download = pkg.filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      } finally {
+        URL.revokeObjectURL(blobUrl);
+      }
+      this.notifications.showNotice(
+        this.t().storagePackageDownloaded.replace('{filename}', pkg.filename),
+      );
+    } catch (err) {
+      const parsed = parseApiError(err);
+      this.pairingError.set(parsed.detail || this.t().error);
+    } finally {
+      this.packageBusy.set(false);
+    }
+  }
+
+  protected onRegisterDialogVisibleChange(visible: boolean): void {
+    this.registerDialogOpen.set(visible);
+    if (!visible) {
+      this.clearPairingState();
+    }
+  }
+
+  protected resetRegisterForm(): void {
+    this.agentName.set('');
+    this.serverUrl.set(typeof window !== 'undefined' ? window.location.origin : '');
+    this.clearPairingState();
+  }
+
+  protected async generatePairingToken(): Promise<void> {
+    const name = this.agentName().trim();
+    const url = this.serverUrl().trim();
+    if (!name || !url) return;
+    this.pairingBusy.set(true);
+    this.pairingError.set('');
+    try {
+      const result = await this.api.createAgentPairingToken({
+        agentName: name,
+        serverUrl: url,
+      });
+      this.pairingResult.set(result);
+    } catch (err) {
+      const parsed = parseApiError(err);
+      this.pairingError.set(parsed.detail || this.t().error);
+    } finally {
+      this.pairingBusy.set(false);
+    }
+  }
+
+  protected async copyPairingCode(): Promise<void> {
+    const result = this.pairingResult();
+    if (!result) return;
+    try {
+      await navigator.clipboard.writeText(result.pairingCode);
+      this.pairingCodeCopied.set(true);
+      if (this.pairingCodeCopiedTimer !== null) {
+        window.clearTimeout(this.pairingCodeCopiedTimer);
+      }
+      this.pairingCodeCopiedTimer = window.setTimeout(() => this.pairingCodeCopied.set(false), 2000);
+    } catch {
+      this.pairingError.set(this.t().error);
+    }
+  }
+
+  protected async copyInstallerCommand(): Promise<void> {
+    const result = this.pairingResult();
+    if (!result) return;
+    try {
+      await navigator.clipboard.writeText(result.windowsInstallerCommand);
+      this.installerCmdCopied.set(true);
+      if (this.installerCmdCopiedTimer !== null) {
+        window.clearTimeout(this.installerCmdCopiedTimer);
+      }
+      this.installerCmdCopiedTimer = window.setTimeout(
+        () => this.installerCmdCopied.set(false),
+        2000,
+      );
+    } catch {
+      this.pairingError.set(this.t().error);
+    }
+  }
+
+  protected downloadAgentIni(): void {
+    const result = this.pairingResult();
+    if (!result) return;
+    const content =
+      result.iniTemplate ||
+      `[agent]\nserver_url = ${result.serverUrl}\nname = ${result.agentName}\npairing_code = ${result.pairingCode}\n`;
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    try {
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'movierecord-agent.ini';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  protected async revokeAgent(agent: DiscoveryAgentDto): Promise<void> {
+    this.revokingId.set(agent.id);
+    try {
+      await this.api.revokeAgent(agent.id);
+      this.notifications.showNotice(
+        this.t().storageAgentRevoked.replace('{name}', agent.name),
+      );
+      await this.loadUnitsAndAgents();
+    } catch (err) {
+      const parsed = parseApiError(err);
+      this.notifications.setError(parsed.detail || this.t().error);
+    } finally {
+      this.revokingId.set(null);
+    }
+  }
+
+  private clearPairingState(): void {
+    this.pairingError.set('');
+    this.pairingResult.set(null);
+    this.pairingCodeCopied.set(false);
+    this.installerCmdCopied.set(false);
   }
 
   protected async selectRoot(rootId: string | null): Promise<void> {

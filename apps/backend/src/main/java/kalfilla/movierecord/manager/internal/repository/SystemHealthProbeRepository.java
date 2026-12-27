@@ -42,8 +42,7 @@ public class SystemHealthProbeRepository {
       boolean up = one != null && one == 1;
       int units = safeCount("storage_unit");
       int agents = safeCount("discovery_agent");
-      int runningJobs =
-          safeCountWhere("durable_job", "status IN ('RUNNING', 'PENDING', 'QUEUED')");
+      int runningJobs = safeCountWhere("durable_job", "status IN ('RUNNING', 'PENDING', 'QUEUED')");
       return new DbProbeResult(up, latencyMs, units, agents, runningJobs);
     } catch (Exception ex) {
       long latencyMs = Math.max(1L, (System.nanoTime() - startNs) / 1_000_000L);
@@ -70,10 +69,7 @@ public class SystemHealthProbeRepository {
       long startNs = System.nanoTime();
       try {
         HttpRequest req =
-            HttpRequest.newBuilder(URI.create(endpoint))
-                .timeout(KEYCLOAK_TIMEOUT)
-                .GET()
-                .build();
+            HttpRequest.newBuilder(URI.create(endpoint)).timeout(KEYCLOAK_TIMEOUT).GET().build();
         HttpResponse<Void> resp = httpClient.send(req, HttpResponse.BodyHandlers.discarding());
         long latencyMs = Math.max(1L, (System.nanoTime() - startNs) / 1_000_000L);
         boolean up = resp.statusCode() >= 200 && resp.statusCode() < 400;
@@ -99,7 +95,8 @@ public class SystemHealthProbeRepository {
   private int safeCountWhere(String table, String whereClause) {
     try {
       Integer value =
-          jdbc.queryForObject("SELECT COUNT(*) FROM " + table + " WHERE " + whereClause, Integer.class);
+          jdbc.queryForObject(
+              "SELECT COUNT(*) FROM " + table + " WHERE " + whereClause, Integer.class);
       return value == null ? 0 : value;
     } catch (Exception ex) {
       return 0;

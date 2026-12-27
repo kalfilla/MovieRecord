@@ -1,4 +1,11 @@
-<mr-page-heading [title]="t().viewerProfilesTitle" [subtitle]="t().viewerProfilesSubtitle" />
+<mr-page-heading [title]="t().viewerProfilesTitle" [subtitle]="t().viewerProfilesSubtitle">
+  <div actions>
+    <button type="button" pButton size="small" (click)="openCreateDialog()">
+      <i class="pi pi-plus" aria-hidden="true"></i>
+      <span>{{ t().viewerProfilesNewButton }}</span>
+    </button>
+  </div>
+</mr-page-heading>
 
 <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
   @for (profile of profiles(); track profile.id) {
@@ -20,3 +27,73 @@
     </div>
   }
 </div>
+
+<p-dialog
+  [visible]="dialogOpen()"
+  (visibleChange)="dialogOpen.set($event)"
+  [modal]="true"
+  [header]="t().viewerProfilesDialogTitle"
+  [style]="{ width: '28rem', maxWidth: '95vw' }"
+>
+  <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-2">
+      <label for="vp-display-name" class="text-sm font-medium text-mr-text">
+        {{ t().viewerProfilesFieldDisplayName }}
+      </label>
+      <input
+        id="vp-display-name"
+        pInputText
+        type="text"
+        class="w-full"
+        [ngModel]="formDisplayName()"
+        (ngModelChange)="formDisplayName.set($event)"
+      />
+    </div>
+    <div class="flex items-center justify-between gap-3">
+      <label for="vp-kids-mode" class="text-sm font-medium text-mr-text">
+        {{ t().viewerProfilesFieldKidsMode }}
+      </label>
+      <p-toggleswitch
+        inputId="vp-kids-mode"
+        [ngModel]="formKidsMode()"
+        (ngModelChange)="formKidsMode.set($event)"
+      />
+    </div>
+    <div class="flex flex-col gap-2">
+      <label for="vp-pin" class="text-sm font-medium text-mr-text">
+        {{ t().viewerProfilesFieldPin }}
+      </label>
+      <input
+        id="vp-pin"
+        pInputText
+        type="password"
+        inputmode="numeric"
+        maxlength="4"
+        class="w-full"
+        [ngModel]="formPin()"
+        (ngModelChange)="formPin.set($event)"
+      />
+    </div>
+  </div>
+  <ng-template #footer>
+    <div class="flex justify-end gap-2">
+      <button
+        type="button"
+        pButton
+        severity="secondary"
+        [outlined]="true"
+        (click)="dialogOpen.set(false)"
+      >
+        <span>{{ t().cancel }}</span>
+      </button>
+      <button
+        type="button"
+        pButton
+        [disabled]="saving() || !formDisplayName().trim()"
+        (click)="createProfile()"
+      >
+        <span>{{ t().save }}</span>
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>

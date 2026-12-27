@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import kalfilla.movierecord.storage.StorageApiException;
+import kalfilla.movierecord.security.ApiException;
 import kalfilla.movierecord.storage.StorageEntry;
 import kalfilla.movierecord.storage.StorageRoot;
 import kalfilla.movierecord.storage.internal.repository.MockStorageRepository;
@@ -40,8 +40,7 @@ class StorageCatalogServiceTest {
     assertNull(roots.reason());
     assertEquals(2, roots.roots().size());
     assertEquals(
-        List.of("Source 1", "Source 2"),
-        roots.roots().stream().map(root -> root.label()).toList());
+        List.of("Source 1", "Source 2"), roots.roots().stream().map(root -> root.label()).toList());
     // Ordered by normalized root key: "//nonexistent-host/share" sorts before "Z:".
     var uncRoot = roots.roots().get(0);
     var windowsRoot = roots.roots().get(1);
@@ -146,16 +145,15 @@ class StorageCatalogServiceTest {
     var root = service.roots().roots().getFirst();
     for (String badPath :
         List.of("../elsewhere", "/Films", "Films/", "Films\\Demo.mkv", "Films/./Demo.mkv")) {
-      var error =
-          assertThrows(StorageApiException.class, () -> service.entries(root.id(), badPath));
+      var error = assertThrows(ApiException.class, () -> service.entries(root.id(), badPath));
       assertEquals(HttpStatus.BAD_REQUEST, error.status());
       assertEquals("STORAGE_INVALID_PATH", error.code());
     }
-    var missingRoot = assertThrows(StorageApiException.class, () -> service.entries("missing", ""));
+    var missingRoot = assertThrows(ApiException.class, () -> service.entries("missing", ""));
     assertEquals(HttpStatus.NOT_FOUND, missingRoot.status());
     assertEquals("STORAGE_ROOT_NOT_FOUND", missingRoot.code());
     var missingDir =
-        assertThrows(StorageApiException.class, () -> service.entries(root.id(), "NoSuchFolder"));
+        assertThrows(ApiException.class, () -> service.entries(root.id(), "NoSuchFolder"));
     assertEquals(HttpStatus.NOT_FOUND, missingDir.status());
     assertEquals("STORAGE_PATH_NOT_FOUND", missingDir.code());
   }
@@ -186,7 +184,7 @@ class StorageCatalogServiceTest {
   @Test
   void returnsServiceUnavailableWhenEntriesRequestedWhileDisabled() {
     var service = new StorageCatalogService(new MockStorageRepository(json, ""));
-    var error = assertThrows(StorageApiException.class, () -> service.entries("any", ""));
+    var error = assertThrows(ApiException.class, () -> service.entries("any", ""));
     assertEquals(HttpStatus.SERVICE_UNAVAILABLE, error.status());
     assertEquals("STORAGE_UNAVAILABLE", error.code());
   }

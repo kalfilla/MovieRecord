@@ -10,11 +10,12 @@ import java.net.URI;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import kalfilla.movierecord.manager.ManagerApiException;
 import kalfilla.movierecord.manager.internal.config.ManagerProperties;
+import kalfilla.movierecord.security.ApiException;
+import kalfilla.movierecord.security.IdentityVerifier;
 import org.springframework.http.HttpStatus;
 
-public final class ManagerIdentity {
+public final class ManagerIdentity implements IdentityVerifier {
   public record Config(String issuer, String client, String base, String primeUiLicense) {}
 
   private final Config config;
@@ -67,16 +68,17 @@ public final class ManagerIdentity {
     return config;
   }
 
+  @Override
   public JWTClaimsSet requireIdentity(String authorization) {
     if (authorization == null || !authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
-      throw new ManagerApiException(
+      throw new ApiException(
           HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Missing or invalid bearer token", Map.of());
     }
     JWTClaimsSet claims;
     try {
       claims = verifier.process(authorization.substring(7), null);
     } catch (Exception ex) {
-      throw new ManagerApiException(
+      throw new ApiException(
           HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Invalid or expired bearer token", Map.of());
     }
     if (!"Bearer".equals(claims.getClaim("typ"))
@@ -87,12 +89,13 @@ public final class ManagerIdentity {
         || claims.getSubject().isBlank()
         || claims.getExpirationTime() == null
         || !claims.getExpirationTime().toInstant().isAfter(Instant.now())) {
-      throw new ManagerApiException(
+      throw new ApiException(
           HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Invalid token claims", Map.of());
     }
     return claims;
   }
 
+  @Override
   public boolean isAdmin(JWTClaimsSet claims) {
     return claims.getClaim("realm_access") instanceof Map<?, ?> realm
         && realm.get("roles") instanceof List<?> roles
@@ -105,12 +108,13 @@ public final class ManagerIdentity {
         && roles.contains("movierecord-dev");
   }
 
+  @Override
   public void requireCatalogAdmin(String authorization) {
     JWTClaimsSet claims = requireIdentity(authorization);
     if (!(claims.getClaim("realm_access") instanceof Map<?, ?> realm)
         || !(realm.get("roles") instanceof List<?> roles)
         || !roles.contains("movierecord-user-admin")) {
-      throw new ManagerApiException(
+      throw new ApiException(
           HttpStatus.FORBIDDEN, "FORBIDDEN", "Catalog administrator role required", Map.of());
     }
   }

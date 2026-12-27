@@ -3,7 +3,7 @@ package kalfilla.movierecord.storage.internal.service;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import kalfilla.movierecord.storage.StorageApiException;
+import kalfilla.movierecord.security.ApiException;
 import kalfilla.movierecord.storage.StorageCatalog;
 import kalfilla.movierecord.storage.StorageEntry;
 import kalfilla.movierecord.storage.StorageRootsResult;
@@ -28,18 +28,18 @@ public class StorageCatalogService implements StorageCatalog {
   public List<StorageEntry> entries(String id, String path) {
     MockStorageSnapshot snapshot = repository.snapshot();
     if (!snapshot.available()) {
-      throw new StorageApiException(
+      throw new ApiException(
           HttpStatus.SERVICE_UNAVAILABLE,
           "STORAGE_UNAVAILABLE",
           "Storage catalog is currently unavailable");
     }
     if (!isValidRelativePath(path)) {
-      throw new StorageApiException(
+      throw new ApiException(
           HttpStatus.BAD_REQUEST, "STORAGE_INVALID_PATH", "Invalid relative storage path");
     }
     List<List<String>> files = snapshot.rootsById().get(id);
     if (files == null) {
-      throw new StorageApiException(
+      throw new ApiException(
           HttpStatus.NOT_FOUND, "STORAGE_ROOT_NOT_FOUND", "Storage root not found");
     }
     List<String> prefix = path.isEmpty() ? List.of() : List.of(path.split("/"));
@@ -54,7 +54,7 @@ public class StorageCatalogService implements StorageCatalog {
       found.put(name, new StorageEntry(name, child, type));
     }
     if (!prefix.isEmpty() && found.isEmpty()) {
-      throw new StorageApiException(
+      throw new ApiException(
           HttpStatus.NOT_FOUND, "STORAGE_PATH_NOT_FOUND", "Storage directory not found");
     }
     return List.copyOf(found.values());

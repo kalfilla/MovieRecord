@@ -4,10 +4,10 @@ import { from, switchMap } from 'rxjs';
 import { AuthTokenService } from './auth-token.service';
 
 export function shouldAttachBearerToken(url: string): boolean {
-  return (
-    (url === '/api/v1/manager' || url.startsWith('/api/v1/manager/')) &&
-    !url.startsWith('/api/v1/manager/config')
-  );
+  if (!url.startsWith('/api/v1/')) {
+    return false;
+  }
+  return !/^\/api\/v1\/(?:manager\/config|agent)(?:[/?#]|$)/.test(url);
 }
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {

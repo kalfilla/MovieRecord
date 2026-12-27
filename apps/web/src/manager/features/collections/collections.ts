@@ -1,6 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
+import { Dialog } from 'primeng/dialog';
+import { InputText } from 'primeng/inputtext';
+import { Select } from 'primeng/select';
 import { Table } from 'primeng/table';
 import { Tag } from 'primeng/tag';
 import { CollectionDto, ManagerApiService } from '../../core/api/manager-api.service';
@@ -10,11 +14,13 @@ import { NotificationService } from '../../core/navigation/notification.service'
 import { PageHeading } from '../../shared/page-heading/page-heading';
 
 export type CollectionTierFilter = 'all' | 'PRIVATE' | 'SHARED' | 'PUBLIC';
+export type CollectionTier = 'PRIVATE' | 'SHARED' | 'PUBLIC';
+export type CollectionAccessLevel = 'RO' | 'RW';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'mr-collections',
-  imports: [PageHeading, Table, Tag, ButtonDirective],
+  imports: [FormsModule, PageHeading, Table, Tag, ButtonDirective, Dialog, InputText, Select],
   templateUrl: './collections.html',
   styleUrl: './collections.css',
 })
@@ -28,6 +34,28 @@ export class Collections {
   protected readonly t = this.i18n.t;
   protected readonly collections = signal<CollectionDto[]>([]);
   protected readonly tierFilter = signal<CollectionTierFilter>('all');
+
+  protected readonly createDialogOpen = signal(false);
+  protected readonly creating = signal(false);
+  protected readonly formName = signal('');
+  protected readonly formTier = signal<CollectionTier>('PRIVATE');
+
+  protected readonly aclDialogOpen = signal(false);
+  protected readonly grantingAcl = signal(false);
+  protected readonly aclTarget = signal<CollectionDto | null>(null);
+  protected readonly aclGrantee = signal('');
+  protected readonly aclLevel = signal<CollectionAccessLevel>('RO');
+
+  protected readonly tierOptions = computed(() => [
+    { label: this.t().filterPrivate, value: 'PRIVATE' as CollectionTier },
+    { label: this.t().filterShared, value: 'SHARED' as CollectionTier },
+    { label: this.t().filterPublic, value: 'PUBLIC' as CollectionTier },
+  ]);
+
+  protected readonly accessLevelOptions = [
+    { label: 'RO', value: 'RO' as CollectionAccessLevel },
+    { label: 'RW', value: 'RW' as CollectionAccessLevel },
+  ];
 
   protected readonly filteredCollections = computed(() => {
     const tier = this.tierFilter();
@@ -53,6 +81,61 @@ export class Collections {
 
   protected async load(): Promise<void> {
     this.collections.set(await this.api.getCollections());
+  }
+
+  protected openCreateDialog(): void {
+    this.formName.set('');
+    this.formTier.set('PRIVATE');
+    this.createDialogOpen.set(true);
+  }
+
+  protected async createCollection(): Promise<void> {
+    const name = this.formName().trim();
+    if (!name) return;
+    this.creating.set(true);
+    try {
+      await this.api.createCollection({
+        name,
+        tier: this.formTier(),
+      });
+      this.createDialogOpen.set(false);
+      this.notifications.showNotice(
+        this.t().collectionsCreatedNotice.replace('{name}', name),
+      );
+      await this.load();
+    } catch {
+      this.notifications.setError(this.t().error);
+    } finally {
+      this.creating.set(false);
+    }
+  }
+
+  protected openAclDialog(col: CollectionDto): void {
+    this.aclTarget.set(col);
+    this.aclGrantee.set('');
+    this.aclLevel.set('RO');
+    this.aclDialogOpen.set(true);
+  }
+
+  protected async grantAcl(): Promise<void> {
+    const target = this.aclTarget();
+    const granteeSubject = this.aclGrantee().trim();
+    if (!target || !granteeSubject) return;
+    this.grantingAcl.set(true);
+    try {
+      const accessLevel = this.aclLevel();
+      await this.api.grantCollectionAcl(target.id, { granteeSubject, accessLevel });
+      this.aclDialogOpen.set(false);
+      this.notifications.showNotice(
+        this.t()
+          .collectionsAclGrantedNotice.replace('{subject}', granteeSubject)
+          .replace('{level}', accessLevel),
+      );
+    } catch {
+      this.notifications.setError(this.t().error);
+    } finally {
+      this.grantingAcl.set(false);
+    }
   }
 
   protected async publish(col: CollectionDto): Promise<void> {

@@ -3,10 +3,11 @@ package kalfilla.movierecord.manager;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
+import kalfilla.movierecord.jobs.ProcessCircuitBreakerRegistry;
 import kalfilla.movierecord.manager.internal.config.ManagerDevSeedConfig;
-import kalfilla.movierecord.manager.internal.controller.ManagerExceptionHandler;
 import kalfilla.movierecord.manager.internal.controller.PreferencesController;
-import kalfilla.movierecord.storage.StorageCatalog;
+import kalfilla.movierecord.security.GlobalProblemDetailHandler;
+import kalfilla.movierecord.security.SecurityModule;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -15,10 +16,10 @@ import tools.jackson.databind.ObjectMapper;
 class ManagerModuleContextTest {
   private final ApplicationContextRunner contextRunner =
       new ApplicationContextRunner()
-          .withUserConfiguration(ManagerModule.class)
+          .withUserConfiguration(SecurityModule.class, ManagerModule.class)
           .withBean(JdbcTemplate.class, () -> mock(JdbcTemplate.class))
           .withBean(ObjectMapper.class, ObjectMapper::new)
-          .withBean(StorageCatalog.class, () -> mock(StorageCatalog.class))
+          .withBean(ProcessCircuitBreakerRegistry.class, ProcessCircuitBreakerRegistry::new)
           .withPropertyValues(
               "movierecord.manager.development=true",
               "movierecord.manager.issuer=http://localhost:4200/auth/realms/movierecord-dev",
@@ -39,12 +40,12 @@ class ManagerModuleContextTest {
             context -> {
               assertThat(context).hasNotFailed();
               assertThat(context).hasSingleBean(PreferencesController.class);
-              assertThat(context).hasSingleBean(ManagerExceptionHandler.class);
+              assertThat(context).hasSingleBean(GlobalProblemDetailHandler.class);
             });
   }
 
   @Test
-  void omitsPreferencesControllerAndExceptionHandlerWhenManagerDisabled() {
+  void omitsPreferencesControllerWhenManagerDisabled() {
     contextRunner
         .withPropertyValues(
             "movierecord.features.api.enabled=true", "movierecord.features.manager.enabled=false")
@@ -52,7 +53,7 @@ class ManagerModuleContextTest {
             context -> {
               assertThat(context).hasNotFailed();
               assertThat(context).doesNotHaveBean(PreferencesController.class);
-              assertThat(context).doesNotHaveBean(ManagerExceptionHandler.class);
+              assertThat(context).hasSingleBean(GlobalProblemDetailHandler.class);
             });
   }
 
@@ -87,10 +88,10 @@ class ManagerModuleContextTest {
   @Test
   void failsClosedWhenOidcIssuerIsMissing() {
     new ApplicationContextRunner()
-        .withUserConfiguration(ManagerModule.class)
+        .withUserConfiguration(SecurityModule.class, ManagerModule.class)
         .withBean(JdbcTemplate.class, () -> mock(JdbcTemplate.class))
         .withBean(ObjectMapper.class, ObjectMapper::new)
-        .withBean(StorageCatalog.class, () -> mock(StorageCatalog.class))
+        .withBean(ProcessCircuitBreakerRegistry.class, ProcessCircuitBreakerRegistry::new)
         .withPropertyValues(
             "movierecord.features.api.enabled=true",
             "movierecord.features.manager.enabled=true",
@@ -115,10 +116,10 @@ class ManagerModuleContextTest {
   @Test
   void failsClosedWhenProductionOidcEndpointsAreNotHttps() {
     new ApplicationContextRunner()
-        .withUserConfiguration(ManagerModule.class)
+        .withUserConfiguration(SecurityModule.class, ManagerModule.class)
         .withBean(JdbcTemplate.class, () -> mock(JdbcTemplate.class))
         .withBean(ObjectMapper.class, ObjectMapper::new)
-        .withBean(StorageCatalog.class, () -> mock(StorageCatalog.class))
+        .withBean(ProcessCircuitBreakerRegistry.class, ProcessCircuitBreakerRegistry::new)
         .withPropertyValues(
             "movierecord.features.api.enabled=true",
             "movierecord.features.manager.enabled=true",

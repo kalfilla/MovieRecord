@@ -18,6 +18,7 @@
     { "name": "movierecord.features.inference.enabled", "type": "java.lang.Boolean", "defaultValue": false },
     { "name": "movierecord.features.mcp.enabled", "type": "java.lang.Boolean", "defaultValue": false },
     { "name": "movierecord.storage.mock-file", "type": "java.lang.String" },
+    { "name": "movierecord.storage.agent-jar-path", "type": "java.lang.String" },
     { "name": "movierecord.manager.prime-ui-license", "type": "java.lang.String" },
     { "name": "movierecord.manager.issuer", "type": "java.lang.String" },
     { "name": "movierecord.manager.client", "type": "java.lang.String" },

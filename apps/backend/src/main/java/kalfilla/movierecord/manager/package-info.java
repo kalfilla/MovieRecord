@@ -1,2 +1,3 @@
-@org.springframework.modulith.ApplicationModule(allowedDependencies = {"features", "storage"})
+@org.springframework.modulith.ApplicationModule(
+    allowedDependencies = {"features", "security", "jobs"})
 package kalfilla.movierecord.manager;

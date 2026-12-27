@@ -2,9 +2,9 @@ package kalfilla.movierecord.manager.internal.service;
 
 import java.util.List;
 import java.util.Map;
-import kalfilla.movierecord.manager.ManagerApiException;
 import kalfilla.movierecord.manager.internal.repository.DirectoryUser;
 import kalfilla.movierecord.manager.internal.repository.UsersDirectory;
+import kalfilla.movierecord.security.ApiException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 
@@ -21,7 +21,7 @@ public class ManagerUsersService {
 
   private static String requireValidId(String id) {
     if (id == null || !id.matches(UUID_PATTERN)) {
-      throw new ManagerApiException(
+      throw new ApiException(
           HttpStatus.BAD_REQUEST,
           "USER_ID_INVALID",
           "User id must be a valid UUID",
@@ -32,7 +32,7 @@ public class ManagerUsersService {
 
   public UserPage list(int page, int size) {
     if (page < 0 || size < 1 || size > 100 || page > 10_000) {
-      throw new ManagerApiException(
+      throw new ApiException(
           HttpStatus.BAD_REQUEST, "PAGINATION_INVALID", "Invalid pagination parameters", Map.of());
     }
     List<DirectoryUser> all =
@@ -55,11 +55,10 @@ public class ManagerUsersService {
             .findById(userId)
             .orElseThrow(
                 () ->
-                    new ManagerApiException(
+                    new ApiException(
                         HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found", Map.of()));
     if (user.username() == null || user.username().startsWith(SERVICE_ACCOUNT_PREFIX)) {
-      throw new ManagerApiException(
-          HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found", Map.of());
+      throw new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found", Map.of());
     }
     return user;
   }
@@ -73,7 +72,7 @@ public class ManagerUsersService {
         || password == null
         || password.isBlank()
         || password.length() > 256) {
-      throw new ManagerApiException(
+      throw new ApiException(
           HttpStatus.BAD_REQUEST, "USER_INVALID", "Invalid user creation payload", Map.of());
     }
     directory.create(username, name.trim(), password);
@@ -82,7 +81,7 @@ public class ManagerUsersService {
   public void update(String userId, String name, Boolean enabled) {
     requireValidId(userId);
     if (name == null || name.isBlank() || name.length() > 100 || enabled == null) {
-      throw new ManagerApiException(
+      throw new ApiException(
           HttpStatus.BAD_REQUEST, "USER_INVALID", "Invalid user update payload", Map.of());
     }
     DirectoryUser user =
@@ -90,12 +89,12 @@ public class ManagerUsersService {
             .findById(userId)
             .orElseThrow(
                 () ->
-                    new ManagerApiException(
+                    new ApiException(
                         HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found", Map.of()));
     if (user.username() == null
         || user.username().startsWith(SERVICE_ACCOUNT_PREFIX)
         || directory.isProtectedUser(userId)) {
-      throw new ManagerApiException(
+      throw new ApiException(
           HttpStatus.FORBIDDEN,
           "USER_PROTECTED",
           "Protected or service-account users cannot be modified",

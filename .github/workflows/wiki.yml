@@ -1,0 +1,52 @@
+name: Publish GitHub Wiki
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'docs/**'
+      - 'README.md'
+      - 'apps/agent/packaging/README.md'
+      - 'scripts/build-wiki.py'
+      - '.github/workflows/wiki.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-wiki:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate Wiki Markdown pages
+        run: python3 scripts/build-wiki.py --out-dir dist/wiki --repo "${{ github.repository }}"
+
+      - name: Sync generated pages to GitHub Wiki repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          WIKI_URL="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.wiki.git"
+          WIKI_DIR="$(mktemp -d)"
+          if ! git clone "${WIKI_URL}" "${WIKI_DIR}"; then
+            echo "::warning::GitHub Wiki repository is not initialized yet. Open https://github.com/${REPO}/wiki and create the initial Home page once, then re-run this workflow."
+            exit 0
+          fi
+
+          find "${WIKI_DIR}" -maxdepth 1 -type f -name '*.md' -delete
+          cp dist/wiki/*.md "${WIKI_DIR}/"
+
+          cd "${WIKI_DIR}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if [[ -n "$(git status --porcelain)" ]]; then
+            git commit -m "docs: sync wiki from main (${GITHUB_SHA::7})"
+            git push origin HEAD
+            echo "Wiki updated successfully."
+          else
+            echo "Wiki is already up to date."
+          fi

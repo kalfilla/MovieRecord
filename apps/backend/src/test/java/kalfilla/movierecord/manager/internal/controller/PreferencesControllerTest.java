@@ -14,9 +14,10 @@ import com.nimbusds.jwt.JWTClaimsSet;
 import java.util.Map;
 import java.util.Optional;
 import kalfilla.movierecord.manager.internal.repository.UserPreferencesRepository;
-import kalfilla.movierecord.manager.ManagerApiException;
 import kalfilla.movierecord.manager.internal.service.ManagerIdentity;
 import kalfilla.movierecord.manager.internal.service.UserPreferencesService;
+import kalfilla.movierecord.security.ApiException;
+import kalfilla.movierecord.security.GlobalProblemDetailHandler;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -34,7 +35,7 @@ class PreferencesControllerTest {
       new UserPreferencesService(repository, new ObjectMapper());
   private final MockMvc mockMvc =
       MockMvcBuilders.standaloneSetup(new PreferencesController(identity, service))
-          .setControllerAdvice(new ManagerExceptionHandler())
+          .setControllerAdvice(new GlobalProblemDetailHandler())
           .build();
 
   private void mockAuthenticated() {
@@ -131,7 +132,7 @@ class PreferencesControllerTest {
   void returnsProblemDetailForUnauthorizedRequests() throws Exception {
     when(identity.requireIdentity(null))
         .thenThrow(
-            new ManagerApiException(
+            new ApiException(
                 HttpStatus.UNAUTHORIZED,
                 "UNAUTHORIZED",
                 "Missing or invalid bearer token",

@@ -10,10 +10,10 @@ import static org.mockito.Mockito.when;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import kalfilla.movierecord.manager.ManagerApiException;
 import kalfilla.movierecord.manager.internal.config.ManagerProperties;
 import kalfilla.movierecord.manager.internal.repository.DirectoryUser;
 import kalfilla.movierecord.manager.internal.repository.UsersDirectory;
+import kalfilla.movierecord.security.ApiException;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 
@@ -44,7 +44,7 @@ class ManagerUsersServiceTest {
   @Test
   void rejectsInvalidPagination() {
     for (int[] pair : new int[][] {{-1, 20}, {10_001, 20}, {0, 0}, {0, 101}}) {
-      var error = assertThrows(ManagerApiException.class, () -> service.list(pair[0], pair[1]));
+      var error = assertThrows(ApiException.class, () -> service.list(pair[0], pair[1]));
       assertEquals(HttpStatus.BAD_REQUEST, error.status());
       assertEquals("PAGINATION_INVALID", error.code());
     }
@@ -58,11 +58,11 @@ class ManagerUsersServiceTest {
 
     when(directory.findById(OTHER_ID))
         .thenReturn(Optional.of(new DirectoryUser(OTHER_ID, "service-account-bot", "Bot", true)));
-    var hidden = assertThrows(ManagerApiException.class, () -> service.find(OTHER_ID));
+    var hidden = assertThrows(ApiException.class, () -> service.find(OTHER_ID));
     assertEquals(HttpStatus.NOT_FOUND, hidden.status());
     assertEquals("USER_NOT_FOUND", hidden.code());
 
-    var invalid = assertThrows(ManagerApiException.class, () -> service.find("not-a-uuid"));
+    var invalid = assertThrows(ApiException.class, () -> service.find("not-a-uuid"));
     assertEquals(HttpStatus.BAD_REQUEST, invalid.status());
     assertEquals("USER_ID_INVALID", invalid.code());
   }
@@ -71,19 +71,16 @@ class ManagerUsersServiceTest {
   void validatesCreateRequestAndMapsDuplicateConflict() {
     assertEquals(
         HttpStatus.BAD_REQUEST,
-        assertThrows(ManagerApiException.class, () -> service.create("bad user!", "Alice", "x"))
-            .status());
+        assertThrows(ApiException.class, () -> service.create("bad user!", "Alice", "x")).status());
     assertEquals(
         HttpStatus.BAD_REQUEST,
-        assertThrows(ManagerApiException.class, () -> service.create("alice", " ", "secret"))
-            .status());
+        assertThrows(ApiException.class, () -> service.create("alice", " ", "secret")).status());
     assertEquals(
         HttpStatus.BAD_REQUEST,
-        assertThrows(ManagerApiException.class, () -> service.create("alice", "Alice", ""))
-            .status());
+        assertThrows(ApiException.class, () -> service.create("alice", "Alice", "")).status());
 
     doThrow(
-            new ManagerApiException(
+            new ApiException(
                 HttpStatus.CONFLICT,
                 "USER_CONFLICT",
                 "A user with that username already exists",
@@ -92,8 +89,7 @@ class ManagerUsersServiceTest {
         .create("alice", "Alice", "synthetic-pass");
     var conflict =
         assertThrows(
-            ManagerApiException.class,
-            () -> service.create("alice", "  Alice  ", "synthetic-pass"));
+            ApiException.class, () -> service.create("alice", "  Alice  ", "synthetic-pass"));
     assertEquals(HttpStatus.CONFLICT, conflict.status());
     assertEquals("USER_CONFLICT", conflict.code());
   }
@@ -104,7 +100,7 @@ class ManagerUsersServiceTest {
         .thenReturn(Optional.of(new DirectoryUser(USER_ID, "admin", "Admin", true)));
     when(directory.isProtectedUser(USER_ID)).thenReturn(true);
     var protectedError =
-        assertThrows(ManagerApiException.class, () -> service.update(USER_ID, "Admin 2", false));
+        assertThrows(ApiException.class, () -> service.update(USER_ID, "Admin 2", false));
     assertEquals(HttpStatus.FORBIDDEN, protectedError.status());
     assertEquals("USER_PROTECTED", protectedError.code());
 
